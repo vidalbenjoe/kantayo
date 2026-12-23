@@ -167,8 +167,7 @@ Files upload directly from the browser to storage. They never pass through a ser
 | --- | --- | --- |
 | `GET /billing/plans` | Public | Active plans and prices |
 | `POST /billing/checkout` | Permanent account | `planCode`, optional `sessionId`, `commandId`; returns the provider's checkout address |
-| `GET /billing/me` | Permanent account | Plan, renewal date, receipts |
-| `POST /billing/subscription/cancel` | Permanent account | Stop renewal at period end |
+| `GET /billing/me` | Permanent account | Plan, end date, receipts |
 | `POST /billing/webhooks/{provider}` | Provider | Verified by signature; exempt from the Origin check |
 | `GET /admin/billing/orders`; `POST /admin/billing/grants`; `DELETE /admin/billing/grants/{id}` | Admin | Support |
 

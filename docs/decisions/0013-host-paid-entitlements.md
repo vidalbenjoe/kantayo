@@ -1,6 +1,6 @@
 # ADR-0013: Host-paid access through entitlements
 
-Status: Accepted · 2026-12-23
+Status: Accepted · 2026-12-23. The offers were superseded by [ADR-0015](0015-one-year-pass.md) on 2026-12-24
 
 ## Context
 The owner plans one-time and subscription sales. Local payment methods differ in what they support, guests must join freely, and TVs are poor places to sign in.
