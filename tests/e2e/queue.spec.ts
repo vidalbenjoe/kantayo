@@ -1,6 +1,14 @@
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect, type Page } from "@playwright/test";
-import { joinAs, openTab, scan, startRoom, test } from "./room";
+import {
+  joinAs,
+  nearTheEnd,
+  openTab,
+  reserve,
+  scan,
+  startRoom,
+  test,
+} from "./room";
 
 async function openQueueRoom(
   newTv: () => Promise<Page>,
@@ -17,39 +25,29 @@ async function openQueueRoom(
   return { tv, host, guest };
 }
 
-const reserve = (phone: Page, title: string) =>
-  phone.getByRole("button", { name: `Reserve ${title}` }).click();
 const waiting = (phone: Page) =>
   phone
     .getByRole("region", { name: /waiting/ })
     .locator("li p.text-lg")
     .allTextContents();
 
-/** What the TV's player will report from Phase 6 on. */
-const report = (tv: Page, reason: string) =>
-  tv.evaluate(async (why) => {
-    const path = `/api/v1/sessions/${localStorage.getItem("kantayo.tv.session")}`;
-    const now = await (await fetch(`${path}/snapshot?as=display`)).json();
-    const answer = await fetch(`${path}/playback/advance`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        commandId: crypto.randomUUID(),
-        reason: why,
-        expectedPlaybackId: now.data.playback.playbackId,
-      }),
-    });
-    if (!answer.ok) throw new Error(await answer.text());
-  }, reason);
+/** Holds the first song, so that the rest of the queue stands still. */
+async function holdTheStage(host: Page) {
+  await reserve(host, "Kape at Pandesal");
+  await openTab(host, "Queue");
+  await host.getByRole("button", { name: "Pause" }).click();
+  await expect(host.getByText("Paused", { exact: true })).toBeVisible();
+  await openTab(host, "Songs");
+}
 
 test("reserving, ordering and singing", async ({ newTv, newPhone }) => {
-  const { tv, host, guest } = await openQueueRoom(newTv, newPhone);
+  const { host, guest } = await openQueueRoom(newTv, newPhone);
+  await holdTheStage(host);
 
   await reserve(guest, "Alon at Buhangin");
   await expect(guest.getByText("Next", { exact: true })).toBeVisible();
-  // Others see at once that it is taken, and the TV shows what comes.
+  // Others see at once that it is taken.
   await expect(host.getByText("In the queue")).toBeVisible();
-  await expect(tv.getByText("Alon at Buhangin · Ana")).toBeVisible();
 
   await reserve(guest, "Bangka sa Ilog");
   await expect(guest.getByText("2nd in line")).toBeVisible();
@@ -89,25 +87,23 @@ test("reserving, ordering and singing", async ({ newTv, newPhone }) => {
     .toEqual(["Alon at Buhangin", "Bitoon Ko"]);
 
   // Singing, and a skip that needs confirming.
-  await report(tv, "start");
-  await expect(
-    guest.getByRole("heading", { name: "Now singing" }),
-  ).toBeVisible();
+  const nowSinging = guest.getByRole("region", { name: "Now singing" });
   await expect(guest.getByRole("button", { name: "Skip" })).toHaveCount(0);
   await host.getByRole("button", { name: "Skip" }).click();
   await expect(
-    host.getByText("Ana is singing “Alon at Buhangin”."),
+    host.getByText("Jun is singing “Kape at Pandesal”."),
   ).toBeVisible();
   await host.getByRole("button", { name: "Skip the song" }).click();
-  await expect(
-    guest.getByRole("region", { name: "Now singing" }).getByText("Bitoon Ko"),
-  ).toBeVisible();
-  await report(tv, "completed");
+  await expect(nowSinging.getByText("Alon at Buhangin")).toBeVisible();
+  await nearTheEnd(host);
+  await expect(nowSinging.getByText("Bitoon Ko")).toBeVisible();
+  await nearTheEnd(host);
   await expect(guest.getByText("Wala pang kanta.")).toBeVisible();
 });
 
 test("rules and refusals are clear", async ({ newTv, newPhone }) => {
   const { host, guest } = await openQueueRoom(newTv, newPhone);
+  await holdTheStage(host);
   for (const title of ["Alon at Buhangin", "Bangka sa Ilog", "Bitoon Ko"])
     await reserve(guest, title);
   await expect(guest.getByText("3rd in line")).toBeVisible();
@@ -128,7 +124,8 @@ test("rules and refusals are clear", async ({ newTv, newPhone }) => {
 });
 
 test("a double tap reserves once", async ({ newTv, newPhone }) => {
-  const { guest } = await openQueueRoom(newTv, newPhone);
+  const { host, guest } = await openQueueRoom(newTv, newPhone);
+  await holdTheStage(host);
   await guest
     .getByRole("button", { name: "Reserve Alon at Buhangin" })
     .dblclick({ force: true });
@@ -141,27 +138,26 @@ test("when songs keep failing, the host decides", async ({
   newPhone,
 }) => {
   const { tv, host, guest } = await openQueueRoom(newTv, newPhone);
+  // The TV reaches the server, but no video ever arrives.
+  await tv.route("**/storage/**", (route) => route.abort());
   for (const title of [
     "Alon at Buhangin",
     "Bangka sa Ilog",
     "Bitoon Ko",
     "Dalan sa Balay",
-  ])
+  ]) {
     await reserve(host, title);
-  await expect(host.getByText("4th in line")).toBeVisible();
+  }
   for (const phone of [host, guest]) await openTab(phone, "Queue");
-  for (const reason of ["start", "failed", "failed"]) await report(tv, reason);
-  await expect(
-    guest.getByText("“Bangka sa Ilog” could not be played."),
-  ).toBeVisible();
-  await report(tv, "failed");
   await expect(guest.getByText("The host can then try again.")).toBeVisible();
-  await expect.poll(() => waiting(guest)).toEqual(["Dalan sa Balay"]);
-  await host.getByRole("button", { name: "Try again" }).click();
   await expect(
-    guest
-      .getByRole("region", { name: "Now singing" })
-      .getByText("Dalan sa Balay"),
+    guest.getByText("“Bitoon Ko” could not be played."),
   ).toBeVisible();
+  await expect.poll(() => waiting(guest)).toEqual(["Dalan sa Balay"]);
+  await expect(tv.getByRole("heading")).toHaveText("Teka muna…");
+
+  await tv.unroute("**/storage/**");
+  await host.getByRole("button", { name: "Try again" }).click();
+  await expect(guest.getByText("Playing", { exact: true })).toBeVisible();
   await expect(guest.getByText("could not be played")).toHaveCount(0);
 });

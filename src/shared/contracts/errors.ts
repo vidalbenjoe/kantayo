@@ -7,6 +7,7 @@ export const apiErrors = {
   REMOVED: [403, "The host removed you from this room."],
   HOST_ONLY: [403, "Only the host can do that."],
   DISPLAY_ONLY: [403, "Only the TV can do that."],
+  LEASE_LOST: [403, "This session is playing on another screen."],
   NOT_FOUND: [404, "That is no longer here."],
   INVALID_CODE: [404, "That code does not work. Check the TV and try again."],
   RESERVATIONS_LOCKED: [409, "The host has paused reservations."],

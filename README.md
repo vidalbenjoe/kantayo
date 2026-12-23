@@ -4,7 +4,7 @@
 
 Kantayo is a web-based karaoke and videoke platform by StrataLabs Technologies. The TV shows the lyrics, and every phone in the room becomes a songbook and remote.
 
-> **Status:** you can open a room on a TV, join it from phones, search the songbook and reserve songs. Songs cannot be played yet, and the sample songs are invented. See [development progress](docs/development-progress.md).
+> **Status:** you can open a room on a TV, join it from phones, search the songbook, reserve songs and sing. The sample songs are invented and share three generated videos. See [development progress](docs/development-progress.md).
 
 ## How it works
 
@@ -28,6 +28,7 @@ Next.js, React, TypeScript, Tailwind CSS, Supabase and Vercel, tested with Vites
 | [Realtime protocol](docs/realtime-protocol.md) | Live updates and recovery |
 | [Media providers](docs/media-provider-design.md) | Playback modes and content licensing |
 | [Queue engine](docs/queue-engine.md) | States, rules and advancing |
+| [TV player](docs/player.md) | Playing, recovery and limitations |
 | [Lyrics engine](docs/lyrics-engine-design.md) | Formats, timing, rendering |
 | [UI and UX](docs/ui-ux-guidelines.md) | Visual identity and interaction |
 | [Monetisation](docs/monetisation.md) | Plans, payments, paid access |

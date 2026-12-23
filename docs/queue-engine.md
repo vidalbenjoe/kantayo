@@ -1,6 +1,6 @@
 # Queue Engine
 
-Status: Built 2026-12-23. The TV player that drives it follows in Phase 6.
+Status: Built 2026-12-23, and driven by the [TV player](player.md) since Phase 6.
 
 The server decides what waits, what plays and in which order. Screens only ask for changes and show the result.
 
@@ -45,7 +45,7 @@ stateDiagram-v2
     active --> ended: session ends
 ```
 
-A finished playback never changes state again. A room has at most one active playback and one playing song, and they always belong together. Pause, volume and position are added in Phase 6; they are not queue states.
+A finished playback never changes state again. A room has at most one active playback and one playing song, and they always belong together. Pause, volume and position belong to the [player](player.md); they are not queue states.
 
 ## 4. Advancing
 

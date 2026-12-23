@@ -106,7 +106,7 @@ The media source is chosen when a song starts, not when it is reserved, because 
 | consecutive_failures | smallint | Three stop the queue |
 | problem_item_id | uuid FK, null | The last song that could not be played |
 
-Phase 6 adds what the player needs: `desired_status`, `reported_status`, `position_ms`, `position_reported_at`, `seek_to_ms`, `seek_seq`, `volume`, `muted`, `player_lease_id`, `player_user_id`, `player_epoch` and `player_last_seen_at`.
+Since Phase 6 it also holds what the host wants (`desired_status`, `seek_to_ms`, `seek_seq`, `volume`, `muted`), what the TV last said (`reported_status`, `position_ms`, `position_reported_at`), and which screen may play (`player_lease_id`, `player_epoch`, `player_last_seen_at`). A new song resets the first two groups, except the volume.
 
 **playbacks** (history): `id`, `session_id`, `queue_item_id`, `song_id`, `media_source_id`, `singer_name` (as it was), `status` (`active`, `completed`, `skipped`, `failed`, `ended`), `started_at`, `ended_at`, `played_ms`. Kept when a session is deleted.
 
@@ -123,7 +123,7 @@ Phase 6 adds what the player needs: `desired_status`, `reported_status`, `positi
 | Column | Type | Notes |
 | --- | --- | --- |
 | id, song_id | uuid | |
-| provider | text | `storage`; more can be added |
+| provider | text | `storage`, or `youtube`, which is switched off |
 | mode | text | `embedded_lyrics_video`, `native` |
 | external_ref | text | Provider's own ID, for future providers |
 | duration_ms | int | |
@@ -131,7 +131,7 @@ Phase 6 adds what the player needs: `desired_status`, `reported_status`, `positi
 | priority | smallint | Lowest usable source wins |
 | status | text | `draft`, `ready`, `disabled`, `broken` |
 
-**media_assets**: `id`, `media_source_id`, `kind` (`instrumental`, `video`, `background_image`, `background_video`), `storage_provider`, `bucket`, `path`, `mime_type`, `bytes`, `sha256`, `status`.
+**media_assets**: `id`, `media_source_id`, `kind` (`video`; more in Phase 7), `bucket`, `path`, `mime_type`, `bytes`, `sha256`, `status`.
 
 **lyrics_tracks**: `id`, `media_source_id`, `version`, `granularity` (`line`, `word`, `syllable`), `document jsonb`, `source_format`, `offset_ms`, `is_active`, `created_at`. One active track per source.
 
@@ -200,7 +200,7 @@ Built as described in [queue-engine.md](queue-engine.md).
 
 ### Which songs exist for users
 
-`private.available_songs` is the only definition: published, with a `ready` source whose rights are current. Rights last until the end of their final day in the Philippines. Search uses it now, and reservations must use it in Phase 5.
+`private.available_songs` is the only definition: published, with a `ready` source that the player can play and whose rights are current. Rights last until the end of their final day in the Philippines. Search uses it now, and reservations must use it in Phase 5.
 
 ### How search ranks
 

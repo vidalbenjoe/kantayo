@@ -41,6 +41,7 @@ const advance = (
   person.command<AdvanceResult>("POST", `${room.path}/playback/advance`, {
     reason,
     expectedPlaybackId: expected,
+    ...(person === room.tv ? { leaseId: room.leaseId } : {}),
     ...more,
   });
 const look = (room: Room) => room.tv.snapshot(room.sessionId, "display");
@@ -270,7 +271,7 @@ describe("playing", () => {
       `Jun: ${songs[1]!.title}`,
     ]);
     const { playback, queue } = await look(room);
-    expect(playback).toEqual({
+    expect(playback).toMatchObject({
       playbackId: null,
       item: null,
       stalled: false,
@@ -290,7 +291,7 @@ describe("playing", () => {
         .playbackId;
     }
     const stopped = await look(room);
-    expect(stopped.playback).toEqual({
+    expect(stopped.playback).toMatchObject({
       playbackId: null,
       item: null,
       stalled: true,

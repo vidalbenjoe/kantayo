@@ -25,7 +25,11 @@ create function pg_temp.add_song(
     values (p_title, p_artist, p_language, p_status) returning id, song_number
   ), source as (
     insert into public.media_sources (song_id, mode, duration_ms, rights_record_id, status)
-    select song.id, 'native', 200000, rights.id, p_source from song, rights where licensor = p_rights
+    select song.id, 'embedded_lyrics_video', 200000, rights.id, p_source from song, rights where licensor = p_rights
+    returning id
+  ), asset as (
+    insert into public.media_assets (media_source_id, kind, path, mime_type, bytes)
+    select id, 'video', 'x.mp4', 'video/mp4', 1 from source
   ) select song_number from song $$;
 
 create function pg_temp.find(p_query text, p_genre text default null, p_language text default null)
@@ -103,8 +107,10 @@ select initcap(w[1 + (n * 7) % 30] || ' ' || w[1 + (n / 30) % 30] || ' ' || w[1 
   initcap(w[1 + (n * 11) % 30] || ' band ' || n % 400), case when n % 3 = 0 then 'en' else 'fil' end, 'published'
 from generate_series(1, 10000) n, words;
 insert into public.media_sources (song_id, mode, duration_ms, rights_record_id, status)
-select s.id, 'native', 200000, r.id, 'ready' from public.songs s, rights r where r.licensor = 'current';
-analyze public.songs; analyze public.media_sources;
+select s.id, 'embedded_lyrics_video', 200000, r.id, 'ready' from public.songs s, rights r where r.licensor = 'current';
+insert into public.media_assets (media_source_id, kind, path, mime_type, bytes)
+select id, 'video', 'x.mp4', 'video/mp4', 1 from public.media_sources on conflict do nothing;
+analyze public.songs; analyze public.media_sources; analyze public.media_assets;
 
 create temp table paged (place int generated always as identity, number int);
 do $$

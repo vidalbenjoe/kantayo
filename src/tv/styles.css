@@ -219,3 +219,224 @@ button:disabled {
 #notice:empty {
   display: none;
 }
+
+/* ------------------------------------------------------------------ player */
+
+#stage {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: #000;
+  visibility: hidden;
+}
+.has-picture #stage,
+.revealed #stage {
+  visibility: visible;
+}
+#stage video,
+#stage iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+#app {
+  position: relative;
+}
+/* Menus over a song keep it recognisable behind them. */
+.has-picture .screen {
+  background: rgba(5, 9, 18, 0.88);
+}
+
+.player {
+  position: relative;
+  height: 100vh;
+  overflow: hidden;
+}
+.player.is-dim {
+  background: rgba(5, 9, 18, 0.6);
+}
+.card {
+  display: none;
+  align-items: center;
+  height: 100vh;
+  padding: 5vh 5vw;
+  background: var(--color-gabi);
+}
+.is-card .card {
+  display: flex;
+}
+.is-card .bar,
+.is-card .center,
+.is-card .bottom {
+  display: none;
+}
+.singer {
+  font-size: 7vw;
+  overflow-wrap: break-word;
+}
+.card-title {
+  font-size: 3.6vw;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.card-code {
+  width: 16vw;
+}
+.card-code .qr {
+  width: 16vw;
+  height: 16vw;
+}
+
+.bar,
+.bottom {
+  position: absolute;
+  right: 0;
+  left: 0;
+  padding: 5vh 5vw;
+}
+.bar {
+  top: 0;
+  display: flex;
+  justify-content: space-between;
+}
+.now {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 2.2vw;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.now-title {
+  font-weight: 700;
+}
+.now .quiet {
+  color: var(--color-kapis);
+}
+.bar.open .now {
+  opacity: 1;
+}
+/* Always there, so that late guests can join. */
+.pin-chip {
+  flex: none;
+  margin-left: 3vw;
+}
+.pin-chip:empty {
+  display: none;
+}
+/* Readable over any picture */
+.now,
+.pin-chip,
+.up-next,
+.volume,
+.middle {
+  text-shadow:
+    0 0 0.4vw #000,
+    0 0 0.8vw #000,
+    0 0.1vw 0.2vw #000;
+}
+.center {
+  position: absolute;
+  top: 38vh;
+  right: 0;
+  left: 0;
+  text-align: center;
+}
+.middle {
+  margin-bottom: 2vw;
+  font-size: 3.6vw;
+  font-weight: 700;
+}
+.center button {
+  display: none;
+  margin: 0;
+}
+.center button.open {
+  display: inline-block;
+}
+.bottom {
+  bottom: 0;
+}
+.up-next,
+.volume {
+  display: none;
+}
+.up-next.open,
+.volume.open {
+  display: block;
+}
+.up-next {
+  overflow: hidden;
+  font-size: 2vw;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.controls {
+  display: none;
+  padding-top: 2vw;
+}
+.controls.open {
+  display: block;
+}
+.controls button {
+  margin: 0 1vw 0 0;
+  padding: 1.2vw 1.7vw;
+}
+.bottom .next {
+  display: none;
+}
+
+/* YouTube allows nothing in front of its player, so everything moves beside and
+   below it. The player keeps its 16:9 shape in the top left corner. */
+.youtube #stage {
+  width: 124vh;
+  height: 70vh;
+}
+.youtube:not(.revealed) #stage,
+.youtube.covered #stage {
+  visibility: hidden;
+}
+/* Not even an invisible layer: people must reach YouTube's own controls. */
+.youtube.revealed .player {
+  height: 0;
+  background: none;
+  overflow: visible;
+}
+.youtube .center,
+.youtube .card {
+  display: none;
+}
+.youtube:not(.revealed) .is-card .card {
+  display: flex;
+}
+.youtube .bar {
+  top: 0;
+  left: 124vh;
+  display: block;
+  padding: 5vh 3vw;
+}
+.youtube .bar .now {
+  opacity: 1;
+  white-space: normal;
+}
+.youtube .bar .now span {
+  display: block;
+}
+.youtube .pin-chip {
+  margin: 2vw 0 0;
+  overflow-wrap: break-word;
+}
+.youtube .bottom {
+  top: 70vh;
+  padding-top: 3vh;
+}
+.youtube .up-next,
+.youtube .controls {
+  display: block;
+}

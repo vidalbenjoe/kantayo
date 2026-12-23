@@ -15,15 +15,23 @@ export default defineConfig({
   reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : "list",
   use: { baseURL: `http://localhost:${port}`, trace: "retain-on-failure" },
   projects: [
-    { name: "android", use: { ...devices["Pixel 7"] }, testIgnore: /tv/ },
-    { name: "iphone", use: { ...devices["iPhone 15"] }, testIgnore: /tv/ },
+    {
+      name: "android",
+      use: { ...devices["Pixel 7"] },
+      testIgnore: /(tv|player)/,
+    },
+    {
+      name: "iphone",
+      use: { ...devices["iPhone 15"] },
+      testIgnore: /(tv|player)/,
+    },
     {
       name: "tv",
       use: {
         ...devices["Desktop Chrome"],
         viewport: { width: 1920, height: 1080 },
       },
-      testMatch: /tv/,
+      testMatch: /(tv|player)/,
     },
   ],
   webServer: {

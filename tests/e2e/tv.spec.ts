@@ -14,7 +14,7 @@ test("the TV works with only arrow keys, Enter and Back", async ({ newTv }) => {
   await tv.keyboard.press("Enter");
   const focused = tv.locator(":focus");
   const labels = [];
-  for (let step = 0; step < 5; step++) {
+  for (let step = 0; step < 6; step++) {
     labels.push(await focused.textContent());
     await tv.keyboard.press("ArrowDown");
   }
@@ -23,6 +23,7 @@ test("the TV works with only arrow keys, Enter and Back", async ({ newTv }) => {
     "Connect a host's phone",
     "Change the room code",
     "Lock the room",
+    "Full screen",
     "End the session",
   ]);
 

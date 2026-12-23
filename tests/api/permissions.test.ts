@@ -49,72 +49,108 @@ type Target = {
   itemId: string;
   freeSongId: string;
 };
-const rows: Record<string, { expect: Expected; body?: (t: Target) => object }> =
+const rows: Record<
+  string,
   {
-    "GET /songs": { expect: everyone },
-    "GET /catalog/filters": { expect: everyone },
-    "POST /sessions": { expect: anySignedIn, body: () => ({ name: "New" }) },
-    "POST /sessions/join": {
-      expect: { ...anySignedIn, removed: "REMOVED" },
-      body: ({ room }) => ({ pin: room.pin, displayName: "Ana" }),
+    expect: Expected;
+    body?: (t: Target) => object;
+    query?: (t: Target) => string;
+    /** Harmless to repeat, so it is not a command. */
+    noCommandId?: boolean;
+  }
+> = {
+  "GET /songs": { expect: everyone },
+  "GET /catalog/filters": { expect: everyone },
+  "POST /sessions": { expect: anySignedIn, body: () => ({ name: "New" }) },
+  "POST /sessions/join": {
+    expect: { ...anySignedIn, removed: "REMOVED" },
+    body: ({ room }) => ({ pin: room.pin, displayName: "Ana" }),
+  },
+  "POST /sessions/claim-host": {
+    expect: anySignedIn,
+    body: ({ room }) => ({ token: room.hostToken, displayName: "Ana" }),
+  },
+  "PATCH /sessions/[sessionId]": {
+    expect: hostOnly,
+    body: () => ({ joiningLocked: true }),
+  },
+  "GET /sessions/[sessionId]/snapshot": {
+    expect: {
+      ...outsiders,
+      ...members,
+      removed: "REMOVED",
+      // Without ?as=display, the TV is not a person in the room.
+      display: "NOT_A_MEMBER",
     },
-    "POST /sessions/claim-host": {
-      expect: anySignedIn,
-      body: ({ room }) => ({ token: room.hostToken, displayName: "Ana" }),
+  },
+  "POST /sessions/[sessionId]/heartbeat": {
+    expect: {
+      ...outsiders,
+      ...members,
+      removed: "REMOVED",
+      display: "NOT_A_MEMBER",
     },
-    "PATCH /sessions/[sessionId]": {
-      expect: hostOnly,
-      body: () => ({ joiningLocked: true }),
-    },
-    "GET /sessions/[sessionId]/snapshot": {
-      expect: {
-        ...outsiders,
-        ...members,
-        removed: "REMOVED",
-        // Without ?as=display, the TV is not a person in the room.
-        display: "NOT_A_MEMBER",
-      },
-    },
-    "POST /sessions/[sessionId]/heartbeat": {
-      expect: {
-        ...outsiders,
-        ...members,
-        removed: "REMOVED",
-        display: "NOT_A_MEMBER",
-      },
-    },
-    "GET /sessions/[sessionId]/pairing": { expect: hostOnly },
-    "POST /sessions/[sessionId]/pairing/rotate": { expect: hostOnly },
-    "POST /sessions/[sessionId]/pairing/host-code": { expect: displayOnly },
-    "PATCH /sessions/[sessionId]/members/me": {
-      expect: { ...outsiders, ...members, display: "NOT_FOUND" },
-      body: () => ({ displayName: "Ana" }),
-    },
-    "PATCH /sessions/[sessionId]/members/[memberId]": {
-      expect: hostOnly,
-      body: () => ({ displayName: "Ana" }),
-    },
-    "DELETE /sessions/[sessionId]/members/[memberId]": { expect: hostOnly },
-    "POST /sessions/[sessionId]/queue": {
-      expect: { ...outsiders, ...members },
-      body: ({ freeSongId }) => ({ songId: freeSongId }),
-    },
-    // The reservation belongs to somebody else.
-    "DELETE /sessions/[sessionId]/queue/[itemId]": { expect: hostOnly },
-    "POST /sessions/[sessionId]/queue/[itemId]/move": {
-      expect: hostOnly,
-      body: () => ({ afterItemId: null }),
-    },
-    // The TV's own reports. A host's skip is covered in queue.test.ts.
-    "POST /sessions/[sessionId]/playback/advance": {
-      expect: displayOnly,
-      body: () => ({ expectedPlaybackId: null, reason: "start" }),
-    },
-    "POST /sessions/[sessionId]/leave": {
-      expect: { ...outsiders, ...members, display: "NOT_FOUND" },
-    },
-    "POST /sessions/[sessionId]/end": { expect: hostOnly },
-  };
+  },
+  "GET /sessions/[sessionId]/pairing": { expect: hostOnly },
+  "POST /sessions/[sessionId]/pairing/rotate": { expect: hostOnly },
+  "POST /sessions/[sessionId]/pairing/host-code": { expect: displayOnly },
+  "PATCH /sessions/[sessionId]/members/me": {
+    expect: { ...outsiders, ...members, display: "NOT_FOUND" },
+    body: () => ({ displayName: "Ana" }),
+  },
+  "PATCH /sessions/[sessionId]/members/[memberId]": {
+    expect: hostOnly,
+    body: () => ({ displayName: "Ana" }),
+  },
+  "DELETE /sessions/[sessionId]/members/[memberId]": { expect: hostOnly },
+  "POST /sessions/[sessionId]/queue": {
+    expect: { ...outsiders, ...members },
+    body: ({ freeSongId }) => ({ songId: freeSongId }),
+  },
+  // The reservation belongs to somebody else.
+  "DELETE /sessions/[sessionId]/queue/[itemId]": { expect: hostOnly },
+  "POST /sessions/[sessionId]/queue/[itemId]/move": {
+    expect: hostOnly,
+    body: () => ({ afterItemId: null }),
+  },
+  // The TV's own reports. A host's skip is covered in queue.test.ts.
+  "POST /sessions/[sessionId]/playback/advance": {
+    expect: displayOnly,
+    body: ({ room }) => ({
+      expectedPlaybackId: null,
+      reason: "start",
+      leaseId: room.leaseId,
+    }),
+  },
+  "POST /sessions/[sessionId]/playback/control": {
+    expect: hostOnly,
+    body: () => ({ action: "mute" }),
+  },
+  "POST /sessions/[sessionId]/player/claim": {
+    expect: displayOnly,
+    body: ({ room }) => ({ leaseId: room.leaseId, takeover: true }),
+  },
+  "POST /sessions/[sessionId]/player/report": {
+    expect: displayOnly,
+    noCommandId: true,
+    body: ({ room }) => ({
+      leaseId: room.leaseId,
+      playbackId: null,
+      status: "playing",
+      positionMs: 0,
+    }),
+  },
+  // Nothing plays in this room, so even the TV finds no media.
+  "GET /sessions/[sessionId]/player/media": {
+    expect: { ...displayOnly, display: "SONG_UNAVAILABLE" },
+    query: ({ room }) =>
+      `?leaseId=${room.leaseId}&playbackId=${room.sessionId}`,
+  },
+  "POST /sessions/[sessionId]/leave": {
+    expect: { ...outsiders, ...members, display: "NOT_FOUND" },
+  },
+  "POST /sessions/[sessionId]/end": { expect: hostOnly },
+};
 
 test("every endpoint has a row", () => {
   const found = globSync("src/app/api/v1/**/route.ts").flatMap((file) => {
@@ -172,18 +208,18 @@ test.concurrent.each(
     .replace("[sessionId]", room.sessionId)
     .replace("[memberId]", target.memberId)
     .replace("[itemId]", reserved.body.data.itemId);
+  const details: Target = {
+    room,
+    memberId: target.memberId,
+    itemId: reserved.body.data.itemId,
+    freeSongId: freeSong!.id,
+  };
+  const body = row.body?.(details);
   const answer =
     method === "GET"
-      ? await person.call(method, path)
-      : await person.command(
-          method,
-          path,
-          row.body?.({
-            room,
-            memberId: target.memberId,
-            itemId: reserved.body.data.itemId,
-            freeSongId: freeSong!.id,
-          }),
-        );
+      ? await person.call(method, path + (row.query?.(details) ?? ""))
+      : row.noCommandId
+        ? await person.call(method, path, body)
+        : await person.command(method, path, body);
   expect(answer.code).toBe(row.expect[caller]);
 });

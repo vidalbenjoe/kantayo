@@ -1,10 +1,11 @@
 import "./polyfills";
 import "./styles.css";
+import type { PlayerView } from "@/features/playback/domain/player-controller";
 import {
   createRoomSync,
   type RoomSync,
 } from "@/features/sessions/domain/room-sync";
-import { ApiProblem, get, isGone, send } from "@/shared/client/api";
+import { ApiProblem, get, isGone, send, serverNow } from "@/shared/client/api";
 import { ensureSignedIn } from "@/shared/client/browser-auth";
 import { roomPorts } from "@/shared/client/room-ports";
 import type {
@@ -15,7 +16,15 @@ import type {
   SessionSnapshot,
 } from "@/shared/contracts/sessions";
 import { button, h, qrCode } from "./dom";
+import { createPlayer, type Player } from "./player";
+import { createPlayerScreen } from "./player-screen";
 import { focusFirst, listenToRemote } from "./remote";
+import {
+  canFullScreen,
+  isFullScreen,
+  keepAwake,
+  toggleFullScreen,
+} from "./screen-features";
 
 const savedRoom = "kantayo.tv.session";
 
@@ -26,8 +35,12 @@ type Room = {
   code: RoomCode | null;
   /** The version of the code above. Zero means it must be fetched. */
   codeVersion: number;
+  player: Player;
+  view: PlayerView;
 };
 type Screen = {
+  /** "main" is whatever the room is doing: waiting, playing or in trouble. */
+  name: "start" | "host" | "main" | "menu" | "end";
   element: HTMLElement;
   /** Shows new room state without rebuilding, so focus stays where it was. */
   update?: () => void;
@@ -38,6 +51,7 @@ type Screen = {
 let room: Room | null = null;
 let screen: Screen | null = null;
 const app = document.getElementById("app")!;
+const stage = document.getElementById("stage")!;
 const notice = document.body.appendChild(h("div"));
 notice.id = "notice";
 notice.setAttribute("role", "status");
@@ -47,6 +61,8 @@ function show(next: Screen) {
   screen = next;
   app.textContent = "";
   app.appendChild(next.element);
+  // YouTube's player may never be covered, so it hides behind other screens.
+  document.body.classList.toggle("covered", next.name !== "main");
   next.update?.();
   focusFirst();
 }
@@ -70,8 +86,28 @@ function enter(sessionId: string, code: RoomCode | null) {
     snapshot: null,
     code,
     codeVersion: code ? 1 : 0,
+    view: { phase: "connecting", canSetVolume: true },
+    player: createPlayer(
+      sessionId,
+      () => current.sync,
+      stage,
+      (view) => {
+        if (room !== current) return;
+        const before = kindOf(current.view);
+        current.view = view;
+        showPhase();
+        const kind = kindOf(view);
+        // A song never waits for the first screen to be finished.
+        const interrupts =
+          screen?.name === "host" && view.phase === "announcing";
+        if (interrupts || (screen?.name === "main" && kind !== before))
+          goHome();
+        else screen?.update?.();
+      },
+    ),
     sync: createRoomSync(roomPorts(sessionId, "display"), {
-      heartbeatMs: 15_000,
+      // The player reports every 15 seconds, which also reveals missed messages.
+      heartbeatMs: 60_000,
       onChange(state, connection) {
         if (room !== current) return;
         // The TV works without live messages, only slower. Do not worry people.
@@ -81,6 +117,8 @@ function enter(sessionId: string, code: RoomCode | null) {
         if (!state) return;
         current.snapshot = state.snapshot;
         void loadCode(current);
+        const { playback, queue } = state.snapshot;
+        current.player.update(playback, queue.length, serverNow());
         screen?.update?.();
       },
       onGone() {
@@ -91,6 +129,30 @@ function enter(sessionId: string, code: RoomCode | null) {
   room = current;
   localStorage.setItem(savedRoom, sessionId);
   current.sync.start();
+  current.player.start();
+}
+
+const songPhases = [
+  "announcing",
+  "waiting",
+  "playing",
+  "paused",
+  "buffering",
+  "blocked",
+];
+const kindOf = ({ phase }: PlayerView) =>
+  songPhases.includes(phase)
+    ? "song"
+    : phase === "stalled" || phase === "elsewhere"
+      ? phase
+      : "idle";
+
+/** The page's looks depend on what plays, for example whether video shows. */
+function showPhase() {
+  const phase = room?.view.phase ?? "idle";
+  const hasPicture = songPhases.slice(2).includes(phase);
+  document.body.classList.toggle("has-picture", hasPicture);
+  keepAwake(phase === "playing");
 }
 
 let offline = false;
@@ -128,7 +190,9 @@ window.addEventListener("offline", () => room?.sync.setOnline(false));
 
 function ended() {
   room?.sync.stop();
+  room?.player.stop();
   room = null;
+  showPhase();
   offline = false;
   localStorage.removeItem(savedRoom);
   notice.textContent = "";
@@ -150,6 +214,132 @@ async function act(action: () => Promise<{ revision: number }>) {
 }
 
 // ------------------------------------------------------------------- screens
+
+function goHome() {
+  if (!room) return show(startScreen());
+  const kind = kindOf(room.view);
+  show(
+    kind === "song"
+      ? songScreen()
+      : kind === "stalled"
+        ? stalledScreen()
+        : kind === "elsewhere"
+          ? elsewhereScreen()
+          : idleScreen(),
+  );
+}
+
+const control = (action: string, value: object = {}) =>
+  act(() =>
+    send("POST", roomPath("/playback/control"), {
+      action,
+      ...(["play", "pause", "restart"].includes(action)
+        ? { playbackId: room!.snapshot!.playback.playbackId }
+        : {}),
+      ...value,
+    }),
+  );
+const advance = (reason: "skipped" | "resume") =>
+  act(() =>
+    send("POST", roomPath("/playback/advance"), {
+      reason,
+      expectedPlaybackId: room!.snapshot!.playback.playbackId,
+    }),
+  );
+
+const playerScreen = createPlayerScreen({
+  control,
+  skip: () => advance("skipped"),
+  unblock: () => room?.player.unblock(),
+  async openMenu() {
+    // Covering YouTube's player is not allowed, so pause it and put it away.
+    if (document.body.classList.contains("youtube")) await control("pause");
+    show(menuScreen());
+  },
+});
+setInterval(() => {
+  if (screen?.element === playerScreen.element) {
+    playerScreen.tick(room?.player.getPositionMs() ?? 0);
+  }
+}, 500);
+
+let smallCode: { token: string; picture: SVGElement } | null = null;
+
+function songScreen(): Screen {
+  return {
+    name: "main",
+    element: playerScreen.element,
+    update() {
+      if (!room?.snapshot) return;
+      const { playback, queue, session } = room.snapshot;
+      const open = !session.rules.joiningLocked && room.code;
+      if (open && smallCode?.token !== open.roomToken) {
+        smallCode = {
+          token: open.roomToken,
+          picture: qrCode(joinLink(open.roomToken), "Room QR code"),
+        };
+      }
+      playerScreen.update({
+        view: room.view,
+        playback,
+        queue,
+        pin: open ? spaced(open.pin) : "",
+        joinAddress: `${location.host}/join`,
+        code: open ? smallCode!.picture : null,
+        positionMs: room.player.getPositionMs(),
+      });
+    },
+    back: () => void playerScreen.closeControls(),
+  };
+}
+
+const joinLink = (token: string) => `${location.origin}/join#t=${token}`;
+const spaced = (pin: string) => pin.replace(/^(...)(...)$/, "$1 $2");
+
+function stalledScreen(): Screen {
+  const problem = h("p");
+  return {
+    name: "main",
+    element: h(
+      "main",
+      "screen",
+      h(
+        "div",
+        "words",
+        h("h1", "", "Teka muna…"),
+        problem,
+        h(
+          "p",
+          "quiet",
+          "Several songs in a row could not be played. Check this screen's internet connection. The songs that are waiting are safe.",
+        ),
+        button("Try again", () => advance("resume"), "primary"),
+        button("Menu", () => show(menuScreen())),
+      ),
+    ),
+    update() {
+      const failed = room?.snapshot?.playback.problem;
+      problem.textContent = failed ? `The last one was “${failed.title}”.` : "";
+    },
+  };
+}
+
+function elsewhereScreen(): Screen {
+  return {
+    name: "main",
+    element: h(
+      "main",
+      "screen",
+      h(
+        "div",
+        "words",
+        h("h1", "", "Playing on another screen"),
+        h("p", "quiet", "Only one screen can play at a time."),
+        button("Play here instead", () => room?.player.takeOver(), "primary"),
+      ),
+    ),
+  };
+}
 
 function startScreen(message = "Kanta tayo, kahit saan."): Screen {
   const lit = [1, 4, 6, 11];
@@ -175,6 +365,7 @@ function startScreen(message = "Kanta tayo, kahit saan."): Screen {
     "primary big",
   );
   return {
+    name: "start",
     element: h(
       "main",
       "screen",
@@ -218,6 +409,7 @@ function hostScreen(first: HostCode | null): Screen {
   if (first) display(first);
 
   return {
+    name: "host",
     element: h(
       "main",
       "screen",
@@ -231,7 +423,7 @@ function hostScreen(first: HostCode | null): Screen {
           "quiet",
           "It works once. The host can change the queue, manage guests and end the session.",
         ),
-        button("Control from this screen", () => show(idleScreen())),
+        button("Control from this screen", () => goHome()),
       ),
       picture,
     ),
@@ -241,10 +433,10 @@ function hostScreen(first: HostCode | null): Screen {
         void renew();
       }
       if (hosts().some((member) => !known.includes(member.memberId))) {
-        show(idleScreen());
+        goHome();
       }
     },
-    back: () => show(idleScreen()),
+    back: () => goHome(),
     close: () => clearTimeout(timer),
   };
 }
@@ -265,9 +457,11 @@ function idleScreen(): Screen {
   const instructions = h("p", "accent");
   const pin = h("p", "pin");
   const next = h("ol", "next");
+  const problem = h("p", "quiet");
   let shownToken = "";
 
   return {
+    name: "main",
     element: h(
       "main",
       "screen",
@@ -279,6 +473,7 @@ function idleScreen(): Screen {
         pin,
         count,
         people,
+        problem,
         button("Menu", () => show(menuScreen())),
       ),
       h("div", "side", picture, next),
@@ -293,16 +488,12 @@ function idleScreen(): Screen {
         : local
           ? "Phones cannot open “localhost”. Use this computer's Wi-Fi address."
           : `Scan the code, or go to ${location.host}/join and enter:`;
-      pin.textContent = locked
-        ? ""
-        : room.code.pin.replace(/^(...)(...)$/, "$1 $2");
+      pin.textContent = locked ? "" : spaced(room.code.pin);
       picture.style.visibility = locked ? "hidden" : "visible";
       if (shownToken !== room.code.roomToken) {
         shownToken = room.code.roomToken;
         picture.textContent = "";
-        picture.appendChild(
-          qrCode(`${location.origin}/join#t=${shownToken}`, "Room QR code"),
-        );
+        picture.appendChild(qrCode(joinLink(shownToken), "Room QR code"));
       }
       count.textContent =
         members.length === 0
@@ -313,7 +504,10 @@ function idleScreen(): Screen {
       people.textContent = "";
       members.forEach((member) => people.appendChild(person(member)));
 
-      const { queue } = room.snapshot;
+      const { queue, playback } = room.snapshot;
+      problem.textContent = playback.problem
+        ? `“${playback.problem.title}” could not be played.`
+        : "";
       next.textContent = "";
       for (const { song, singerName } of queue.slice(0, 3)) {
         next.appendChild(
@@ -329,9 +523,10 @@ function idleScreen(): Screen {
 }
 
 function menuScreen(): Screen {
-  const close = () => show(idleScreen());
+  const close = () => goHome();
   const locked = room?.snapshot?.session.rules.joiningLocked ?? false;
   return {
+    name: "menu",
     element: h(
       "main",
       "screen",
@@ -339,7 +534,13 @@ function menuScreen(): Screen {
         "div",
         "words menu",
         h("h1", "", "Menu"),
-        button("Back to the room", close, "primary"),
+        button(
+          kindOf(room!.view) === "song"
+            ? "Back to the song"
+            : "Back to the room",
+          close,
+          "primary",
+        ),
         button("Connect a host's phone", () => show(hostScreen(null))),
         button("Change the room code", async () => {
           if (await act(() => send("POST", roomPath("/pairing/rotate")))) {
@@ -350,6 +551,17 @@ function menuScreen(): Screen {
           const change = { joiningLocked: !locked };
           if (await act(() => send("PATCH", roomPath(), change))) close();
         }),
+        ...(canFullScreen
+          ? [
+              button(
+                isFullScreen() ? "Leave full screen" : "Full screen",
+                () => {
+                  toggleFullScreen();
+                  close();
+                },
+              ),
+            ]
+          : []),
         button("End the session", () => show(endScreen())),
       ),
     ),
@@ -359,6 +571,7 @@ function menuScreen(): Screen {
 
 function endScreen(): Screen {
   return {
+    name: "end",
     element: h(
       "main",
       "screen",
@@ -367,7 +580,7 @@ function endScreen(): Screen {
         "words",
         h("h1", "", "End the session?"),
         h("p", "", "Everyone will leave the room."),
-        button("Keep singing", () => show(idleScreen()), "primary"),
+        button("Keep singing", () => goHome(), "primary"),
         button("End the session", async () => {
           if (await act(() => send("POST", roomPath("/end")))) ended();
         }),
@@ -379,13 +592,33 @@ function endScreen(): Screen {
 
 // --------------------------------------------------------------------- start
 
-listenToRemote(() => screen?.back?.());
+const onSongScreen = () =>
+  screen?.element === playerScreen.element && kindOf(room!.view) === "song";
+
+listenToRemote({
+  onBack: () => screen?.back?.(),
+  onMediaKey(key) {
+    if (!onSongScreen()) return;
+    const paused = room!.snapshot!.playback.desiredStatus === "paused";
+    if (key === "next") void advance("skipped");
+    else if (key === "play" || (key === "toggle" && paused))
+      void control("play");
+    else void control("pause");
+  },
+  /** While a song plays, the first press only brings the controls. */
+  onPress() {
+    if (!onSongScreen() || room!.view.phase === "blocked") return false;
+    const wereOpen = playerScreen.areControlsOpen();
+    playerScreen.openControls();
+    return !wereOpen;
+  },
+});
 
 const saved = localStorage.getItem(savedRoom);
 if (saved) {
   // A refresh or a power cut: go back to the same room.
   enter(saved, null);
-  show(idleScreen());
+  goHome();
 } else {
   show(startScreen());
 }

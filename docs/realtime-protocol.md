@@ -1,6 +1,6 @@
 # Realtime Protocol
 
-Status: Approved 2026-12-23. Rooms are live since Phase 3; `queue` and `playback` since Phase 5; pause and position follow in Phase 6.
+Status: Approved 2026-12-23. Rooms are live since Phase 3; `queue` and `playback` since Phase 5, with pause and position since Phase 6.
 
 ## 1. Transport
 
@@ -94,7 +94,7 @@ A lost channel is reopened after 5, 10, 20, 40 and then 60 seconds, and at once 
 | Device | Interval |
 | --- | --- |
 | Phone, while visible | 60 seconds, which in practice is a snapshot |
-| TV | 15 seconds. Phase 6 moves this into `player/report` |
+| TV | 15 seconds, through `player/report` |
 
 A member is online if seen in the last 150 seconds; a player, in the last 40 seconds.
 

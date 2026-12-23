@@ -119,6 +119,48 @@ export type Database = {
         };
         Relationships: [];
       };
+      media_assets: {
+        Row: {
+          bucket: string;
+          bytes: number;
+          created_at: string;
+          id: string;
+          kind: string;
+          media_source_id: string;
+          mime_type: string;
+          path: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          bucket?: string;
+          bytes: number;
+          created_at?: string;
+          id?: string;
+          kind: string;
+          media_source_id: string;
+          mime_type: string;
+          path: string;
+        };
+        Update: {
+          bucket?: string;
+          bytes?: number;
+          created_at?: string;
+          id?: string;
+          kind?: string;
+          media_source_id?: string;
+          mime_type?: string;
+          path?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "media_assets_media_source_id_fkey";
+            columns: ["media_source_id"];
+            isOneToOne: false;
+            referencedRelation: "media_sources";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       media_sources: {
         Row: {
           created_at: string;
@@ -448,22 +490,55 @@ export type Database = {
       session_playback: {
         Row: {
           consecutive_failures: number;
+          desired_status: string;
+          muted: boolean;
           playback_id: string | null;
+          player_epoch: number;
+          player_last_seen_at: string | null;
+          player_lease_id: string | null;
+          position_ms: number;
+          position_reported_at: string;
           problem_item_id: string | null;
+          reported_status: string;
+          seek_seq: number;
+          seek_to_ms: number;
           session_id: string;
+          volume: number;
         };
         ComputedFields: never;
         Insert: {
           consecutive_failures?: number;
+          desired_status?: string;
+          muted?: boolean;
           playback_id?: string | null;
+          player_epoch?: number;
+          player_last_seen_at?: string | null;
+          player_lease_id?: string | null;
+          position_ms?: number;
+          position_reported_at?: string;
           problem_item_id?: string | null;
+          reported_status?: string;
+          seek_seq?: number;
+          seek_to_ms?: number;
           session_id: string;
+          volume?: number;
         };
         Update: {
           consecutive_failures?: number;
+          desired_status?: string;
+          muted?: boolean;
           playback_id?: string | null;
+          player_epoch?: number;
+          player_last_seen_at?: string | null;
+          player_lease_id?: string | null;
+          position_ms?: number;
+          position_reported_at?: string;
           problem_item_id?: string | null;
+          reported_status?: string;
+          seek_seq?: number;
+          seek_to_ms?: number;
           session_id?: string;
+          volume?: number;
         };
         Relationships: [
           {
@@ -546,6 +621,25 @@ export type Database = {
           },
         ];
       };
+      system_settings: {
+        Row: {
+          key: string;
+          updated_at: string;
+          value: NonNullable<Json>;
+        };
+        ComputedFields: never;
+        Insert: {
+          key: string;
+          updated_at?: string;
+          value: NonNullable<Json>;
+        };
+        Update: {
+          key?: string;
+          updated_at?: string;
+          value?: NonNullable<Json>;
+        };
+        Relationships: [];
+      };
     };
     Views: {
       [_ in never]: never;
@@ -555,6 +649,7 @@ export type Database = {
         Args: {
           p_command: string;
           p_expected: string;
+          p_lease: string;
           p_played_ms: number;
           p_reason: string;
           p_session: string;
@@ -578,6 +673,27 @@ export type Database = {
           p_session: string;
           p_user: string;
           p_version: number;
+        };
+        Returns: Json;
+      };
+      cmd_claim_player: {
+        Args: {
+          p_command: string;
+          p_lease: string;
+          p_session: string;
+          p_takeover: boolean;
+          p_user: string;
+        };
+        Returns: Json;
+      };
+      cmd_control_playback: {
+        Args: {
+          p_action: string;
+          p_command: string;
+          p_playback: string;
+          p_session: string;
+          p_user: string;
+          p_value: number;
         };
         Returns: Json;
       };
@@ -666,12 +782,32 @@ export type Database = {
         Returns: Json;
       };
       get_catalog_filters: { Args: Record<PropertyKey, never>; Returns: Json };
+      get_player_media: {
+        Args: {
+          p_lease: string;
+          p_playback: string;
+          p_session: string;
+          p_user: string;
+        };
+        Returns: Json;
+      };
       get_session_pairing: {
         Args: { p_session: string; p_user: string };
         Returns: Json;
       };
       get_session_snapshot: {
         Args: { p_as_display: boolean; p_session: string; p_user: string };
+        Returns: Json;
+      };
+      report_playback: {
+        Args: {
+          p_lease: string;
+          p_playback: string;
+          p_position_ms: number;
+          p_session: string;
+          p_status: string;
+          p_user: string;
+        };
         Returns: Json;
       };
       search_songs: {
