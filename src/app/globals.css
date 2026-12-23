@@ -1,0 +1,62 @@
+@import "tailwindcss";
+@import "@fontsource-variable/bricolage-grotesque";
+@import "@fontsource-variable/atkinson-hyperlegible-next";
+
+/* Design tokens. Source of truth: docs/ui-ux-guidelines.md.
+   Plain hex on purpose: older TV engines lack oklch() and color-mix(). */
+@theme static {
+  --color-*: initial;
+  --color-gabi: #0b1220;
+  --color-gabi-surface: #141e30;
+  --color-gabi-raised: #1e2b42;
+  --color-kapis: #f6efe0;
+  --color-ulap: #a9b4c6;
+  --color-mangga: #ffb627;
+  --color-mangga-hover: #ffc654;
+  --color-gumamela: #ff6070;
+  --color-gumamela-hover: #ff8490;
+  --color-dagat: #3dd1c0;
+  --color-line: #6b7a94;
+  --color-scrim: #050912cc;
+
+  --font-*: initial;
+  --font-display: "Bricolage Grotesque Variable", sans-serif;
+  --font-sans: "Atkinson Hyperlegible Next Variable", sans-serif;
+
+  /* TV sizes follow screen width: 1920 px wide gives 32, 56, 88 and 120 px. */
+  --text-tv-body: 1.6667vw;
+  --text-tv-title: 2.9167vw;
+  --text-tv-lyrics: 4.5833vw;
+  --text-tv-pin: 6.25vw;
+
+  --radius-*: initial;
+  --radius-pane: 6px;
+  --radius-sheet: 16px;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    background: var(--color-gabi);
+    color: var(--color-kapis);
+    font-family: var(--font-sans);
+  }
+
+  /* One focus style everywhere. Never remove it without a stronger one. */
+  :focus-visible {
+    outline: 4px solid var(--color-mangga);
+    outline-offset: 3px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

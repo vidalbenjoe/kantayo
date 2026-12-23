@@ -1,0 +1,67 @@
+# Known Limitations
+
+Status: Phase 0. These are accepted or expected limits of the design. Add discovered ones as work proceeds.
+
+## Product
+
+| Limitation | Reason | Possible later answer |
+| --- | --- | --- |
+| No popular catalogue at first | Licensing takes time | Licensor or producer agreements |
+| Internet required | Cloud design | Offline edition |
+| Phones are not microphones | Browser audio delay is too high for singing | Not planned |
+| Favourites are lost when browser data is cleared or after 60 inactive days | Guests have no account | Optional accounts |
+| Anyone at the TV can become host | Suits a home | Staff accounts for venues |
+| No payments during the beta | Learn first, sell after | Phase 14 |
+| GCash plans may need manual renewal | Automatic GCash renewal is not confirmed | Prepaid periods with reminders |
+| First come first served, no rotation | MVP scope | Singer rotation |
+
+## TV
+
+| Limitation | Reason | Possible later answer |
+| --- | --- | --- |
+| TVs older than about 2019 (Samsung) or 2020 (LG) are unsupported | Browser engines before Chromium 63, see [ADR-0014](decisions/0014-lightweight-tv-player.md) | HDMI now, native TV apps later |
+| Needs one press before sound | Browser autoplay rules | None in a browser |
+| May need another press after refresh | Same | None in a browser |
+| Some remotes behave as mouse pointers | TV browser design | Native TV apps |
+| Volume control changes Kantayo's level, not the TV's | Browsers cannot control the TV | Native TV apps |
+| Sound delay differs by speaker | Hardware | Manual offset exists; automatic calibration later |
+
+## Media
+
+| Limitation | Reason |
+| --- | --- |
+| No transcoding; files must already be compatible | Keeps the MVP simple |
+| Media links can be copied until they expire | Signed URLs are not DRM |
+| No YouTube songs | Its policy forbids charging users to watch embedded videos |
+| No pitch or tempo change | MVP scope |
+
+## Technical
+
+| Limitation | Effect |
+| --- | --- |
+| Three lint plugins inside `eslint-config-next` do not yet declare ESLint 10 support | `pnpm install` prints a peer warning. Linting works |
+| Realtime broadcasts are best effort | Repaired within one heartbeat: up to 60 seconds on phones, 15 on the TV |
+| All commands in a room run one at a time | Invisible at party size; not intended for thousands in one room |
+| Online status is approximate | Up to 150 seconds late |
+| Free plan supports about 12 full rooms at once | Upgrade before beta |
+
+## Local development
+
+| Limitation | Effect |
+| --- | --- |
+| Windows Firewall may block other devices from local Supabase | A TV or phone cannot connect live to port 55321. `tools/tv-proof` passes the connection through Node instead. Phase 2 needs the same for testing on real devices |
+
+## Not verified in Phase 0
+
+- Behaviour on more than one real TV. Only a 2019 Samsung has been tested, and only with the check page, not the app.
+- The CI workflow, which has not run because there is no GitHub repository yet.
+- Whether TV browser apps use the same engine as the manufacturers' published web-app engines.
+- Price, Philippine rights and OPM coverage of Stingray or any other licensor.
+- Who grants mechanical, synchronisation and lyrics rights in the Philippines.
+- Automatic GCash renewal, final payment fees, and Stripe availability for a Philippine company.
+- Philippine consumer and online-selling rules, and how VAT thresholds apply to StrataLabs.
+- Whether a 2019 TV trusts the security certificates used by Vercel and Supabase. Check as soon as staging exists.
+- Trademark and domain availability.
+- Vercel's official wording on commercial use of the Hobby plan.
+- Cost estimates, which rest on assumed usage.
+- SQL and code samples, which are design sketches and have not been run.

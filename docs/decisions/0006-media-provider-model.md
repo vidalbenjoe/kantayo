@@ -1,0 +1,22 @@
+# ADR-0006: Media providers and playback engines
+
+Status: Accepted · 2026-12-23
+
+## Context
+Sources differ in delivery, rules and capability. Future formats must not affect the queue or remote.
+
+## Decision
+A server **provider** resolves a source to a `PlayableDescriptor`. A browser **engine** plays that kind of descriptor. The MVP has a storage provider with native-audio and file-video engines.
+
+YouTube is **not included**. The owner decided this on 2026-12-23 (D6), because sessions will be sold and YouTube forbids charging users to watch embedded videos.
+
+## Consequences
+- New formats add a descriptor and engine only.
+- Engines differ in ability, so the interface reads their capabilities.
+- The catalogue depends entirely on content StrataLabs owns, commissions or licenses.
+
+## Alternatives
+- **YouTube embeds:** fastest catalogue, but incompatible with paid sessions and native lyrics.
+
+## Revisit when
+A licensor's API is contracted.

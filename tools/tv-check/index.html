@@ -1,0 +1,403 @@
+<!doctype html>
+<!-- Phase 1 spike. Plain ES5 and basic CSS so it runs on very old TVs. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Kantayo TV check</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 3% 5%;
+        background: #0b1220;
+        color: #f6efe0;
+        font: 24px sans-serif;
+      }
+      h1 {
+        font-size: 40px;
+        margin: 0 0 8px;
+      }
+      p {
+        margin: 8px 0;
+        color: #a9b4c6;
+      }
+      button {
+        font: bold 26px sans-serif;
+        padding: 16px 28px;
+        margin: 0 16px 16px 0;
+        border: 2px solid #6b7a94;
+        border-radius: 6px;
+        background: #1e2b42;
+        color: #f6efe0;
+      }
+      button:focus {
+        outline: 6px solid #ffb627;
+        outline-offset: 4px;
+      }
+      table {
+        border-collapse: collapse;
+        margin-top: 12px;
+        font-size: 20px;
+      }
+      td {
+        padding: 4px 24px 4px 0;
+        vertical-align: top;
+      }
+      .ok {
+        color: #3dd1c0;
+      }
+      .bad {
+        color: #ff6070;
+      }
+      #line {
+        position: relative;
+        display: inline-block;
+        font: bold 72px sans-serif;
+        white-space: nowrap;
+        margin: 8px 0;
+      }
+      #sung {
+        position: absolute;
+        left: 0;
+        top: 0;
+        color: #ff6070;
+        -webkit-clip-path: inset(0 100% 0 0);
+        clip-path: inset(0 100% 0 0);
+      }
+      video {
+        width: 320px;
+        height: 180px;
+        background: #000;
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Kantayo TV check</h1>
+    <p id="guide">
+      1. Move between the buttons with the arrow keys. 2. Press Start. 3. Wait
+      about 30 seconds.
+    </p>
+    <div>
+      <button id="start">Start</button><button id="b2">Second</button
+      ><button id="b3">Third</button>
+    </div>
+    <div id="line">
+      <span>Kanta tayo, kahit saan</span
+      ><span id="sung" aria-hidden="true">Kanta tayo, kahit saan</span>
+    </div>
+    <div><video id="video" playsinline></video></div>
+    <table id="table"></table>
+    <script>
+      (function () {
+        var checks = {},
+          keys = [];
+        var table = document.getElementById("table");
+        function set(name, value, ok) {
+          checks[name] = value;
+          var id = "row-" + name.replace(/\W/g, "-"),
+            row = document.getElementById(id);
+          if (!row) {
+            row = document.createElement("tr");
+            row.id = id;
+            row.appendChild(document.createElement("td"));
+            row.appendChild(document.createElement("td"));
+            table.appendChild(row);
+          }
+          row.childNodes[0].textContent = name;
+          row.childNodes[1].textContent = value;
+          row.childNodes[1].className =
+            ok === undefined ? "" : ok ? "ok" : "bad";
+        }
+        function css(p, v) {
+          return !!(window.CSS && CSS.supports && CSS.supports(p, v));
+        }
+
+        var engine = /Chrom(?:e|ium)\/(\d+)/.exec(navigator.userAgent);
+        set(
+          "engine",
+          engine ? "Chromium " + engine[1] : "not Chromium",
+          engine ? +engine[1] >= 111 : undefined,
+        );
+        set(
+          "screen",
+          window.innerWidth +
+            "x" +
+            window.innerHeight +
+            " @" +
+            (window.devicePixelRatio || 1),
+        );
+        set(
+          "css layers",
+          "CSSLayerBlockRule" in window ? "yes" : "no",
+          "CSSLayerBlockRule" in window,
+        );
+        set(
+          "css color-mix",
+          css("color", "color-mix(in srgb, red, blue)") ? "yes" : "no",
+          css("color", "color-mix(in srgb, red, blue)"),
+        );
+        set(
+          "css oklch",
+          css("color", "oklch(0.7 0.1 50)") ? "yes" : "no",
+          css("color", "oklch(0.7 0.1 50)"),
+        );
+        set(
+          "secure page",
+          window.isSecureContext ? "yes" : "no (expected on http)",
+        );
+
+        // Storage must survive a refresh for the player lease.
+        try {
+          var visits = +(sessionStorage.getItem("visits") || 0) + 1;
+          sessionStorage.setItem("visits", visits);
+          set(
+            "storage",
+            visits > 1
+              ? "survived refresh"
+              : "works, refresh the page to finish this check",
+            visits > 1 ? true : undefined,
+          );
+        } catch (e) {
+          set("storage", "failed: " + e.message, false);
+        }
+
+        // Remote keys
+        var buttons = [
+          document.getElementById("start"),
+          document.getElementById("b2"),
+          document.getElementById("b3"),
+        ];
+        buttons[0].focus();
+        document.addEventListener("keydown", function (e) {
+          var name = (e.key || "?") + "/" + e.keyCode;
+          if (keys.indexOf(name) < 0 && keys.length < 30) keys.push(name);
+          set("remote keys", keys.join("  "), true);
+          var at = buttons.indexOf(document.activeElement),
+            step = e.keyCode === 39 ? 1 : e.keyCode === 37 ? -1 : 0;
+          if (step) {
+            e.preventDefault();
+            buttons[Math.max(0, Math.min(2, at < 0 ? 0 : at + step))].focus();
+          }
+        });
+        document.addEventListener("mousemove", function () {
+          if (!checks.pointer) set("pointer", "remote acts as a mouse pointer");
+        });
+
+        // WebSocket round trip
+        try {
+          var opened = Date.now(),
+            ws = new WebSocket(
+              (location.protocol === "https:" ? "wss://" : "ws://") +
+                location.host,
+            );
+          ws.onopen = function () {
+            opened = Date.now();
+            ws.send("hi");
+          };
+          ws.onmessage = function () {
+            set(
+              "websocket",
+              "round trip " + (Date.now() - opened) + " ms",
+              true,
+            );
+            ws.close();
+          };
+          ws.onerror = function () {
+            set("websocket", "failed", false);
+          };
+        } catch (e) {
+          set("websocket", "failed: " + e.message, false);
+        }
+
+        // Plays media, reporting how finely currentTime moves and whether seeking works.
+        function play(name, element, url, done) {
+          var finished = false,
+            last = -1,
+            changes = 0,
+            biggest = 0,
+            lastAt = 0,
+            seeked = false,
+            timer;
+          function end(text, ok) {
+            if (finished) return;
+            finished = true;
+            clearTimeout(timer);
+            element.pause();
+            set(name, text, ok);
+            done(ok);
+          }
+          element.onerror = function () {
+            end(
+              "cannot play, code " + (element.error ? element.error.code : "?"),
+              false,
+            );
+          };
+          element.src = url;
+          var promise = element.play();
+          if (promise && promise.catch)
+            promise.catch(function (e) {
+              end("blocked: " + e.name, false);
+            });
+          timer = setTimeout(function () {
+            end(
+              "timed out at " +
+                element.currentTime.toFixed(1) +
+                " s, seeked: " +
+                seeked,
+              false,
+            );
+          }, 20000);
+          (function frame() {
+            if (finished) return;
+            var t = element.currentTime,
+              now = Date.now();
+            if (t > 0 && t !== last) {
+              if (last > 0) {
+                changes++;
+                biggest = Math.max(biggest, now - lastAt);
+              }
+              last = t;
+              lastAt = now;
+            }
+            if (t > 3 && !seeked) {
+              seeked = true;
+              element.onseeked = function () {
+                end(
+                  "plays, " +
+                    Math.round(changes / 3) +
+                    " position updates/s, longest gap " +
+                    biggest +
+                    " ms, seek ok",
+                  true,
+                );
+              };
+              element.currentTime = 6;
+            }
+            requestAnimationFrame(frame);
+          })();
+        }
+
+        // Lyric fill, measured in the same way the real renderer will draw it.
+        function sweep(done) {
+          var sung = document.getElementById("sung"),
+            start = null,
+            last = 0,
+            frames = 0,
+            slow = 0,
+            worst = 0;
+          requestAnimationFrame(function step(now) {
+            if (start === null) {
+              start = last = now;
+            }
+            var delta = now - last;
+            last = now;
+            frames++;
+            if (delta > 34) slow++;
+            worst = Math.max(worst, delta);
+            var progress = (now - start) / 5000,
+              inset =
+                "inset(0 " + (100 - Math.min(1, progress) * 100) + "% 0 0)";
+            sung.style.webkitClipPath = inset;
+            sung.style.clipPath = inset;
+            if (progress < 1) return requestAnimationFrame(step);
+            var fps = Math.round(frames / 5);
+            set(
+              "lyric fill",
+              fps +
+                " fps, " +
+                slow +
+                " slow frames, worst " +
+                Math.round(worst) +
+                " ms",
+              fps >= 30,
+            );
+            done();
+          });
+        }
+
+        function wakeLock(done) {
+          if (!navigator.wakeLock) {
+            set(
+              "wake lock",
+              window.isSecureContext ? "not supported" : "needs https to check",
+            );
+            return done();
+          }
+          navigator.wakeLock.request("screen").then(
+            function (lock) {
+              set("wake lock", "yes", true);
+              lock.release();
+              done();
+            },
+            function (e) {
+              set("wake lock", "refused: " + e.name, false);
+              done();
+            },
+          );
+        }
+
+        function send() {
+          var request = new XMLHttpRequest();
+          request.open("POST", "/result");
+          request.setRequestHeader("Content-Type", "application/json");
+          request.onload = function () {
+            document.getElementById("guide").textContent =
+              request.status === 204
+                ? "Done. The results are saved on the computer. Refresh once and press Start again to check storage."
+                : "Could not save. Please take a photo of this screen.";
+            window.tvCheckDone = true;
+          };
+          request.onerror = function () {
+            document.getElementById("guide").textContent =
+              "Could not save. Please take a photo of this screen.";
+          };
+          request.send(
+            JSON.stringify({ userAgent: navigator.userAgent, checks: checks }),
+          );
+        }
+
+        // Sound that starts without a press should be blocked. Record what this TV does.
+        var early = new Audio("/clicks.mp3"),
+          earlyPlay = early.play();
+        if (earlyPlay && earlyPlay.then)
+          earlyPlay.then(
+            function () {
+              early.pause();
+              set("sound before press", "allowed");
+            },
+            function (e) {
+              set("sound before press", "blocked: " + e.name);
+            },
+          );
+
+        var running = false;
+        buttons[0].onclick = function () {
+          if (running) return;
+          running = true;
+          early.pause();
+          document.getElementById("guide").textContent =
+            "Checking. You should hear one beep per second.";
+          var video = document.getElementById("video");
+          var audio = new Audio();
+          play("mp3", audio, "/clicks.mp3", function () {
+            // A later song starts without a new press. This is what automatic advance needs.
+            play("mp3, no new press", audio, "/clicks.mp3?next", function () {
+              video.style.display = "block";
+              play("mp4 h264", video, "/pattern.mp4", function () {
+                play("webm vp9", video, "/pattern.webm", function () {
+                  sweep(function () {
+                    wakeLock(function () {
+                      running = false;
+                      send();
+                    });
+                  });
+                });
+              });
+            });
+          });
+        };
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,75 @@
+# Kantayo
+
+**Kanta tayo, kahit saan.**
+
+Kantayo is a web-based karaoke and videoke platform by StrataLabs Technologies. The TV shows the lyrics, and every phone in the room becomes a songbook and remote.
+
+> **Status:** foundation only. There are no karaoke features yet. See [development progress](docs/development-progress.md).
+
+## How it works
+
+1. Open Kantayo on a TV or a laptop connected to one.
+2. Guests scan the QR code and enter a name. No account or app needed.
+3. Everyone reserves songs from their phone.
+4. The TV plays them one after another with synchronised lyrics.
+
+## Stack
+
+Next.js, React, TypeScript, Tailwind CSS, Supabase and Vercel, tested with Vitest and Playwright. Reasons and alternatives are in the [architecture](docs/system-architecture.md#6-technology-evaluation).
+
+## Documentation
+
+| Read this | To learn |
+| --- | --- |
+| [Product requirements](docs/product-requirements.md) | What we are building and for whom |
+| [System architecture](docs/system-architecture.md) | How the parts fit together |
+| [Database design](docs/database-design.md) | Tables, commands, access rules |
+| [API design](docs/api-design.md) | HTTP contracts |
+| [Realtime protocol](docs/realtime-protocol.md) | Live updates and recovery |
+| [Media providers](docs/media-provider-design.md) | Playback modes and content licensing |
+| [Lyrics engine](docs/lyrics-engine-design.md) | Formats, timing, rendering |
+| [UI and UX](docs/ui-ux-guidelines.md) | Visual identity and interaction |
+| [Monetisation](docs/monetisation.md) | Plans, payments, paid access |
+| [Security](docs/security-model.md) | Identity, pairing, threats |
+| [Deployment](docs/deployment-strategy.md) | Environments and costs |
+| [Testing](docs/testing-strategy.md) | What is tested and how |
+| [Roadmap](docs/development-roadmap.md) | Phases and acceptance criteria |
+| [Progress](docs/development-progress.md) | Current state and open decisions |
+| [Known limitations](docs/known-limitations.md) | What it does not do |
+| [Decisions](docs/decisions/README.md) | Why things are the way they are |
+
+## Development
+
+Contributors and coding agents must read [CLAUDE.md](CLAUDE.md) first.
+
+You need Node 26, [pnpm](https://pnpm.io/installation) and Docker, with Docker running.
+
+```powershell
+pnpm install
+pnpm db:start
+pnpm setup:env
+pnpm dev
+```
+
+Open <http://localhost:3200>. The first `db:start` downloads several gigabytes and can take ten minutes. `setup:env` writes `.env.local` with local-only keys.
+
+| Command | Does |
+| --- | --- |
+| `pnpm check` | Formatting, lint, types, unit tests and build |
+| `pnpm test:db` | Database tests. Needs `db:start` |
+| `pnpm test:e2e` | Browser tests against the last `pnpm build`. First time: `pnpm exec playwright install chromium webkit` |
+| `pnpm db:reset` | Rebuild the local database from migrations |
+| `pnpm db:stop` | Stop the local database |
+| `pnpm tv-check` | [Test a real TV](tools/tv-check/README.md) |
+
+Internal pages: `/dev/components` and `/dev/tv`.
+
+Kantayo uses ports 3200 and 55320 to 55329, so it can run beside other projects.
+
+## Content policy
+
+Kantayo uses only media and lyrics it is authorised to use. Do not add commercial songs, lyrics or ripped video to this repository, including as test data.
+
+## Licence
+
+Proprietary. © StrataLabs Technologies. All rights reserved.

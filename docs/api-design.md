@@ -1,0 +1,189 @@
+# API Design
+
+Status: Approved 2026-12-23. Schemas will live in `src/shared/contracts` as Zod definitions, which become the source of truth once written.
+
+## 1. Conventions
+
+- Base path `/api/v1`, JSON only, camelCase fields, integer milliseconds.
+- Identity comes from the Supabase session cookie, verified on every request. A user or member ID in a request body is never trusted as identity.
+- Every session command carries `commandId`, a UUID made by the client once per user action and reused on retry.
+- State-changing requests must have an `Origin` matching the app.
+- Unknown fields are rejected.
+
+### Success
+
+```json
+{ "data": { }, "revision": 42, "serverTime": "2026-12-23T12:00:00.000Z" }
+```
+
+`revision` appears on session endpoints only.
+
+### Error
+
+```json
+{
+  "error": {
+    "code": "RESERVATION_LIMIT_REACHED",
+    "message": "You already have 3 songs waiting.",
+    "details": { "limit": 3 },
+    "requestId": "req_..."
+  }
+}
+```
+
+Clients branch on `code`. `message` is a safe fallback in plain language.
+
+| HTTP | Codes |
+| --- | --- |
+| 400 | `INVALID_INPUT` |
+| 401 | `NOT_AUTHENTICATED` |
+| 403 | `NOT_A_MEMBER`, `HOST_ONLY`, `ADMIN_ONLY`, `LEASE_LOST` |
+| 404 | `NOT_FOUND`, `INVALID_CODE` |
+| 409 | `RESERVATIONS_LOCKED`, `RESERVATION_LIMIT_REACHED`, `DUPLICATE_SONG`, `ITEM_NOT_QUEUED`, `SONG_UNAVAILABLE`, `JOINING_LOCKED` |
+| 410 | `SESSION_ENDED` |
+| 429 | `RATE_LIMITED`, with `Retry-After` |
+| 500, 503 | `INTERNAL`, `UNAVAILABLE` |
+
+An expired code and a wrong code both return `INVALID_CODE`, so responses do not reveal which rooms exist.
+
+## 2. Sessions
+
+| Method and path | Who | Purpose |
+| --- | --- | --- |
+| `POST /sessions` | Signed-in browser | Create a session and become its display |
+| `POST /sessions/join` | Signed-in browser | Join by QR token or PIN |
+| `POST /sessions/claim-host` | Signed-in browser | Use the one-time host token |
+| `GET /sessions/{id}/snapshot` | Member | Full state |
+| `POST /sessions/{id}/heartbeat` | Member | Mark present, learn the latest revision |
+| `PATCH /sessions/{id}` | Host, display | Name, rules, locks |
+| `GET /sessions/{id}/pairing` | Host, display | Current PIN and room token |
+| `POST /sessions/{id}/pairing/rotate` | Host, display | New PIN and room token |
+| `POST /sessions/{id}/pairing/host-code` | Display | New one-time host token |
+| `PATCH /sessions/{id}/members/me` | Member | Change own name |
+| `PATCH /sessions/{id}/members/{memberId}` | Host, display | Rename a guest |
+| `DELETE /sessions/{id}/members/{memberId}` | Host, display | Remove a guest |
+| `POST /sessions/{id}/leave` | Member | Leave |
+| `POST /sessions/{id}/end` | Host, display | End |
+
+"Signed-in" includes anonymous sign-in, which happens silently.
+
+**Join request**
+
+```json
+{ "pin": "482913", "displayName": "Tita Baby", "commandId": "..." }
+```
+
+or `{ "token": "...", "displayName": "...", "commandId": "..." }`.
+
+**Snapshot**
+
+```json
+{
+  "data": {
+    "session": { "id": "...", "name": "Pasko 2026", "status": "active",
+      "rules": { "reservationsLocked": false, "joiningLocked": false,
+                 "maxActivePerGuest": 3, "allowDuplicateSongs": false } },
+    "me": { "memberId": "...", "role": "guest", "displayName": "Tita Baby" },
+    "members": [{ "memberId": "...", "role": "host", "displayName": "Kuya Jun", "online": true }],
+    "queue": [{ "id": "...", "memberId": "...", "singerName": "Tita Baby",
+      "song": { "id": "...", "number": 10023, "title": "...", "artist": "..." } }],
+    "playback": { "playbackId": "...", "item": { }, "desiredStatus": "playing",
+      "reportedStatus": "playing", "positionMs": 61200,
+      "positionReportedAt": "...", "volume": 80, "muted": false,
+      "seekSeq": 0, "playerEpoch": 1, "playerOnline": true },
+    "channelTopic": "session:{id}:1"
+  },
+  "revision": 42,
+  "serverTime": "..."
+}
+```
+
+Auth user IDs, the lease and pairing codes are never in the snapshot.
+
+## 3. Queue
+
+| Method and path | Who | Body |
+| --- | --- | --- |
+| `POST /sessions/{id}/queue` | Member | `songId`, `commandId` |
+| `DELETE /sessions/{id}/queue/{itemId}` | Owner, host, display | `commandId` |
+| `POST /sessions/{id}/queue/{itemId}/move` | Host, display | `afterItemId` or `null` for first, `commandId` |
+
+"Prioritise" is a move with `afterItemId: null`. A move names a neighbour rather than an index, so it stays correct if the queue changed meanwhile.
+
+## 4. Playback
+
+| Method and path | Who | Body |
+| --- | --- | --- |
+| `POST /sessions/{id}/playback/control` | Host, display | `action`, `playbackId`, `commandId` |
+| `POST /sessions/{id}/playback/advance` | Host, display | `expectedPlaybackId`, `reason`, `commandId` |
+| `POST /sessions/{id}/player/claim` | Display | `leaseId`, `takeover` |
+| `POST /sessions/{id}/player/report` | Display with lease | `leaseId`, `playbackId`, `status`, `positionMs` |
+| `GET /sessions/{id}/player/media` | Display with lease | Query: `playbackId`, `leaseId` |
+
+`action` is one of `play`, `pause`, `restart`, `seek` (with `positionMs`), `setVolume` (with `volume`), `mute`, `unmute`.
+
+`reason` is `completed`, `skipped` or `failed`. Hosts may send only `skipped`.
+
+`player/media` returns the `PlayableDescriptor` described in [media-provider-design.md](media-provider-design.md), for the current playback, plus the next song near the end for preloading. Phones never receive media URLs.
+
+`leaseId` and `playbackId` in the query string are identifiers and useless without the signed-in display's cookie.
+
+## 5. Catalogue
+
+| Method and path | Who | Notes |
+| --- | --- | --- |
+| `GET /songs?q=&genre=&language=&sort=&cursor=` | Public | Published metadata only, cached briefly at the edge |
+| `GET /songs/{id}` | Public | Published metadata |
+| `GET /catalog/filters` | Public | Genres and languages with songs |
+| `GET /me/favorites` | Signed-in | |
+| `PUT` and `DELETE /me/favorites/{songId}` | Signed-in | Naturally idempotent |
+| `GET /me/recent` | Signed-in | From playbacks of own reservations |
+
+Digits-only `q` matches song number first. Pages hold 30 songs and use cursors.
+
+## 6. Administration
+
+All require `app_admins` membership, checked on the server for each request, and write to `audit_log`.
+
+| Method and path | Purpose |
+| --- | --- |
+| `GET`, `POST /admin/songs`; `GET`, `PATCH /admin/songs/{id}` | Library |
+| `POST /admin/songs/{id}/publish`, `/archive` | Publishing gate |
+| `POST /admin/songs/{id}/sources`; `PATCH /admin/sources/{id}` | Media sources |
+| `POST /admin/uploads` | Signed upload URL for one file |
+| `POST /admin/uploads/{assetId}/complete` | Verify type, size and hash |
+| `POST /admin/sources/{id}/lyrics` | Upload and parse lyrics, returns warnings |
+| `POST /admin/lyrics/{id}/activate` | Choose the active version |
+| `GET`, `POST /admin/rights`; `PATCH /admin/rights/{id}` | Rights records |
+| `POST /admin/imports`; `POST /admin/imports/{id}/commit` | Dry run, then commit |
+| `GET /admin/analytics/songs`, `/admin/analytics/playbacks` | Reports |
+| `GET /admin/sessions`; `POST /admin/sessions/{id}/end` | Monitoring |
+| `GET`, `PATCH /admin/settings`; `GET`, `PATCH /admin/providers` | Configuration |
+
+Files upload directly from the browser to storage. They never pass through a serverless function.
+
+## 7. Billing (Phase 14)
+
+| Method and path | Who | Purpose |
+| --- | --- | --- |
+| `GET /billing/plans` | Public | Active plans and prices |
+| `POST /billing/checkout` | Permanent account | `planCode`, optional `sessionId`, `commandId`; returns the provider's checkout address |
+| `GET /billing/me` | Permanent account | Plan, renewal date, receipts |
+| `POST /billing/subscription/cancel` | Permanent account | Stop renewal at period end |
+| `POST /billing/webhooks/{provider}` | Provider | Verified by signature; exempt from the Origin check |
+| `GET /admin/billing/orders`; `POST /admin/billing/grants`; `DELETE /admin/billing/grants/{id}` | Admin | Support |
+
+New error codes: `ACCOUNT_REQUIRED` (403), `PLAN_LIMIT_REACHED` (409).
+
+## 8. Initial rate limits
+
+Tune during the beta. Philippine mobile and home connections often share public IPs, so IP limits are generous and count failures where possible.
+
+| Action | Limit |
+| --- | --- |
+| Failed joins | 5 per user per 10 minutes; 30 per IP per 10 minutes |
+| Failed joins, whole service | Alert, then require a Turnstile check |
+| Session creation | 5 per user and 20 per IP per hour |
+| Host claim failures | 5 per user per 10 minutes |
+| Session commands | 60 per user per minute |
+| Catalogue search | 120 per IP per minute |

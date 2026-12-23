@@ -1,0 +1,7 @@
+savePrefix: ""
+allowBuilds:
+  core-js: false
+  esbuild: false
+  sharp: false
+  supabase: true
+  unrs-resolver: false

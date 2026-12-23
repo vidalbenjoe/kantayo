@@ -1,0 +1,30 @@
+import { defineConfig, devices } from "@playwright/test";
+
+const port = 3201;
+
+export default defineConfig({
+  testDir: "tests/e2e",
+  forbidOnly: Boolean(process.env.CI),
+  // No retries on purpose. See docs/testing-strategy.md section 6.
+  retries: 0,
+  reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : "list",
+  use: { baseURL: `http://localhost:${port}`, trace: "retain-on-failure" },
+  projects: [
+    { name: "android", use: { ...devices["Pixel 7"] }, testIgnore: /tv/ },
+    { name: "iphone", use: { ...devices["iPhone 15"] }, testIgnore: /tv/ },
+    {
+      name: "tv",
+      use: {
+        ...devices["Desktop Chrome"],
+        viewport: { width: 1920, height: 1080 },
+      },
+      testMatch: /tv/,
+    },
+  ],
+  webServer: {
+    // Tests run against the production build. Run `pnpm build` first.
+    command: `pnpm exec next start -p ${port}`,
+    port,
+    reuseExistingServer: false,
+  },
+});

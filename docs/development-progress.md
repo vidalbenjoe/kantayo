@@ -1,0 +1,77 @@
+# Development Progress
+
+Update this file at the end of every working session.
+
+## Now
+
+| | |
+| --- | --- |
+| Current phase | Phase 1, Foundation and TV compatibility |
+| State | Built and tested on this computer. **Not complete** |
+| Remaining | Confirm live updates on the owner's TV; run CI on GitHub; owner approval |
+
+## Phases
+
+| Phase | State |
+| --- | --- |
+| 0 Planning | Complete, approved 2026-12-23 |
+| 1 Foundation | In progress, waiting for TV and CI results |
+| 2 to 9, 11 to 15 | Not started |
+| 10 | Removed |
+
+## Decisions made
+
+| # | Decision | Date |
+| --- | --- | --- |
+| D1 | Architecture approved, with ADRs 0001 to 0013 | 2026-12-23 |
+| D2 | Beta supports a laptop over HDMI fully, and TV browsers on Chromium 111+. 2024 sets only if the Phase 1 test succeeds | 2026-12-23 |
+| D3 | Hosts can try Kantayo without an account. Buying requires one | 2026-12-23 |
+| D4 | "Gabi ng Kantahan" visual direction approved, to be refined on a real TV | 2026-12-23 |
+| D5 | Start with 20 to 30 commissioned or directly licensed songs, while enquiring with FILSCAP, OPM producers and Stingray about a paid service | 2026-12-23 |
+| D6 | YouTube removed | 2026-12-23 |
+| D15 | Support older smart TVs with a separate lightweight player ([ADR-0014](decisions/0014-lightweight-tv-player.md)) | 2026-12-23 |
+| D11 | "One-time payment" means a 48-hour Party Pass, sold beside monthly and yearly plans. No lifetime plan or downloadable copy | 2026-12-23 |
+
+## Decisions awaiting approval
+
+None block Phase 1. Each has a recommendation, which the documents already assume.
+
+| # | Question | Needed by | Recommendation |
+| --- | --- | --- | --- |
+| D7 | Queue defaults | Phase 5 | 3 songs per guest, no duplicates, first come first served |
+| D8 | Who has final say on legal advice and licensing budget? | During Phase 1 | Name one owner |
+| D9 | Is the name "Kantayo" free to use as a trademark and domain? | Phase 12 | Check early; not researched in Phase 0 |
+| D10 | Filipino interface at beta? | Phase 8 | English with Filipino touches; full translation later |
+| D12 | Free tier limits | Phase 14 | 5 songs per session, starter catalogue; adjust after the beta |
+| D13 | Prices | Phase 14 | Set after beta interviews and licensing terms |
+| D14 | Payment provider | Phase 14; apply around Phase 11 | Xendit or PayMongo |
+
+## Log
+
+### 2026-12-23: Phase 0
+
+- Workspace was empty and not a Git repository. It was left uninitialised.
+- Checked Next.js, Tailwind, Supabase, Vercel, Cloudflare R2, Samsung, LG and YouTube official pages.
+- Wrote all planning documents and the proposed ADRs.
+- Owner feedback: Kantayo will be sold by one-time payment or by monthly or yearly subscription. Added [monetisation.md](monetisation.md), ADR-0013 and Phases 14 and 15; the owner approved D1 to D6 and D11 and removed YouTube.
+- No application code, packages or deployments.
+- Development machine: Node 26.15, Docker 29.1.2 and Git present; **pnpm missing**.
+
+### 2026-12-23: Phase 1
+
+- Scaffolded Next.js 16.5, React 19.3, Tailwind 4.3 and TypeScript 5.9, with pinned versions. Installed pnpm 12.30.
+- Added enforced feature boundaries, environment validation, design tokens, base components and TV focus movement.
+- Added local Supabase on ports 55320 to 55329, one migration that denies browser access by default, and its tests.
+- Added the TV check tool and tested Chromium 94, 108, 111 and 159. See [ADR-0009](decisions/0009-tv-browser-support.md).
+- Two additions to the plan: `index.server.ts` as a second public file for features, and a plain page for old browsers.
+
+## Device test results
+
+| Date | Device | Engine | Result |
+| --- | --- | --- | --- |
+| 2026-12-23 | Windows laptop, current Chrome | 159 | All checks pass |
+| 2026-12-23 | Windows laptop, old Chromium builds | 94, 108, 111 | Engine only. 108 and 111 work; 94 loses styling |
+| 2026-12-23 | Windows computer, Edge | 159 | All checks pass |
+| 2026-12-23 | **Owner's Samsung TV**, Tizen 5.0 (2019 generation) | **63** | MP3, MP4, WebM, seeking, WebSocket and lyric fill (61 fps) all work. Position updates only about 10 times a second. Remote acts as a mouse pointer; no arrow keys were seen. Too old for the current app. Storage after refresh not finished |
+| 2026-12-23 | Owner's Samsung TV, player proof | 63 | Song and lyrics work: 4,321 frames, 6 slow. Phone control worked by polling. Live connection blocked by Windows Firewall in the test setup; fixed, needs a retest |
+| 2026-12-23 | Retest after the fix | 159 | The owner reports it works. The saved result and the server log show a live connection only from Edge on the development computer, so live updates on the TV remain unconfirmed |

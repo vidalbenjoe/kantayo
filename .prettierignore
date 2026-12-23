@@ -1,0 +1,9 @@
+pnpm-lock.yaml
+next-env.d.ts
+.next
+playwright-report
+test-results
+supabase/config.jsonc
+# Prose tables and hand-formatted samples stay as written.
+*.md
+.impeccable

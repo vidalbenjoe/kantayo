@@ -1,0 +1,112 @@
+<!doctype html>
+<!-- Phase 1 proof. CSS limited to what Chromium 63 supports: no flex gap,
+     inset, clamp, aspect-ratio or :focus-visible. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Kantayo TV player proof</title>
+    <style>
+      @font-face {
+        font-family: "Atkinson";
+        src: url("/lyrics.woff2") format("woff2");
+        font-weight: 200 800;
+      }
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+      }
+      body {
+        box-sizing: border-box;
+        padding: 5vh 5vw;
+        background: #0b1220;
+        color: #f6efe0;
+        font-family: "Atkinson", sans-serif;
+        font-size: 1.6667vw;
+        overflow: hidden;
+      }
+      h1 {
+        margin: 0 0 1vw;
+        color: #ffb627;
+        font-size: 2.9167vw;
+      }
+      button {
+        margin: 0 1.5vw 0 0;
+        padding: 1.2vw 2.5vw;
+        border: 2px solid #6b7a94;
+        border-radius: 6px;
+        background: #1e2b42;
+        color: #f6efe0;
+        font: inherit;
+        font-weight: 600;
+      }
+      #start {
+        border-color: #ffb627;
+        background: #ffb627;
+        color: #0b1220;
+      }
+      button:hover,
+      button:focus {
+        outline: 6px solid #ffb627;
+        outline-offset: 4px;
+      }
+      #status {
+        margin: 2vw 0 0;
+        color: #a9b4c6;
+      }
+      #status span {
+        margin-right: 2vw;
+      }
+      #stage {
+        position: absolute;
+        right: 5vw;
+        bottom: 8vh;
+        left: 5vw;
+        text-align: center;
+      }
+      #count {
+        height: 4vw;
+        color: #ffb627;
+        font-size: 3vw;
+      }
+      #line {
+        font-size: 5.5vw;
+        font-weight: 700;
+        white-space: pre;
+      }
+      .word {
+        position: relative;
+        display: inline-block;
+      }
+      .sung {
+        position: absolute;
+        top: 0;
+        left: 0;
+        color: #ff6070;
+        clip-path: inset(0 100% 0 0);
+      }
+      #next {
+        margin-top: 1vw;
+        color: #a9b4c6;
+        font-size: 3.5vw;
+        white-space: pre;
+        height: 5vw;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Kantayo TV player proof</h1>
+    <button id="start">Start</button><button id="pause">Pause or play</button>
+    <p id="status">
+      <span id="live">Live: connecting</span><span id="source"></span
+      ><span id="saved"></span>
+    </p>
+    <div id="stage">
+      <div id="count"></div>
+      <div id="line"></div>
+      <div id="next"></div>
+    </div>
+    <script src="/player.js"></script>
+  </body>
+</html>
