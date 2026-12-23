@@ -1,8 +1,8 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(12);
+select plan(18);
 
-delete from public.playbacks; delete from public.songs;
+truncate public.songs cascade;
 create temp table made as with r as (
   insert into public.rights_records (licensor, basis, reference, valid_from) values ('test', 'platform_embed', 'x', '2020-01-01') returning id
 ), s as (
@@ -35,11 +35,23 @@ insert into public.media_assets (media_source_id, kind, path, mime_type, bytes)
 select id, 'video', 'x.mp4', 'video/mp4', 1 from public.media_sources where provider = 'storage';
 select is(pg_temp.available(), 'storage', 'with its file it can');
 update public.media_sources set mode = 'native' where provider = 'storage';
-select is(pg_temp.available(), null, 'native songs wait for the lyrics engine');
+select is(pg_temp.available(), null, 'a native song does not play a video');
+update public.media_assets set kind = 'instrumental', mime_type = 'audio/mpeg' where path = 'x.mp4';
+select is(pg_temp.available(), null, 'and needs lyrics as well as music');
+insert into public.lyrics_tracks (media_source_id, version, granularity, document, source_format, source_text)
+select id, 1, 'line', '{"granularity": "line", "lines": []}', 'lrc', '' from public.media_sources where provider = 'storage';
+select is(pg_temp.available(), null, 'which must be the active version');
+update public.lyrics_tracks set is_active = true;
+select is(pg_temp.available(), 'storage', 'with both it can be sung');
+select throws_ok($$ insert into public.lyrics_tracks (media_source_id, version, granularity, document, source_format, source_text, is_active)
+  select media_source_id, 2, granularity, document, source_format, '', true from public.lyrics_tracks $$, '23505', null, 'only one version is active');
+select throws_ok($$ update public.lyrics_tracks set granularity = 'word' $$, '23514', null, 'the granularity is that of the document');
+select throws_ok($$ update public.media_assets set mime_type = 'video/mp4' $$, '23514', null, 'a file must suit its purpose');
 
 select is((select public from storage.buckets where id = 'media'), false, 'the media bucket is private');
 select ok(not has_table_privilege('authenticated', 'public.media_assets', 'select')
-  and not has_table_privilege('authenticated', 'public.system_settings', 'select'), 'browsers cannot read media or settings');
+  and not has_table_privilege('authenticated', 'public.lyrics_tracks', 'select')
+  and not has_table_privilege('authenticated', 'public.system_settings', 'select'), 'browsers cannot read media, lyrics or settings');
 
 select * from finish();
 rollback;

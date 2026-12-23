@@ -30,8 +30,9 @@ flowchart LR
 
 ```ts
 type PlayableDescriptor =
-  | { kind: "native-audio"; audioUrl: string; expiresAt: string;
-      lyrics: LyricsDocument; lyricsOffsetMs: number; background: Background }
+  | { kind: "native-audio"; url: string; mimeType: string;
+      lyrics: LyricsDocument; lyricsOffsetMs: number;
+      background: { kind: "image" | "video"; url: string } | null }
   | { kind: "file-video"; videoUrl: string; expiresAt: string };
 
 interface MediaSourceProvider {
@@ -59,10 +60,10 @@ CDG or MIDI later means a new descriptor kind and a new engine. Nothing in the q
 
 ## 3. Storage delivery
 
-- Private buckets: `media`, `backgrounds`, `lyrics-source`.
+- One private bucket, `media`, for music, videos and backgrounds. Lyrics files are small text and stay in the database.
 - The server signs a URL only for the current playback, for the display holding the lease. It lasts song length plus 30 minutes.
 - The TV downloads directly from storage. Vercel never proxies media.
-- The next song is preloaded only for native audio. This needs a descriptor for the next queued item, so `player/media` may also return `next` when the current song has under 30 seconds left.
+- Not built: preloading the next native song. The announcement hides 4 seconds of loading, so it helps only on slow connections. It would need a descriptor for the next queued item, so `player/media` would also return `next` when the current song has under 30 seconds left.
 - Signed URLs can be copied while valid. This deters casual reuse; it is not DRM. A licensor may demand more.
 
 ### Upload validation

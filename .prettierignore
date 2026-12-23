@@ -8,3 +8,5 @@ supabase/config.jsonc
 *.md
 .impeccable
 public/tv
+# Kept as a file somebody would upload
+supabase/sample-media/lyrics

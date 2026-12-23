@@ -119,6 +119,54 @@ export type Database = {
         };
         Relationships: [];
       };
+      lyrics_tracks: {
+        Row: {
+          created_at: string;
+          document: NonNullable<Json>;
+          granularity: string;
+          id: string;
+          is_active: boolean;
+          media_source_id: string;
+          offset_ms: number;
+          source_format: string;
+          source_text: string;
+          version: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          document: NonNullable<Json>;
+          granularity: string;
+          id?: string;
+          is_active?: boolean;
+          media_source_id: string;
+          offset_ms?: number;
+          source_format: string;
+          source_text: string;
+          version: number;
+        };
+        Update: {
+          created_at?: string;
+          document?: NonNullable<Json>;
+          granularity?: string;
+          id?: string;
+          is_active?: boolean;
+          media_source_id?: string;
+          offset_ms?: number;
+          source_format?: string;
+          source_text?: string;
+          version?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "lyrics_tracks_media_source_id_fkey";
+            columns: ["media_source_id"];
+            isOneToOne: false;
+            referencedRelation: "media_sources";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       media_assets: {
         Row: {
           bucket: string;

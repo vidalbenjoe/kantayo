@@ -155,7 +155,7 @@ Alongside Phases 1 to 9, StrataLabs pursues content licensing. It has the longes
 - **Deliverables:** FR-LYR-1 to FR-LYR-6.
 - **Acceptance criteria:** measured highlight error within 100 ms on Tier 1; correct immediately after seek, pause and buffering; line-only files never fake word sweeps; performance targets met or the fallback adopted; lyrics readable at 3 m.
 - **Testing:** parser fixtures, boundary and property tests, visual snapshots, recorded timing measurement.
-- **Completion checklist:** [ ] Tested on a real TV [ ] Bluetooth delay corrected by offset
+- **Completion checklist:** [ ] Tested on a real TV [ ] Bluetooth delay corrected by offset. Preloading the next song was not built, see [media design](media-provider-design.md#3-storage-delivery)
 
 ## Phase 8: Host and guest polish
 
@@ -221,15 +221,15 @@ This was the YouTube provider. The owner removed it on 2026-12-23, then had it b
 - **Testing:** smoke test after each release.
 - **Completion checklist:** [ ] Rights record for every beta song [ ] Launch decision made by the owner
 
-## Phase 14: Accounts and paid plans
+## Phase 14: Accounts and the one-year pass
 
 - **Objective:** a host can buy access and use it within a minute.
 - **Dependencies:** Phase 13; approved offers and prices; verified payment provider; provider ADR.
-- **In scope:** a rule in the database that keeps YouTube out of paid sessions; account conversion and sign-in, plans, entitlements, limits, checkout, webhooks, Party Pass, prepaid month and year, account page, receipts, refunds, admin grants, reconciliation. Automatic renewal for supported methods, as a second step.
-- **Out of scope:** venue plans, resellers, app stores, foreign tax handling, lifetime plan, downloadable copies.
-- **Tasks:** provider ADR; migrations; adapter and webhook; limits on sessions; purchase flow on the phone; support screens; reminders.
+- **In scope:** a rule in the database that keeps YouTube out of paid sessions; account conversion and sign-in, plans, entitlements, limits, checkout, webhooks, one-year pass, account page, receipts, refunds, admin grants, reconciliation.
+- **Out of scope:** venue plans, resellers, app stores, foreign tax handling, subscriptions, other passes, downloadable copies.
+- **Tasks:** provider ADR; migrations; adapter and webhook; limits on sessions; purchase flow on the phone; support screens; reminder before a pass ends.
 - **Deliverables:** FR-BIL-1 to FR-BIL-7.
-- **Acceptance criteria:** a test purchase upgrades a running session within 10 seconds of the provider's confirmation; repeated, forged or altered webhooks grant nothing extra; a pass ends on time but never mid-session; cancelling takes no more than three taps; guests are never asked to pay.
+- **Acceptance criteria:** a test purchase upgrades a running session within 10 seconds of the provider's confirmation; repeated, forged or altered webhooks grant nothing extra; a pass ends on time but never mid-session; buying again early adds 12 months to the end date; guests are never asked to pay.
 - **Testing:** payment tests in the [testing strategy](testing-strategy.md#payments-phase-14), permissions, every method in test mode.
 - **Completion checklist:** [ ] No card data stored or logged [ ] Reconciliation matches the provider [ ] Real purchase and refund made by the owner
 

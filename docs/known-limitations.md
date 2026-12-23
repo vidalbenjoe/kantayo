@@ -6,8 +6,10 @@ Status: Phase 0. These are accepted or expected limits of the design. Add discov
 
 | Limitation | Reason | Possible later answer |
 | --- | --- | --- |
-| Songs must be videos with the lyrics in the picture | Our own lyrics come next | Phase 7 |
-| The sample songs share three generated videos | No licensed content yet | See D5 |
+| Songs and lyrics cannot be uploaded in the app yet | Only the sample songs exist | Phase 9 |
+| Lyrics timing cannot be edited in Kantayo | Files must come with their times | A lyrics editor, after the MVP |
+| The next song is not loaded in advance | The announcement hides 4 seconds of loading | Preloading, if slow connections need it |
+| 40 sample songs share three generated videos, and three have our own lyrics with beeps for music | No licensed content yet | See D5 |
 | The playback history cannot be viewed yet | It is recorded only | Phases 8 and 11 |
 | No popular catalogue at first | Licensing takes time | Licensor or producer agreements |
 | Internet required | Cloud design | Offline edition |
@@ -15,7 +17,7 @@ Status: Phase 0. These are accepted or expected limits of the design. Add discov
 | Favourites are lost when browser data is cleared or after 60 inactive days | Guests have no account | Optional accounts |
 | Anyone at the TV can become host | Suits a home | Staff accounts for venues |
 | No payments during the beta | Learn first, sell after | Phase 14 |
-| GCash plans may need manual renewal | Automatic GCash renewal is not confirmed | Prepaid periods with reminders |
+| Hosts must buy again each year themselves | No automatic renewal, by the owner's choice | Reminder before the pass ends |
 | First come first served, no rotation | MVP scope | Singer rotation |
 
 ## TV
@@ -66,7 +68,7 @@ The player's own limits for browsers and media are in [player.md](player.md#5-li
 - Whether TV browser apps use the same engine as the manufacturers' published web-app engines.
 - Price, Philippine rights and OPM coverage of Stingray or any other licensor.
 - Who grants mechanical, synchronisation and lyrics rights in the Philippines.
-- Automatic GCash renewal, final payment fees, and Stripe availability for a Philippine company.
+- Final payment fees, and Stripe availability for a Philippine company.
 - Philippine consumer and online-selling rules, and how VAT thresholds apply to StrataLabs.
 - Whether a 2019 TV trusts the security certificates used by Vercel and Supabase. Check as soon as staging exists.
 - Trademark and domain availability.

@@ -101,9 +101,11 @@ export async function joinAs(
 export const reserve = (phone: Page, title: string) =>
   phone.getByRole("button", { name: `Reserve ${title}` }).click();
 
-/** Jumps close to the end of the song, so that tests need not listen to it. */
-export async function nearTheEnd(host: Page) {
-  const answer = await host.evaluate(async () => {
+/** Jumps close to the end of a sample video, so that tests need not hear it all. */
+export const nearTheEnd = (host: Page) => seek(host, 23_000);
+
+export async function seek(host: Page, positionMs: number) {
+  const answer = await host.evaluate(async (positionMs) => {
     const path = `/api/v1/sessions/${location.pathname.split("/").pop()}`;
     const { data } = await (await fetch(`${path}/snapshot`)).json();
     const response = await fetch(`${path}/playback/control`, {
@@ -113,11 +115,11 @@ export async function nearTheEnd(host: Page) {
         commandId: crypto.randomUUID(),
         action: "seek",
         playbackId: data.playback.playbackId,
-        positionMs: 23_000,
+        positionMs,
       }),
     });
     return response.ok;
-  });
+  }, positionMs);
   expect(answer).toBe(true);
 }
 

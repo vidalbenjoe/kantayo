@@ -131,9 +131,9 @@ Since Phase 6 it also holds what the host wants (`desired_status`, `seek_to_ms`,
 | priority | smallint | Lowest usable source wins |
 | status | text | `draft`, `ready`, `disabled`, `broken` |
 
-**media_assets**: `id`, `media_source_id`, `kind` (`video`; more in Phase 7), `bucket`, `path`, `mime_type`, `bytes`, `sha256`, `status`.
+**media_assets**: `id`, `media_source_id`, `kind` (`video`, `instrumental`, `background_image`, `background_video`), `bucket`, `path`, `mime_type`, `bytes`, `sha256`, `status`.
 
-**lyrics_tracks**: `id`, `media_source_id`, `version`, `granularity` (`line`, `word`, `syllable`), `document jsonb`, `source_format`, `offset_ms`, `is_active`, `created_at`. One active track per source.
+**lyrics_tracks**: `id`, `media_source_id`, `version`, `granularity` (`line`, `word`, `syllable`), `document jsonb`, `source_format`, `source_text` (the file as it came), `offset_ms`, `is_active`, `created_at`. One active track per source. A native source can be played only with an instrumental and an active track.
 
 **rights_records**: `id`, `licensor`, `basis` (`owned`, `commissioned`, `licensed`, `public_domain`, `platform_embed`), `reference`, `territories text[]`, `covers text[]`, `valid_from`, `valid_until`, `notes`.
 
@@ -151,10 +151,9 @@ Since Phase 6 it also holds what the host wants (`desired_status`, `seek_to_ms`,
 
 Added by migration when that phase begins.
 
-- **plans**: `code` PK, `kind` (`pass`, `prepaid`, `subscription`), `price_centavos`, `currency`, `duration`, `limits jsonb`, `is_active`. A price change creates a new plan row, so old orders stay accurate.
+- **plans**: `code` PK, `price_centavos`, `currency`, `duration`, `limits jsonb`, `is_active`. A price change creates a new plan row, so old orders stay accurate.
 - **orders**: `id`, `user_id`, `plan_code`, `amount_centavos`, `currency`, `status` (`pending`, `paid`, `failed`, `refunded`), `provider`, `provider_ref` (unique per provider), timestamps.
-- **subscriptions**: `id`, `user_id`, `plan_code`, `provider`, `provider_ref`, `status`, `current_period_end`, `cancel_at_period_end`.
-- **entitlements**: `id`, `user_id`, `plan_code`, `source` (`order`, `subscription`, `grant`), `source_id`, `activated_at`, `ends_at` (null means no end), `revoked_at`. An unused Party Pass has no `activated_at`.
+- **entitlements**: `id`, `user_id`, `plan_code`, `source` (`order`, `grant`), `source_id`, `activated_at`, `ends_at` (null means no end), `revoked_at`.
 - **payment_events**: primary key (`provider`, `event_id`), `type`, `payload jsonb`, `processed_at`.
 - **karaoke_sessions** gains `entitlement_id` and `limits jsonb`, fixed when the plan is applied.
 

@@ -1,6 +1,6 @@
 # TV Player
 
-Status: Built 2026-12-23 for videos with lyrics in the picture. Native lyrics follow in Phase 7.
+Status: Built 2026-12-23 for videos with lyrics in the picture, and 2026-12-24 for music with [our own lyrics](lyrics-engine-design.md).
 
 ## 1. Who decides what
 
@@ -21,6 +21,7 @@ flowchart LR
     C -->|report| Q
     C --> E{Engine}
     E --> F[Video file]
+    E --> N[Music with our own lyrics]
     E --> Y[YouTube, switched off]
     P[Provider on the server] -->|signed address or video id| C
 ```
@@ -76,7 +77,7 @@ stateDiagram-v2
 | --- | --- |
 | Video files (MP4, WebM) in private storage | In use |
 | YouTube | Built, switched off |
-| Native audio with our own lyrics | Phase 7 |
+| Music (MP3, WebM) with our own lyrics, over a picture, a film or our own scene | In use |
 
 The server signs an address for the current song only, for the screen that plays, valid for the song's length plus 30 minutes. In local development the app passes media on, because a TV cannot reach the local database. Elsewhere it comes straight from storage.
 
@@ -109,7 +110,8 @@ Its other rules are built in: nothing is drawn over the player, not even an invi
 | Which formats play depends on the screen | MP4 with H.264 and AAC is the safest. WebM with VP9 also played on the owner's 2019 TV |
 | No conversion or quality levels | A slow connection waits rather than showing a lower quality |
 | The next song is not loaded in advance | The announcement hides 4 seconds of loading |
-| Lyrics are part of the picture | Their size, colour and timing cannot be changed. Phase 7 solves this |
+| Lyrics in the picture of a video | Their size, colour and timing cannot be changed. Those of native songs can |
+| Some TVs play only one file at a time | A film behind the lyrics then disappears and our own scene shows. Pictures always work |
 | YouTube shows advertisements, and owners can remove or block videos | Blocked videos are passed over |
 | YouTube on old TVs is uncertain | On Chromium 64 it reported playing, with an error in YouTube's own code |
 
@@ -118,6 +120,7 @@ Its other rules are built in: nothing is drawn over the player, not even an invi
 - The controller with a fake player and server: 18 cases, including outages of ten minutes and requests that overlap.
 - Browsers: ten songs in a row, control from a phone within a second, refresh, takeover, broken files, a connection lost in the middle of a song, and screens from 1280×720 to 3840×2160, 1440×900 desktop and full screen.
 - Chromium 64, close to the owner's 2019 TV: playing, pausing, the next song and refreshing.
+- Native songs: see [the lyrics design](lyrics-engine-design.md#8-test-cases).
 - The real YouTube player in current Chrome, with YouTube switched on only in a local test database.
 
 **Not tested:** a real TV with this player.

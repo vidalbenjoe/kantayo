@@ -6,9 +6,9 @@ Update this file at the end of every working session.
 
 | | |
 | --- | --- |
-| Current phase | Phase 6, TV player and automatic advance |
-| State | Built and tested on this computer. Milestone M1, a playable party |
-| Remaining | Sing on the owner's TV with real phones; owner approval |
+| Current phase | Phase 7, native lyrics engine |
+| State | Built and tested on this computer. Milestone M2, true videoke lyrics |
+| Remaining | Lyrics and moving backgrounds on the owner's TV; correcting a real Bluetooth speaker; owner approval |
 
 ## Phases
 
@@ -20,8 +20,9 @@ Update this file at the end of every working session.
 | 3 Realtime | Complete, merged 2026-12-23. Live updates on the real TV were not reported |
 | 4 Catalogue | Complete, merged 2026-12-23 |
 | 5 Queue | Complete, merged 2026-12-23 |
-| 6 TV player | In review |
-| 7 to 9, 11 to 15 | Not started |
+| 6 TV player | Complete, merged 2026-12-23. No result from the real TV was reported |
+| 7 Lyrics | In review |
+| 8, 9, 11 to 15 | Not started |
 | 10 | Folded into Phase 6, switched off |
 
 ## Decisions made
@@ -36,7 +37,9 @@ Update this file at the end of every working session.
 | D6 | YouTube removed | 2026-12-23 |
 | D15 | Support older smart TVs with a separate lightweight player ([ADR-0014](decisions/0014-lightweight-tv-player.md)) | 2026-12-23 |
 | D16 | YouTube is built but stays switched off while Kantayo sells access. Replaces D6 | 2026-12-23 |
-| D11 | "One-time payment" means a 48-hour Party Pass, sold beside monthly and yearly plans. No lifetime plan or downloadable copy | 2026-12-23 |
+| D11 | "One-time payment" means a 48-hour Party Pass, sold beside monthly and yearly plans. No lifetime plan or downloadable copy. Replaced by D19 | 2026-12-23 |
+| D19 | One paid offer: a one-year pass, paid once with no automatic renewal. The Party Pass and subscriptions are dropped ([ADR-0015](decisions/0015-one-year-pass.md)) | 2026-12-24 |
+| D17 | Access lasts 12 months from payment. Replaces an earlier choice, the same day, of no end date | 2026-12-24 |
 
 ## Decisions awaiting approval
 
@@ -51,6 +54,7 @@ None block Phase 1. Each has a recommendation, which the documents already assum
 | D12 | Free tier limits | Phase 14 | 5 songs per session, starter catalogue; adjust after the beta |
 | D13 | Prices | Phase 14 | Set after beta interviews and licensing terms |
 | D14 | Payment provider | Phase 14; apply around Phase 11 | Xendit or PayMongo |
+| D18 | Host on the owner's own server? The owner plans to; the deployment documents still assume Vercel and Supabase | Phase 12 | Compare a rented server with the current plan before changing anything |
 
 ## Log
 
@@ -110,6 +114,16 @@ None block Phase 1. Each has a recommendation, which the documents already assum
 - YouTube is built and switched off, on the owner's decision (D16).
 - `tools/tv-proof` was replaced by the real player and removed.
 - Found and fixed while testing: a song that failed while "start" was still being answered could have stopped the evening; YouTube's player was hidden when it started and covered by an invisible layer.
+
+### 2026-12-24: Phase 7
+
+- Readers for LRC, Enhanced LRC and JSON, a timing engine that follows the music, and lyrics on the TV with word, syllable or line colouring.
+- Countdown, instrumental breaks, picture, film and own backgrounds, and settings for size, colour, darkness and timing, kept on each TV.
+- Three sample songs with our own words and a beep on every word. Their database lyrics are written by the real reader.
+- Colour and sound were 17 to 33 ms apart on the development computer. Chromium 64 drew 60 frames a second.
+- The menu now has two columns, because another button no longer fitted on wide screens.
+- Database tests no longer depend on which rooms exist locally.
+- Not built: preloading the next song.
 
 ## Device test results
 

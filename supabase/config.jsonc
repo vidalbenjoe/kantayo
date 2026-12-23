@@ -79,7 +79,7 @@
       "enabled": true,
       // Specifies an ordered list of seed files to load during db reset.
       // Supports glob patterns relative to supabase directory: "./seeds/*.sql"
-      "sql_paths": ["./seed.sql"]
+      "sql_paths": ["./seed.sql", "./seed-lyrics.sql"]
     },
 
     "network_restrictions": {
@@ -140,7 +140,7 @@
       "media": {
         "public": false,
         "file_size_limit": "50MiB",
-        "allowed_mime_types": ["video/mp4", "video/webm"],
+        "allowed_mime_types": ["video/mp4", "video/webm", "audio/mpeg", "audio/webm", "image/jpeg", "image/png", "image/webp"],
         "objects_path": "./sample-media/samples"
       }
     },

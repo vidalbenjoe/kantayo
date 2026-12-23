@@ -201,10 +201,12 @@ button:disabled {
 .people li.away {
   color: var(--color-ulap);
 }
+.menu h1 {
+  margin-bottom: 1.5vw;
+}
 .menu button {
-  display: block;
-  width: 36vw;
-  margin-bottom: 1.2vw;
+  width: 38vw;
+  margin: 0 2vw 1.5vw 0;
   text-align: left;
 }
 #notice {
@@ -390,6 +392,164 @@ button:disabled {
 }
 .bottom .next {
   display: none;
+}
+
+/* ------------------------------------------------------------------ lyrics */
+
+/* Only heard, but it must stay on the page to keep playing. */
+.native .main-media {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+/* Our own scene: a street at night with a string of lights. */
+.scene,
+.preview {
+  background:
+    radial-gradient(circle, var(--color-mangga) 0.35vw, transparent 0.45vw) 0
+      9vh / 6vw 3vw repeat-x,
+    radial-gradient(circle, var(--color-gumamela) 0.35vw, transparent 0.45vw)
+      3vw 11vh / 6vw 3vw repeat-x,
+    linear-gradient(#0b1220 0%, #1d2350 55%, #6a2f5c 85%, #a8553c 100%);
+}
+.scene,
+.scene img,
+.scene video,
+.lyrics,
+.shade {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+.scene img,
+.scene video {
+  object-fit: cover;
+}
+.shade {
+  background: #050912;
+}
+.lines {
+  position: absolute;
+  right: 0;
+  bottom: calc(5vh + 10vw);
+  left: 0;
+  text-align: center;
+}
+.lyric-note {
+  height: 1.6em;
+  margin-bottom: 2vh;
+  font-size: 2.6vw;
+  font-weight: 600;
+}
+.lyric-note.dots {
+  color: var(--color-mangga);
+  letter-spacing: 0.4em;
+}
+.lyric {
+  min-height: 1.4em;
+  font-size: 4.5vw;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.lyric + .lyric {
+  margin-top: 1.5vh;
+}
+.row {
+  position: relative;
+  display: table;
+  margin: 0 auto;
+  white-space: pre;
+}
+.lyric-note,
+.plain,
+.sung {
+  text-shadow:
+    0 0 0.05em #000,
+    0.04em 0.04em 0.05em #000,
+    -0.04em 0.04em 0.05em #000,
+    0.04em -0.04em 0.05em #000,
+    -0.04em -0.04em 0.05em #000,
+    0 0 0.3em #000;
+}
+.sung {
+  position: absolute;
+  top: 0;
+  left: 0;
+  color: var(--sung);
+  opacity: 0;
+}
+/* Colour is never the only sign of where the song is. */
+.marker {
+  position: absolute;
+  top: -0.1em;
+  left: -0.13em;
+  width: 0.26em;
+  height: 0.26em;
+  border: 0.03em solid #000;
+  border-radius: 50%;
+  background: var(--sung);
+  opacity: 0;
+}
+.is-whole.is-current .row:first-child::before {
+  position: absolute;
+  top: 0.36em;
+  left: -0.55em;
+  border: 0.25em solid transparent;
+  border-left-color: var(--sung);
+  content: "";
+}
+/* The words "Paused" and the like go above our lyrics. */
+.native .center {
+  top: 13vh;
+}
+
+/* Lyrics settings lie below the lyrics, so that every change shows at once. */
+.tuning .lines {
+  bottom: calc(8vh + 19vw);
+}
+.preview {
+  position: relative;
+  height: 100vh;
+}
+.has-picture.native .preview {
+  visibility: hidden;
+}
+.settings {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: 2vh 5vw 5vh;
+  background: rgba(5, 9, 18, 0.88);
+}
+.settings h1 {
+  font-size: 2.4vw;
+}
+.settings .setting {
+  display: inline-block;
+  width: 44vw;
+  margin-top: 1.2vw;
+  vertical-align: top;
+}
+.setting .value {
+  display: inline-block;
+  width: 24vw;
+}
+.settings button {
+  margin: 0 1vw 0 0;
+  padding: 0.8vw 1.6vw;
+}
+.settings > button {
+  margin-top: 1.6vw;
+}
+.settings .quiet {
+  display: inline-block;
+  width: 76vw;
+  margin-top: 1.6vw;
+  font-size: 1.4vw;
 }
 
 /* YouTube allows nothing in front of its player, so everything moves beside and
