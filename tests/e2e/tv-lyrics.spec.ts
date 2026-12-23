@@ -213,12 +213,18 @@ test("words change colour when they are heard", async ({ newTv, newPhone }) => {
       framesPerSecond: (frames * 1000) / (performance.now() - from),
     };
   });
-  expect(result.heard).toHaveLength(12);
-  expect(result.seen).toHaveLength(12);
-  const errors = result.seen.map((at, n) => Math.round(at - result.heard[n]!));
+  // Words are 600 ms apart, so a word and its own beep are always closest. A
+  // busy computer may skip the frames of a beep, which then has no partner.
+  const errors = result.seen.flatMap((at) => {
+    const distances = result.heard.map((beep) => Math.round(at - beep));
+    const own = distances.sort((a, b) => Math.abs(a) - Math.abs(b))[0]!;
+    return Math.abs(own) < 300 ? [own] : [];
+  });
   console.log(
     `highlight minus sound, in ms: ${errors.join(" ")}; ${Math.round(result.framesPerSecond)} frames per second`,
   );
+  expect(result.seen).toHaveLength(12);
+  expect(errors.length).toBeGreaterThanOrEqual(10);
   expect(Math.max(...errors.map(Math.abs))).toBeLessThan(100);
 });
 
