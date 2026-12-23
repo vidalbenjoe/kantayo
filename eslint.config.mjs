@@ -16,5 +16,6 @@ export default defineConfig([
     "tests/architecture/fixtures/**",
     "supabase/.temp/**",
     "tools/tv-proof/dist/**",
+    "public/tv/**",
   ]),
 ]);

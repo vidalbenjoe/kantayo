@@ -48,3 +48,4 @@ next-env.d.ts
 /.impeccable/
 /tools/tv-proof/results/
 /tools/tv-proof/dist/
+/public/tv/

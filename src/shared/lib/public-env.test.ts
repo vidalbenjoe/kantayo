@@ -12,6 +12,13 @@ test("accepts a complete environment", () => {
   expect(parseEnv(publicEnvSchema, valid)).toEqual(valid);
 });
 
+test("accepts a local path to Supabase, but not any text", () => {
+  const url = (value: string) =>
+    publicEnvSchema.safeParse({ ...valid, NEXT_PUBLIC_SUPABASE_URL: value });
+  expect(url("/supabase").success).toBe(true);
+  expect(url("supabase").success).toBe(false);
+});
+
 test("names what is missing", () => {
   expect(() =>
     parseEnv(publicEnvSchema, { ...valid, NEXT_PUBLIC_APP_URL: undefined }),

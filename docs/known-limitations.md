@@ -6,6 +6,7 @@ Status: Phase 0. These are accepted or expected limits of the design. Add discov
 
 | Limitation | Reason | Possible later answer |
 | --- | --- | --- |
+| No songs yet | Phase 2 covers rooms only | Phases 4 to 7 |
 | No popular catalogue at first | Licensing takes time | Licensor or producer agreements |
 | Internet required | Cloud design | Offline edition |
 | Phones are not microphones | Browser audio delay is too high for singing | Not planned |
@@ -40,6 +41,10 @@ Status: Phase 0. These are accepted or expected limits of the design. Add discov
 | Limitation | Effect |
 | --- | --- |
 | Three lint plugins inside `eslint-config-next` do not yet declare ESLint 10 support | `pnpm install` prints a peer warning. Linting works |
+| Rooms update by asking every 3 to 4 seconds | Live updates arrive in Phase 3 |
+| No Turnstile check yet | PIN guessing is limited per person and address, but there is no service-wide protection. Required before public release (Phase 12) |
+| Old anonymous users and ended rooms are not deleted yet | Planned for Phase 11 |
+| Rate limits trust `x-forwarded-for` | Correct on Vercel. A self-hosted server needs a proxy that sets it |
 | Realtime broadcasts are best effort | Repaired within one heartbeat: up to 60 seconds on phones, 15 on the TV |
 | All commands in a room run one at a time | Invisible at party size; not intended for thousands in one room |
 | Online status is approximate | Up to 150 seconds late |
@@ -49,12 +54,11 @@ Status: Phase 0. These are accepted or expected limits of the design. Add discov
 
 | Limitation | Effect |
 | --- | --- |
-| Windows Firewall may block other devices from local Supabase | A TV or phone cannot connect live to port 55321. `tools/tv-proof` passes the connection through Node instead. Phase 2 needs the same for testing on real devices |
+| Windows Firewall may block other devices from local Supabase | A TV or phone cannot connect live to port 55321. `tools/tv-proof` passes the connection through Node instead. The app does the same for sign-in through its `/supabase` path; live updates need it in Phase 3 |
 
 ## Not verified in Phase 0
 
 - Behaviour on more than one real TV. Only a 2019 Samsung has been tested, and only with the check page, not the app.
-- The CI workflow, which has not run because there is no GitHub repository yet.
 - Whether TV browser apps use the same engine as the manufacturers' published web-app engines.
 - Price, Philippine rights and OPM coverage of Stingray or any other licensor.
 - Who grants mechanical, synchronisation and lyrics rights in the Philippines.

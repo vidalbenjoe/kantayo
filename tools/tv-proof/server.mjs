@@ -27,7 +27,7 @@ try {
   console.log("No .env.local. Run `pnpm db:start`, then `pnpm setup:env`.");
   process.exit(1);
 }
-const supabase = new URL(env.NEXT_PUBLIC_SUPABASE_URL);
+const supabase = new URL(env.SUPABASE_URL);
 
 await build({
   root,

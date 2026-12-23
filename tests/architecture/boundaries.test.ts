@@ -36,6 +36,9 @@ test.each([
   ["features/alpha/domain/rules.ts", "@/shared/lib/text"],
   ["features/alpha/index.ts", "./domain/rules"],
   ["app/page.ts", "@/features/alpha"],
+  ["features/alpha/ui/view.ts", "@/shared/client/api"],
+  ["tv/main.ts", "@/shared/client/api"],
+  ["tv/main.ts", "@/features/alpha/domain/rules"],
   ["features/alpha/ui/view.ts", "react"],
 ])("%s may import %s", async (file, source) => {
   expect(await problems(file, source)).toEqual([]);
@@ -52,6 +55,10 @@ test.each([
   ["shared/ui/button.ts", "@/features/alpha"],
   ["shared/lib/text.ts", "@/shared/ui/button"],
   ["app/page.ts", "@/features/alpha/domain/rules"],
+  ["tv/main.ts", "@/features/alpha"],
+  ["tv/main.ts", "@/shared/ui/button"],
+  ["tv/main.ts", "@/server/database"],
+  ["shared/client/api.ts", "@/server/database"],
 ])("%s may not import %s", async (file, source) => {
   expect(await problems(file, source)).toContain("boundaries/dependencies");
 });

@@ -81,7 +81,7 @@ Alongside Phases 1 to 9, StrataLabs pursues content licensing. It has the longes
 - **Deliverables:** running app, component page, CI, device report, updated ADR-0009.
 - **Acceptance criteria:** a clean clone runs using only the README; CI passes; an illegal cross-feature import fails lint; each spike device has a recorded result.
 - **Testing:** token contrast test, component focus tests, smoke test.
-- **Completion checklist:** [ ] TV player proof passes on a real TV [x] Spike code removed or marked [x] README steps verified [ ] CI passes on GitHub
+- **Completion checklist:** [ ] TV player proof passes on a real TV [x] Spike code removed or marked [x] README steps verified [x] CI passes on GitHub
 
 ## Phase 2: Sessions, pairing and roles
 

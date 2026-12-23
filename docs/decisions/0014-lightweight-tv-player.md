@@ -33,8 +33,8 @@ Still to confirm on the TV: a live connection, and secure (`https` and `wss`) co
 ## Consequences
 - Should cover Samsung from about 2019 and LG from about 2020 (Chromium 68). LG has not been tested.
 - TV styles are maintained separately, and newer CSS such as flex `gap`, `inset` and `clamp()` is unavailable there.
-- `TvButton`, `TvFocusArea` and `/dev/tv` were built for the Next.js version. The focus logic in `spatial-nav.ts` is reused; the React wrappers are removed when the real player is built.
-- CI needs a check that the TV bundle uses no newer syntax.
+- Built in Phase 2 as `src/tv`, reusing the focus logic in `spatial-nav.ts`. The earlier React TV components were removed.
+- The build fails if the TV page contains syntax or font formats that Chromium 63 cannot read, and a test rejects newer CSS.
 
 ## Alternatives
 - **HDMI only for older TVs:** less work, but an extra step for many homes.

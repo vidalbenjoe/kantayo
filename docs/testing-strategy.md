@@ -64,6 +64,8 @@ pgTAP runs in one connection, so it cannot prove locking works. That is why conc
 
 Uses 10-second test media made for this project. No commercial music in the repository, including fixtures.
 
+Since Phase 2 the TV in these tests is always Chromium, and phones run in both Chromium and WebKit. The tests read the QR codes from the picture on screen, as a phone would.
+
 ## 4. Device matrix
 
 | Device | When |
