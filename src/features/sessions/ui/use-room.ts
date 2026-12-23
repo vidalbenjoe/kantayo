@@ -76,7 +76,8 @@ export function useRoom(sessionId: string) {
     [sessionId],
   );
 
-  return { ...view, problem, act };
+  const dismissProblem = useCallback(() => setProblem(""), []);
+  return { ...view, problem, dismissProblem, act };
 }
 
 export type RoomActions = ReturnType<typeof useRoom>["act"];

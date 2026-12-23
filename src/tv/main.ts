@@ -264,6 +264,7 @@ function idleScreen(): Screen {
   const count = h("p", "quiet");
   const instructions = h("p", "accent");
   const pin = h("p", "pin");
+  const next = h("ol", "next");
   let shownToken = "";
 
   return {
@@ -280,7 +281,7 @@ function idleScreen(): Screen {
         people,
         button("Menu", () => show(menuScreen())),
       ),
-      picture,
+      h("div", "side", picture, next),
     ),
     update() {
       if (!room?.snapshot || !room.code) return;
@@ -311,6 +312,17 @@ function idleScreen(): Screen {
             : `${members.length} people are here`;
       people.textContent = "";
       members.forEach((member) => people.appendChild(person(member)));
+
+      const { queue } = room.snapshot;
+      next.textContent = "";
+      for (const { song, singerName } of queue.slice(0, 3)) {
+        next.appendChild(
+          h("li", "", song.title, h("span", "quiet", ` · ${singerName}`)),
+        );
+      }
+      if (queue.length > 3) {
+        next.appendChild(h("li", "quiet", `and ${queue.length - 3} more`));
+      }
     },
     back: () => show(menuScreen()),
   };

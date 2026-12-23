@@ -6,7 +6,8 @@ Status: Phase 0. These are accepted or expected limits of the design. Add discov
 
 | Limitation | Reason | Possible later answer |
 | --- | --- | --- |
-| Songs can be found but not reserved or played | Phase 4 covers the songbook only | Phases 5 to 7 |
+| Songs can be reserved but not played | The player follows in Phase 6. Until then nothing starts by itself, and Skip never appears | Phases 6 and 7 |
+| The playback history cannot be viewed yet | It is recorded only | Phases 8 and 11 |
 | The songbook holds only invented sample songs | No licensed content yet | See D5 |
 | No popular catalogue at first | Licensing takes time | Licensor or producer agreements |
 | Internet required | Cloud design | Offline edition |

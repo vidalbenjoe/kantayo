@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { PlaybackState, QueueItem } from "./queue";
 
 // Names: letters from any script, but nothing invisible or line-breaking.
 const cleanText = (max: number) =>
@@ -77,6 +78,9 @@ export type SessionSnapshot = {
   };
   me: { memberId: string; role: Role; displayName: string };
   members: RoomMember[];
+  /** Songs that wait, first one first. */
+  queue: QueueItem[];
+  playback: PlaybackState;
   /** The live channel. It changes when someone is removed. */
   channelTopic: string;
 };
@@ -92,7 +96,7 @@ export type ApiFailure = {
   error: {
     code: string;
     message: string;
-    details: { retryAfter?: number };
+    details: { retryAfter?: number; limit?: number };
     requestId: string;
   };
 };

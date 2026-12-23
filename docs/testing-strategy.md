@@ -18,6 +18,8 @@ The riskiest code is queue concurrency, permissions, reconnection and lyric timi
 | Device | Manual checklist | Real TVs, phones and remotes |
 | Load | Script | Many rooms on staging |
 
+`REPEAT=99 pnpm test:api queue` repeats the queue's race tests a hundred times.
+
 pgTAP runs in one connection, so it cannot prove locking works. That is why concurrency has its own level.
 
 ## 2. Tests that must always pass

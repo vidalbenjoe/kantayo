@@ -15,6 +15,7 @@ Web karaoke platform by StrataLabs Technologies. A TV plays; phones reserve song
 | Tables, SQL, permissions | `docs/database-design.md`, `docs/security-model.md` |
 | Endpoints | `docs/api-design.md` |
 | Live updates | `docs/realtime-protocol.md` |
+| Queue, skipping, advancing | `docs/queue-engine.md` |
 | Playback, uploads | `docs/media-provider-design.md` |
 | Lyrics | `docs/lyrics-engine-design.md` |
 | Plans, payments, limits | `docs/monetisation.md` |

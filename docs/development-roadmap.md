@@ -125,6 +125,7 @@ Alongside Phases 1 to 9, StrataLabs pursues content licensing. It has the longes
 - **Dependencies:** Phases 3 and 4.
 - **In scope:** reserve, cancel, move, play next, reservation lock, limits, duplicate rule, my reservations, queue screen, TV queue list.
 - **Out of scope:** playing songs.
+- **Added on the owner's request:** advancing, skipping, failure handling and playback history on the server, brought forward from Phase 6.
 - **Tasks:** queue migration and commands; broadcasts; reserve interaction with safe retry; host queue controls.
 - **Deliverables:** FR-QUE-1 to FR-QUE-7, except skip.
 - **Acceptance criteria:** every concurrency test in the [testing strategy](testing-strategy.md#concurrency) that involves reservations passes 100 consecutive runs; each refusal gives a specific reason; order matches on all devices.
@@ -137,7 +138,7 @@ Alongside Phases 1 to 9, StrataLabs pursues content licensing. It has the longes
 - **Dependencies:** Phase 5.
 - **In scope:** provider and engine contracts, storage provider, file video engine, player lease, advance, host controls, up-next, idle, arrow-key navigation, failure recovery.
 - **Out of scope:** native lyrics.
-- **Tasks:** playback migration and commands; signed URLs; engine; TV state machine; control screen on phones; refresh recovery.
+- **Tasks:** playback control and reports, building on the queue engine from Phase 5; signed URLs; engine; TV state machine; control screen on phones; refresh recovery.
 - **Deliverables:** FR-TV-1 to FR-TV-6, FR-QUE-3 skip.
 - **Acceptance criteria:** ten test songs play in a row untouched; "ended" plus Skip advances once; TV refresh resumes; pause from a phone takes effect within 1 second at the 95th percentile; a broken file does not stop the party; a second TV never leaves two playing.
 - **Testing:** core end-to-end scenario, engine contract tests, real TV session of 30 minutes.

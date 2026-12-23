@@ -1,6 +1,6 @@
 # Realtime Protocol
 
-Status: Approved 2026-12-23. Rooms are live since Phase 3; `queue` and `playback` follow in Phases 5 and 6.
+Status: Approved 2026-12-23. Rooms are live since Phase 3; `queue` and `playback` since Phase 5; pause and position follow in Phase 6.
 
 ## 1. Transport
 
@@ -39,7 +39,8 @@ One command increases `revision` by exactly one and sends exactly one event. If 
 | Advance | `queue`, `playback` |
 | Control, player claim | `playback` |
 | TV reports a status change | `playback` |
-| Join, rename, host claim | `members` |
+| Join, host claim | `members` |
+| Rename, leave | `members`, `queue` |
 | Rules or locks | `session` |
 | New room code | `session`, with a higher `codeVersion`. Screens allowed to show codes then fetch them |
 | New host code | None. The message carries only the revision |

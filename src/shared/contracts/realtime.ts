@@ -1,3 +1,4 @@
+import type { PlaybackState, QueueItem } from "./queue";
 import type { RoomMember, SessionSnapshot } from "./sessions";
 
 // Live messages. See docs/realtime-protocol.md.
@@ -8,6 +9,8 @@ export const protocolVersion = 1;
 export type RoomSlices = {
   session?: SessionSnapshot["session"];
   members?: RoomMember[];
+  queue?: QueueItem[];
+  playback?: PlaybackState;
 };
 
 export type RoomEvent = {

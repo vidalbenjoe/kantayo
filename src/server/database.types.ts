@@ -174,6 +174,134 @@ export type Database = {
           },
         ];
       };
+      playbacks: {
+        Row: {
+          ended_at: string | null;
+          id: string;
+          media_source_id: string | null;
+          played_ms: number | null;
+          queue_item_id: string | null;
+          session_id: string | null;
+          singer_name: string;
+          song_id: string;
+          started_at: string;
+          status: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          ended_at?: string | null;
+          id?: string;
+          media_source_id?: string | null;
+          played_ms?: number | null;
+          queue_item_id?: string | null;
+          session_id?: string | null;
+          singer_name: string;
+          song_id: string;
+          started_at?: string;
+          status?: string;
+        };
+        Update: {
+          ended_at?: string | null;
+          id?: string;
+          media_source_id?: string | null;
+          played_ms?: number | null;
+          queue_item_id?: string | null;
+          session_id?: string | null;
+          singer_name?: string;
+          song_id?: string;
+          started_at?: string;
+          status?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "playbacks_media_source_id_fkey";
+            columns: ["media_source_id"];
+            isOneToOne: false;
+            referencedRelation: "media_sources";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "playbacks_queue_item_id_fkey";
+            columns: ["queue_item_id"];
+            isOneToOne: false;
+            referencedRelation: "queue_items";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "playbacks_session_id_fkey";
+            columns: ["session_id"];
+            isOneToOne: false;
+            referencedRelation: "karaoke_sessions";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "playbacks_song_id_fkey";
+            columns: ["song_id"];
+            isOneToOne: false;
+            referencedRelation: "songs";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      queue_items: {
+        Row: {
+          created_at: string;
+          fail_reason: string | null;
+          id: string;
+          member_id: string;
+          position: number | null;
+          session_id: string;
+          song_id: string;
+          status: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          fail_reason?: string | null;
+          id?: string;
+          member_id: string;
+          position?: number | null;
+          session_id: string;
+          song_id: string;
+          status?: string;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          fail_reason?: string | null;
+          id?: string;
+          member_id?: string;
+          position?: number | null;
+          session_id?: string;
+          song_id?: string;
+          status?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "queue_items_member_id_fkey";
+            columns: ["member_id"];
+            isOneToOne: false;
+            referencedRelation: "session_members";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "queue_items_session_id_fkey";
+            columns: ["session_id"];
+            isOneToOne: false;
+            referencedRelation: "karaoke_sessions";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "queue_items_song_id_fkey";
+            columns: ["song_id"];
+            isOneToOne: false;
+            referencedRelation: "songs";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       rate_limits: {
         Row: {
           bucket: string;
@@ -317,6 +445,50 @@ export type Database = {
           },
         ];
       };
+      session_playback: {
+        Row: {
+          consecutive_failures: number;
+          playback_id: string | null;
+          problem_item_id: string | null;
+          session_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          consecutive_failures?: number;
+          playback_id?: string | null;
+          problem_item_id?: string | null;
+          session_id: string;
+        };
+        Update: {
+          consecutive_failures?: number;
+          playback_id?: string | null;
+          problem_item_id?: string | null;
+          session_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "session_playback_playback_id_fkey";
+            columns: ["playback_id"];
+            isOneToOne: false;
+            referencedRelation: "playbacks";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "session_playback_problem_item_id_fkey";
+            columns: ["problem_item_id"];
+            isOneToOne: false;
+            referencedRelation: "queue_items";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "session_playback_session_id_fkey";
+            columns: ["session_id"];
+            isOneToOne: true;
+            referencedRelation: "karaoke_sessions";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       songs: {
         Row: {
           artist: string;
@@ -379,6 +551,26 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      cmd_advance: {
+        Args: {
+          p_command: string;
+          p_expected: string;
+          p_played_ms: number;
+          p_reason: string;
+          p_session: string;
+          p_user: string;
+        };
+        Returns: Json;
+      };
+      cmd_cancel_item: {
+        Args: {
+          p_command: string;
+          p_item: string;
+          p_session: string;
+          p_user: string;
+        };
+        Returns: Json;
+      };
       cmd_claim_host: {
         Args: {
           p_command: string;
@@ -418,6 +610,16 @@ export type Database = {
         Args: { p_command: string; p_session: string; p_user: string };
         Returns: Json;
       };
+      cmd_move_item: {
+        Args: {
+          p_after: string;
+          p_command: string;
+          p_item: string;
+          p_session: string;
+          p_user: string;
+        };
+        Returns: Json;
+      };
       cmd_new_host_code: {
         Args: { p_command: string; p_session: string; p_user: string };
         Returns: Json;
@@ -437,6 +639,15 @@ export type Database = {
           p_display_name: string;
           p_member: string;
           p_session: string;
+          p_user: string;
+        };
+        Returns: Json;
+      };
+      cmd_reserve_song: {
+        Args: {
+          p_command: string;
+          p_session: string;
+          p_song: string;
           p_user: string;
         };
         Returns: Json;

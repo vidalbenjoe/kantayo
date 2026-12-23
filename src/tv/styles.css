@@ -165,9 +165,22 @@ button:disabled {
   line-height: 1.1;
   white-space: nowrap;
 }
+.side {
+  flex: none;
+  width: 28vw;
+}
+.next {
+  margin-top: 1.5vw;
+  list-style: none;
+}
+.next li {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .people {
   list-style: none;
-  max-height: 24vh;
+  max-height: 9.2vw;
   overflow: hidden;
 }
 .people li {

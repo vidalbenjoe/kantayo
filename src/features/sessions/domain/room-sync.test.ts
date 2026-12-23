@@ -44,6 +44,13 @@ function createRoom() {
         displayName,
         online: true,
       })),
+      queue: [],
+      playback: {
+        playbackId: null,
+        item: null,
+        stalled: false,
+        problem: null,
+      },
       channelTopic: `session:room:${epoch}`,
     }),
     join(name: string) {
