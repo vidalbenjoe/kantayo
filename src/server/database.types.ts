@@ -163,6 +163,7 @@ export type Database = {
       };
       session_pairings: {
         Row: {
+          code_version: number;
           host_claim_expires_at: string;
           host_claim_version: number;
           pin: string;
@@ -172,6 +173,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          code_version?: number;
           host_claim_expires_at?: string;
           host_claim_version?: number;
           pin: string;
@@ -180,6 +182,7 @@ export type Database = {
           session_id: string;
         };
         Update: {
+          code_version?: number;
           host_claim_expires_at?: string;
           host_claim_version?: number;
           pin?: string;
@@ -282,6 +285,10 @@ export type Database = {
         Returns: Json;
       };
       get_session_snapshot: {
+        Args: { p_as_display: boolean; p_session: string; p_user: string };
+        Returns: Json;
+      };
+      touch_session_member: {
         Args: { p_as_display: boolean; p_session: string; p_user: string };
         Returns: Json;
       };

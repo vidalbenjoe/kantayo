@@ -64,6 +64,7 @@ Lyrics belong to a media source, not a song, because timings only fit one specif
 | host_claim_version | int | Raised after each successful claim |
 | host_claim_expires_at | timestamptz | 10 minutes after display |
 | pin_expires_at | timestamptz | |
+| code_version | int | Raised with every new PIN, so screens know to fetch it |
 
 The PIN is stored readable because the TV must redisplay it, and hashing six digits adds no real protection. The row is deleted when the session ends.
 
@@ -194,6 +195,7 @@ Locks are always taken in this order: user, network address, room. The first two
 | `cmd_control_playback` | Desired state, volume, seek |
 | `cmd_report_playback` | TV reports, checked against the lease |
 | `cmd_claim_player` | Take or renew the player lease |
+| `touch_session_member` | Heartbeat: mark present, return the revision |
 | `get_session_snapshot` | Complete state for one member |
 
 ### Reservation, step by step
@@ -232,7 +234,7 @@ end if;
 | `realtime.messages` | `select` only, for active members of the session named in the topic |
 
 ```sql
--- Sketch: members may listen, nobody may send from a browser
+-- Members may listen, nobody may send from a browser
 create policy "members receive session events"
 on realtime.messages for select to authenticated
 using (

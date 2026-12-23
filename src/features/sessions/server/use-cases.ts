@@ -211,6 +211,21 @@ export async function getSnapshot(
   );
 }
 
+export async function heartbeat(
+  userId: string,
+  sessionId: string,
+  asDisplay: boolean,
+) {
+  return unwrap(
+    await getDatabase().rpc("touch_session_member", {
+      p_user: userId,
+      p_session: sessionId,
+      p_as_display: asDisplay,
+    }),
+    nothing,
+  );
+}
+
 function ids(input: RoomCommand) {
   return {
     p_user: input.userId,

@@ -1,6 +1,6 @@
 # API Design
 
-Status: Approved 2026-12-23. Schemas live in `src/shared/contracts` and are the source of truth. The sessions endpoints exist since Phase 2; heartbeat follows in Phase 3.
+Status: Approved 2026-12-23. Schemas live in `src/shared/contracts` and are the source of truth. The sessions endpoints exist since Phase 3.
 
 ## 1. Conventions
 

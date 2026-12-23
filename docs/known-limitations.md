@@ -41,20 +41,19 @@ Status: Phase 0. These are accepted or expected limits of the design. Add discov
 | Limitation | Effect |
 | --- | --- |
 | Three lint plugins inside `eslint-config-next` do not yet declare ESLint 10 support | `pnpm install` prints a peer warning. Linting works |
-| Rooms update by asking every 3 to 4 seconds | Live updates arrive in Phase 3 |
 | No Turnstile check yet | PIN guessing is limited per person and address, but there is no service-wide protection. Required before public release (Phase 12) |
 | Old anonymous users and ended rooms are not deleted yet | Planned for Phase 11 |
 | Rate limits trust `x-forwarded-for` | Correct on Vercel. A self-hosted server needs a proxy that sets it |
-| Realtime broadcasts are best effort | Repaired within one heartbeat: up to 60 seconds on phones, 15 on the TV |
+| Realtime broadcasts are best effort | A lost message is noticed at the next one, or within 60 seconds on phones and 15 on the TV |
+| Someone who closes their phone is shown as here for up to three and a half minutes | Online marks refresh once a minute |
 | All commands in a room run one at a time | Invisible at party size; not intended for thousands in one room |
-| Online status is approximate | Up to 150 seconds late |
 | Free plan supports about 12 full rooms at once | Upgrade before beta |
 
 ## Local development
 
 | Limitation | Effect |
 | --- | --- |
-| Windows Firewall may block other devices from local Supabase | A TV or phone cannot connect live to port 55321. `tools/tv-proof` passes the connection through Node instead. The app does the same for sign-in through its `/supabase` path; live updates need it in Phase 3 |
+| Windows Firewall may block other devices from local Supabase | A TV or phone cannot connect live to port 55321. `tools/tv-proof` passes the connection through Node instead. The app does the same for sign-in and live updates through its `/supabase` path |
 
 ## Not verified in Phase 0
 

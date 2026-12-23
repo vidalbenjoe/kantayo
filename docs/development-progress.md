@@ -6,9 +6,9 @@ Update this file at the end of every working session.
 
 | | |
 | --- | --- |
-| Current phase | Phase 2, Sessions, pairing and roles |
+| Current phase | Phase 3, Realtime state and recovery |
 | State | Built and tested on this computer |
-| Remaining | Try it on the owner's TV and phones; owner approval |
+| Remaining | Confirm live updates on the owner's TV; owner approval |
 
 ## Phases
 
@@ -16,8 +16,9 @@ Update this file at the end of every working session.
 | --- | --- |
 | 0 Planning | Complete, approved 2026-12-23 |
 | 1 Foundation | Complete, approved 2026-12-23. Live updates on the TV are confirmed in Phase 3 |
-| 2 Sessions | In review |
-| 3 to 9, 11 to 15 | Not started |
+| 2 Sessions | Complete, merged 2026-12-23. No result from the real TV and phones was reported |
+| 3 Realtime | In review |
+| 4 to 9, 11 to 15 | Not started |
 | 10 | Removed |
 
 ## Decisions made
@@ -73,6 +74,14 @@ None block Phase 1. Each has a recommendation, which the documents already assum
 - Tests cover every role on every endpoint, simultaneous joins and claims, and a complete evening with a TV and four phones. Removing the locks from the database makes the race tests fail, as it should.
 - Found and fixed while testing: a burst of PIN guesses could pass the limit; a name typed before the page had loaded was lost; the TV fell back to Arial.
 - Turnstile was left for Phase 12, because it needs a Cloudflare account.
+
+### 2026-12-23: Phase 3
+
+- Room changes are broadcast from the database on private channels. Strangers, other rooms and removed guests cannot listen, and nobody can send.
+- One shared, separately tested sync module for phones and TV: snapshots, revisions, heartbeats, and regular checks when live updates are unavailable.
+- Measured on one computer: 16 devices received changes in 51 ms at the median and 64 ms at the 95th percentile. Not yet measured over the internet.
+- On Chromium 64, the TV page kept one connection for five minutes across repeated sign-in renewals, with sign-ins shortened to two minutes.
+- Found and fixed while testing: failed live attempts delayed the regular checks; a phone back from a long outage waited too long to go live; a late answer could hide an outage; one failed request could leave an old PIN on the TV.
 
 ## Device test results
 

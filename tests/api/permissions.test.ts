@@ -58,6 +58,14 @@ const rows: Record<string, { expect: Expected; body?: (t: Target) => object }> =
         display: "NOT_A_MEMBER",
       },
     },
+    "POST /sessions/[sessionId]/heartbeat": {
+      expect: {
+        ...outsiders,
+        ...members,
+        removed: "REMOVED",
+        display: "NOT_A_MEMBER",
+      },
+    },
     "GET /sessions/[sessionId]/pairing": { expect: hostOnly },
     "POST /sessions/[sessionId]/pairing/rotate": { expect: hostOnly },
     "POST /sessions/[sessionId]/pairing/host-code": { expect: displayOnly },

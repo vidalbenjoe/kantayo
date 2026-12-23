@@ -1,7 +1,12 @@
 import "./polyfills";
 import "./styles.css";
+import {
+  createRoomSync,
+  type RoomSync,
+} from "@/features/sessions/domain/room-sync";
 import { ApiProblem, get, isGone, send } from "@/shared/client/api";
 import { ensureSignedIn } from "@/shared/client/browser-auth";
+import { roomPorts } from "@/shared/client/room-ports";
 import type {
   CreatedSession,
   HostCode,
@@ -12,14 +17,15 @@ import type {
 import { button, h, qrCode } from "./dom";
 import { focusFirst, listenToRemote } from "./remote";
 
-const pollEveryMs = 3000;
 const savedRoom = "kantayo.tv.session";
 
 type Room = {
   sessionId: string;
+  sync: RoomSync;
   snapshot: SessionSnapshot | null;
-  revision: number;
   code: RoomCode | null;
+  /** The version of the code above. Zero means it must be fetched. */
+  codeVersion: number;
 };
 type Screen = {
   element: HTMLElement;
@@ -58,57 +64,88 @@ const hosts = () =>
 
 // ---------------------------------------------------------------- room state
 
-let failures = 0;
-
-async function refresh() {
-  const current = room;
-  if (!current) return;
-  try {
-    const answer = await get<SessionSnapshot>(
-      `/sessions/${current.sessionId}/snapshot?as=display`,
-    );
-    // The codes may have changed too, for example from the host's phone.
-    const code =
-      current.code && current.revision === answer.revision
-        ? current.code
-        : (await get<RoomCode>(`/sessions/${current.sessionId}/pairing`)).data;
-    if (room !== current) return;
-    Object.assign(current, {
-      snapshot: answer.data,
-      revision: answer.revision,
-      code,
-    });
-    if (failures > 0) notice.textContent = "";
-    failures = 0;
-    screen?.update?.();
-  } catch (error) {
-    if (room !== current) return;
-    if (error instanceof ApiProblem && isGone(error.code)) return ended();
-    // A single missed check is not worth a message.
-    if (++failures === 2) notice.textContent = "Reconnecting…";
-  }
-}
-
 function enter(sessionId: string, code: RoomCode | null) {
-  room = { sessionId, snapshot: null, revision: 0, code };
+  const current: Room = {
+    sessionId,
+    snapshot: null,
+    code,
+    codeVersion: code ? 1 : 0,
+    sync: createRoomSync(roomPorts(sessionId, "display"), {
+      heartbeatMs: 15_000,
+      onChange(state, connection) {
+        if (room !== current) return;
+        // The TV works without live messages, only slower. Do not worry people.
+        if (connection === "offline") notice.textContent = "Reconnecting…";
+        else if (offline) notice.textContent = "";
+        offline = connection === "offline";
+        if (!state) return;
+        current.snapshot = state.snapshot;
+        void loadCode(current);
+        screen?.update?.();
+      },
+      onGone() {
+        if (room === current) ended();
+      },
+    }),
+  };
+  room = current;
   localStorage.setItem(savedRoom, sessionId);
+  current.sync.start();
 }
+
+let offline = false;
+let loadingCode = false;
+
+/**
+ * The PIN is never sent live, so fetch it when the room says it changed. Keeps
+ * going until it is right: an old PIN on screen would turn people away.
+ */
+async function loadCode(current: Room) {
+  if (loadingCode) return;
+  loadingCode = true;
+  while (
+    room === current &&
+    current.snapshot &&
+    current.codeVersion !== current.snapshot.session.codeVersion
+  ) {
+    const wanted = current.snapshot.session.codeVersion;
+    try {
+      const { data } = await get<RoomCode>(
+        `/sessions/${current.sessionId}/pairing`,
+      );
+      current.code = data;
+      current.codeVersion = wanted;
+      if (room === current) screen?.update?.();
+    } catch {
+      await new Promise((resolve) => setTimeout(resolve, 3000));
+    }
+  }
+  loadingCode = false;
+}
+
+window.addEventListener("online", () => room?.sync.setOnline(true));
+window.addEventListener("offline", () => room?.sync.setOnline(false));
 
 function ended() {
+  room?.sync.stop();
   room = null;
+  offline = false;
   localStorage.removeItem(savedRoom);
   notice.textContent = "";
   show(startScreen("Salamat! The session has ended."));
 }
 
-async function act(action: () => Promise<unknown>) {
+/** Runs a command, shows any problem, and waits until its result is here. */
+async function act(action: () => Promise<{ revision: number }>) {
   try {
     notice.textContent = "";
-    await action();
-    await refresh();
+    const { revision } = await action();
+    await room?.sync.catchUp(revision);
+    return true;
   } catch (error) {
     if (error instanceof ApiProblem && isGone(error.code)) ended();
     else explain(error);
+    return false;
   }
 }
 
@@ -131,7 +168,6 @@ function startScreen(message = "Kanta tayo, kahit saan."): Screen {
         });
         enter(data.sessionId, data);
         show(hostScreen(data));
-        await refresh();
       } catch (error) {
         explain(error);
       }
@@ -171,11 +207,12 @@ function hostScreen(first: HostCode | null): Screen {
   }
   async function renew() {
     await act(async () => {
-      const { data } = await send<HostCode>(
+      const answer = await send<HostCode>(
         "POST",
         roomPath("/pairing/host-code"),
       );
-      if (picture.isConnected) display(data);
+      if (picture.isConnected) display(answer.data);
+      return answer;
     });
   }
   if (first) display(first);
@@ -292,18 +329,15 @@ function menuScreen(): Screen {
         h("h1", "", "Menu"),
         button("Back to the room", close, "primary"),
         button("Connect a host's phone", () => show(hostScreen(null))),
-        button("Change the room code", () =>
-          act(async () => {
-            await send("POST", roomPath("/pairing/rotate"));
+        button("Change the room code", async () => {
+          if (await act(() => send("POST", roomPath("/pairing/rotate")))) {
             close();
-          }),
-        ),
-        button(locked ? "Unlock the room" : "Lock the room", () =>
-          act(async () => {
-            await send("PATCH", roomPath(), { joiningLocked: !locked });
-            close();
-          }),
-        ),
+          }
+        }),
+        button(locked ? "Unlock the room" : "Lock the room", async () => {
+          const change = { joiningLocked: !locked };
+          if (await act(() => send("PATCH", roomPath(), change))) close();
+        }),
         button("End the session", () => show(endScreen())),
       ),
     ),
@@ -322,12 +356,9 @@ function endScreen(): Screen {
         h("h1", "", "End the session?"),
         h("p", "", "Everyone will leave the room."),
         button("Keep singing", () => show(idleScreen()), "primary"),
-        button("End the session", () =>
-          act(async () => {
-            await send("POST", roomPath("/end"));
-            ended();
-          }),
-        ),
+        button("End the session", async () => {
+          if (await act(() => send("POST", roomPath("/end")))) ended();
+        }),
       ),
     ),
     back: () => show(menuScreen()),
@@ -343,11 +374,6 @@ if (saved) {
   // A refresh or a power cut: go back to the same room.
   enter(saved, null);
   show(idleScreen());
-  void refresh();
 } else {
   show(startScreen());
 }
-
-(function poll() {
-  setTimeout(() => void refresh().finally(poll), pollEveryMs);
-})();

@@ -137,7 +137,10 @@ export async function readBody<T extends z.ZodType>(
   request: Request,
   schema: T,
 ): Promise<z.output<T>> {
-  const text = await request.text();
+  // Reading fails when a phone drops off halfway, which is not our error.
+  const text = await request.text().catch(() => {
+    throw new ApiError("INVALID_INPUT");
+  });
   if (text.length > 10_000) throw new ApiError("INVALID_INPUT");
   let body: unknown;
   try {
