@@ -1,23 +1,23 @@
 "use client";
 
 import { useState } from "react";
-import type { RoomCode, SessionSnapshot } from "@/shared/contracts/sessions";
+import type { SessionSnapshot } from "@/shared/contracts/sessions";
 import { Button } from "@/shared/ui/button";
 import { Card } from "@/shared/ui/card";
 import { Sheet } from "@/shared/ui/sheet";
 import { SwitchField } from "@/shared/ui/switch-field";
 import { TextField } from "@/shared/ui/text-field";
-import type { RoomActions } from "./use-room";
+import { useRoomCode, type RoomActions } from "./use-room";
 
 type HostControlsProps = {
   session: SessionSnapshot["session"];
-  code: RoomCode | null;
   act: RoomActions;
 };
 
-export function HostControls({ session, code, act }: HostControlsProps) {
+export function HostControls({ session, act }: HostControlsProps) {
   const [busy, setBusy] = useState(false);
   const { rules } = session;
+  const code = useRoomCode(session.id, session.codeVersion);
 
   async function change(changes: object) {
     setBusy(true);

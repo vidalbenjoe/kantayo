@@ -7,6 +7,11 @@ export default defineConfig({
   forbidOnly: Boolean(process.env.CI),
   // No retries on purpose. See docs/testing-strategy.md section 6.
   retries: 0,
+  // Each test runs several browsers. More at once starves an ordinary laptop.
+  workers: process.env.CI ? 2 : 3,
+  timeout: 60_000,
+  // Room to start on a busy computer. Tests about speed set their own limits.
+  expect: { timeout: 10_000 },
   reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : "list",
   use: { baseURL: `http://localhost:${port}`, trace: "retain-on-failure" },
   projects: [

@@ -1,87 +1,68 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ApiProblem, get, isGone, send } from "@/shared/client/api";
+import { ApiProblem, get, send } from "@/shared/client/api";
+import { roomPorts } from "@/shared/client/room-ports";
 import type { RoomCode, SessionSnapshot } from "@/shared/contracts/sessions";
+import {
+  createRoomSync,
+  type Connection,
+  type RoomSync,
+} from "../domain/room-sync";
 
-const pollEveryMs = 4000;
-
-type RoomState = {
+type RoomView = {
   snapshot: SessionSnapshot | null;
-  /** Only hosts receive this. */
-  code: RoomCode | null;
-  connected: boolean;
+  connection: Connection;
   /** Why this device is no longer in the room. */
   gone: string | null;
 };
 
-/**
- * Keeps one room up to date by asking regularly. Phase 3 adds live updates and
- * keeps this as the fallback.
- */
+/** One room, kept up to date for as long as the page is open. */
 export function useRoom(sessionId: string) {
-  const [state, setState] = useState<RoomState>({
+  const [view, setView] = useState<RoomView>({
     snapshot: null,
-    code: null,
-    connected: true,
+    connection: "live",
     gone: null,
   });
   const [problem, setProblem] = useState("");
-  const codeRevision = useRef(-1);
+  const sync = useRef<RoomSync | null>(null);
 
-  const refresh = useCallback(async () => {
-    try {
-      const path = `/sessions/${sessionId}`;
-      const { data, revision } = await get<SessionSnapshot>(`${path}/snapshot`);
-      const isHost = data.me.role === "host";
-      const code =
-        isHost && codeRevision.current !== revision
-          ? (await get<RoomCode>(`${path}/pairing`)).data
-          : undefined;
-      codeRevision.current = isHost ? revision : -1;
-      setState((before) => ({
-        snapshot: data,
-        code: isHost ? (code ?? before.code) : null,
-        connected: true,
-        gone: null,
-      }));
-    } catch (error) {
-      if (error instanceof ApiProblem && isGone(error.code)) {
-        setState((before) => ({ ...before, gone: error.message }));
-      } else {
-        setState((before) => ({ ...before, connected: false }));
-      }
-    }
+  useEffect(() => {
+    const room = createRoomSync(roomPorts(sessionId, "person"), {
+      heartbeatMs: 60_000,
+      onChange: (state, connection) =>
+        setView({ snapshot: state?.snapshot ?? null, connection, gone: null }),
+      onGone: (error) =>
+        setView((before) => ({ ...before, gone: (error as Error).message })),
+    });
+    sync.current = room;
+    room.start();
+
+    const onVisible = () => room.setVisible(!document.hidden);
+    const onOnline = () => room.setOnline(true);
+    const onOffline = () => room.setOnline(false);
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("online", onOnline);
+    window.addEventListener("offline", onOffline);
+    return () => {
+      room.stop();
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("online", onOnline);
+      window.removeEventListener("offline", onOffline);
+    };
   }, [sessionId]);
 
-  const { gone } = state;
-  useEffect(() => {
-    if (gone) return;
-    let timer: ReturnType<typeof setTimeout>;
-    let stopped = false;
-    async function check() {
-      clearTimeout(timer);
-      if (!document.hidden) await refresh();
-      if (!stopped) timer = setTimeout(check, pollEveryMs);
-    }
-    // Phones pause hidden pages, so catch up as soon as this one is back.
-    const onVisible = () => void (document.hidden || check());
-    void check();
-    document.addEventListener("visibilitychange", onVisible);
-    return () => {
-      stopped = true;
-      clearTimeout(timer);
-      document.removeEventListener("visibilitychange", onVisible);
-    };
-  }, [refresh, gone]);
-
-  /** Sends a room command and shows the result. True when it worked. */
+  /** Sends a room command and waits until its result shows. True if it worked. */
   const act = useCallback(
     async (method: string, path: string, body?: object) => {
       setProblem("");
       try {
-        await send(method, `/sessions/${sessionId}${path}`, body);
-        await refresh();
+        const answer = await send(
+          method,
+          `/sessions/${sessionId}${path}`,
+          body,
+        );
+        await sync.current?.catchUp(answer.revision);
         return true;
       } catch (error) {
         setProblem(
@@ -92,10 +73,35 @@ export function useRoom(sessionId: string) {
         return false;
       }
     },
-    [sessionId, refresh],
+    [sessionId],
   );
 
-  return { ...state, problem, act };
+  return { ...view, problem, act };
 }
 
 export type RoomActions = ReturnType<typeof useRoom>["act"];
+
+/** The PIN, fetched again whenever it changes. Only hosts may read it. */
+export function useRoomCode(sessionId: string, codeVersion: number) {
+  const [code, setCode] = useState<RoomCode | null>(null);
+
+  useEffect(() => {
+    let current = true;
+    let retry: ReturnType<typeof setTimeout>;
+    async function load() {
+      try {
+        const { data } = await get<RoomCode>(`/sessions/${sessionId}/pairing`);
+        if (current) setCode(data);
+      } catch {
+        if (current) retry = setTimeout(load, 5000);
+      }
+    }
+    void load();
+    return () => {
+      current = false;
+      clearTimeout(retry);
+    };
+  }, [sessionId, codeVersion]);
+
+  return code;
+}

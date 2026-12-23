@@ -114,6 +114,6 @@ Supabase spend cap on, Vercel spend limit set, alerts at 70%, and a system setti
 - [ ] Secrets set per environment
 - [ ] `HIDE_DEV_PAGES=1` set for the production build
 - [ ] Anonymous sign-in limit raised and Turnstile enabled
-- [ ] Realtime public access disabled
+- [ ] Realtime public access disabled in the Supabase dashboard. It is a setting there, not part of the migrations
 - [ ] Regions confirmed
 - [ ] Backup restore tested

@@ -1,5 +1,6 @@
 import { randomInt, randomUUID } from "node:crypto";
 import { createServerClient } from "@supabase/ssr";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import type {
   ApiFailure,
   ApiSuccess,
@@ -26,6 +27,8 @@ const randomIp = () =>
 /** A browser: its own cookies and network address. */
 export class Person {
   private cookies = new Map<string, string>();
+  /** For live channels, as a browser would open them. */
+  supabase!: SupabaseClient;
   constructor(readonly ip = randomIp()) {}
 
   static async create(ip?: string) {
@@ -41,6 +44,7 @@ export class Person {
     });
     const { error } = await client.auth.signInAnonymously();
     if (error) throw error;
+    person.supabase = client;
     return person;
   }
 

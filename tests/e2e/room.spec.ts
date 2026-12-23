@@ -116,14 +116,16 @@ test("a lost connection is shown, and repairs itself", async ({
   await startRoom(tv);
   const guest = await newPhone();
   await joinAs(guest, await scan(tv, "Host QR code"), "Ana", "Become the host");
-  await expect(guest.getByText("Connected")).toBeVisible();
+  await expect(guest.getByText("Connected", { exact: true })).toBeVisible();
   await guest.context().setOffline(true);
   await expect(guest.getByText("Reconnecting…")).toBeVisible({
     timeout: 10_000,
   });
   await expect(guest.getByRole("heading", { name: "1 singer" })).toBeVisible();
   await guest.context().setOffline(false);
-  await expect(guest.getByText("Connected")).toBeVisible({ timeout: 10_000 });
+  await expect(guest.getByText("Connected", { exact: true })).toBeVisible({
+    timeout: 10_000,
+  });
 });
 
 test("what someone types before the page has loaded is kept", async ({

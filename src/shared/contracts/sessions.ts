@@ -68,9 +68,17 @@ export type SessionRules = {
   allowDuplicateSongs: boolean;
 };
 export type SessionSnapshot = {
-  session: { id: string; name: string; rules: SessionRules };
+  session: {
+    id: string;
+    name: string;
+    /** Changes with the PIN and room code, which are fetched separately. */
+    codeVersion: number;
+    rules: SessionRules;
+  };
   me: { memberId: string; role: Role; displayName: string };
   members: RoomMember[];
+  /** The live channel. It changes when someone is removed. */
+  channelTopic: string;
 };
 /** What the TV or a host shows so that others can join. */
 export type RoomCode = { pin: string; roomToken: string };

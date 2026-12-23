@@ -51,6 +51,8 @@ const offline = () =>
   new ApiProblem("OFFLINE", "No connection. Check the internet and try again.");
 
 export const get = <T>(path: string) => request<T>("GET", path);
+/** For requests that are harmless to repeat. Commands use send. */
+export const post = <T>(path: string) => request<T>("POST", path);
 
 /**
  * Sends a command. If the answer is lost, it tries again with the same id, and

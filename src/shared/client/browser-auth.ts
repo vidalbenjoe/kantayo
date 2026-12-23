@@ -1,9 +1,11 @@
 import { createBrowserClient } from "@supabase/ssr";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { authCookie } from "@/shared/contracts/auth";
 
-let client: ReturnType<typeof createBrowserClient> | undefined;
+let client: SupabaseClient | undefined;
 
-function getClient() {
+/** Used for sign-in and live messages only, never for data. */
+export function getClient() {
   // Next.js and Vite replace these names when building.
   client ??= createBrowserClient(
     new URL(process.env.NEXT_PUBLIC_SUPABASE_URL!, location.origin).href,
