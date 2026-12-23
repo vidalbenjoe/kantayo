@@ -59,7 +59,7 @@ A family singing four times a month for ten years would cost roughly **$18**, ex
 
 YouTube's policy says API clients [must not charge users to watch content in an embedded YouTube player](https://developers.google.com/youtube/terms/developer-policies). Requiring a login is allowed; requiring payment is not.
 
-If hosts must pay for a session, any YouTube song inside it is effectively behind payment. **YouTube has therefore been removed** by the owner's decision. Keeping it would have meant offering every YouTube song without limits in the free tier, giving away the main product.
+If hosts must pay for a session, any YouTube song inside it is effectively behind payment. **YouTube is therefore built but stays switched off** by the owner's decision (D16). Keeping it would have meant offering every YouTube song without limits in the free tier, giving away the main product.
 
 ## 5. Effect on licensing
 

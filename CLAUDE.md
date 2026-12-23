@@ -16,7 +16,7 @@ Web karaoke platform by StrataLabs Technologies. A TV plays; phones reserve song
 | Endpoints | `docs/api-design.md` |
 | Live updates | `docs/realtime-protocol.md` |
 | Queue, skipping, advancing | `docs/queue-engine.md` |
-| Playback, uploads | `docs/media-provider-design.md` |
+| TV player, media, uploads | `docs/player.md`, `docs/media-provider-design.md` |
 | Lyrics | `docs/lyrics-engine-design.md` |
 | Plans, payments, limits | `docs/monetisation.md` |
 | Any interface | `docs/ui-ux-guidelines.md` |
@@ -36,7 +36,7 @@ Web karaoke platform by StrataLabs Technologies. A TV plays; phones reserve song
 3. Every session command has a `commandId`. Advance also has `expectedPlaybackId`.
 4. Never depend on a real-time message arriving. Revisions and snapshots must recover.
 5. Lyrics follow the media element's position. Never a separate timer.
-6. Do not add YouTube playback. The owner removed it because its policy forbids charging users to watch embedded videos (ADR-0006).
+6. YouTube stays switched off (`youtube_enabled`). Never turn it on for users, put it behind payment, or draw anything over its player (ADR-0006, `docs/player.md`).
 7. Never draw lyrics over media that already contains them.
 8. No session state in server memory. No Vercel-only services in application code.
 9. Features import each other only through `index.ts` (safe for browsers) or `index.server.ts` (server only). Lint enforces the boundaries. `domain/` has no React or I/O.

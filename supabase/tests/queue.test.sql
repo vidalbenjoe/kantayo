@@ -3,6 +3,8 @@ create extension if not exists pgtap with schema extensions;
 select plan(69);
 
 -------------------------------------------------------------------------- helpers
+-- Every room in this test has the same player.
+alter table public.session_playback alter player_lease_id set default '00000000-0000-4000-8000-000000000001';
 create temp table ids (tv uuid, ana uuid, ben uuid, room uuid);
 insert into ids values (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), null);
 update ids set room = (public.cmd_create_session(tv, gen_random_uuid(), 'Room', 'ip') #>> '{data,sessionId}')::uuid;
@@ -18,7 +20,10 @@ create temp table picks as with s as (
   select chr(64 + n), 'x', 'fil', 'published' from generate_series(1, 26) n returning id, title
 ), m as (
   insert into public.media_sources (song_id, mode, duration_ms, rights_record_id, status)
-  select s.id, 'native', 200000, rights.id, 'ready' from s, rights returning id
+  select s.id, 'embedded_lyrics_video', 200000, rights.id, 'ready' from s, rights returning id
+), a as (
+  insert into public.media_assets (media_source_id, kind, path, mime_type, bytes)
+  select m.id, 'video', 'x.mp4', 'video/mp4', 1 from m
 ) select s.id, s.title from s, (select count(*) from m) done;
 
 create function pg_temp.code(answer jsonb) returns text language sql as $$ select coalesce(answer ->> 'code', 'OK') $$;
@@ -35,7 +40,7 @@ create function pg_temp.move(who uuid, song text, after text) returns text langu
 create function pg_temp.current() returns uuid language sql as $$
   select playback_id from public.session_playback p join ids on p.session_id = room $$;
 create function pg_temp.advance(who uuid, reason text, expected uuid default pg_temp.current()) returns text language sql as $$
-  select pg_temp.code(public.cmd_advance(who, gen_random_uuid(), room, expected, reason, 1000)) from ids $$;
+  select pg_temp.code(public.cmd_advance(who, gen_random_uuid(), room, expected, reason, 1000, '00000000-0000-4000-8000-000000000001')) from ids $$;
 create function pg_temp.queue() returns text language sql as $$
   select coalesce(string_agg(picks.title, '' order by i.position), '') from public.queue_items i
   join picks on picks.id = i.song_id join ids on i.session_id = room where i.status = 'queued' $$;
@@ -239,7 +244,7 @@ begin
       when 'cancel' then public.cmd_cancel_item(who, gen_random_uuid(), room_id, one)
       when 'move' then public.cmd_move_item(who, gen_random_uuid(), room_id, one, case when random() < 0.7 then other end)
       else public.cmd_advance(who, gen_random_uuid(), room_id, expected,
-        (array['completed', 'completed', 'failed', 'start', 'start', 'skipped', 'resume'])[1 + floor(random() * 7)::int], 5) end);
+        (array['completed', 'completed', 'failed', 'start', 'start', 'skipped', 'resume'])[1 + floor(random() * 7)::int], 5, '00000000-0000-4000-8000-000000000001') end);
     select revision into after from public.karaoke_sessions where id = room_id;
     insert into tally values (what, code);
 

@@ -6,9 +6,9 @@ Status: Phase 0. These are accepted or expected limits of the design. Add discov
 
 | Limitation | Reason | Possible later answer |
 | --- | --- | --- |
-| Songs can be reserved but not played | The player follows in Phase 6. Until then nothing starts by itself, and Skip never appears | Phases 6 and 7 |
+| Songs must be videos with the lyrics in the picture | Our own lyrics come next | Phase 7 |
+| The sample songs share three generated videos | No licensed content yet | See D5 |
 | The playback history cannot be viewed yet | It is recorded only | Phases 8 and 11 |
-| The songbook holds only invented sample songs | No licensed content yet | See D5 |
 | No popular catalogue at first | Licensing takes time | Licensor or producer agreements |
 | Internet required | Cloud design | Offline edition |
 | Phones are not microphones | Browser audio delay is too high for singing | Not planned |
@@ -19,6 +19,8 @@ Status: Phase 0. These are accepted or expected limits of the design. Add discov
 | First come first served, no rotation | MVP scope | Singer rotation |
 
 ## TV
+
+The player's own limits for browsers and media are in [player.md](player.md#5-limitations).
 
 | Limitation | Reason | Possible later answer |
 | --- | --- | --- |
@@ -35,7 +37,7 @@ Status: Phase 0. These are accepted or expected limits of the design. Add discov
 | --- | --- |
 | No transcoding; files must already be compatible | Keeps the MVP simple |
 | Media links can be copied until they expire | Signed URLs are not DRM |
-| No YouTube songs | Its policy forbids charging users to watch embedded videos |
+| YouTube is switched off | Its policy forbids charging users to watch embedded videos |
 | No pitch or tempo change | MVP scope |
 
 ## Technical
@@ -56,7 +58,7 @@ Status: Phase 0. These are accepted or expected limits of the design. Add discov
 
 | Limitation | Effect |
 | --- | --- |
-| Windows Firewall may block other devices from local Supabase | A TV or phone cannot connect live to port 55321. `tools/tv-proof` passes the connection through Node instead. The app does the same for sign-in and live updates through its `/supabase` path |
+| Windows Firewall may block other devices from local Supabase | A TV or phone cannot connect live to port 55321. The app does the same for sign-in and live updates through its `/supabase` path |
 
 ## Not verified in Phase 0
 

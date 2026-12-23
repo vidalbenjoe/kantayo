@@ -46,6 +46,4 @@ next-env.d.ts
 /test-results/
 /tools/tv-check/results/
 /.impeccable/
-/tools/tv-proof/results/
-/tools/tv-proof/dist/
 /public/tv/

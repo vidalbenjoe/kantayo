@@ -23,7 +23,13 @@ export function newId() {
   return hex.join("").replace(/^(.{8})(.{4})(.{4})(.{4})/, "$1-$2-$3-$4-");
 }
 
+let serverOffset = 0;
+
+/** The server's time. Screens' own clocks can be minutes off. */
+export const serverNow = () => Date.now() + serverOffset;
+
 async function request<T>(method: string, path: string, body?: object) {
+  const asked = Date.now();
   let response: Response;
   try {
     response = await fetch(`/api/v1${path}`, {
@@ -36,7 +42,12 @@ async function request<T>(method: string, path: string, body?: object) {
     throw offline();
   }
   const answer: unknown = await response.json().catch(() => null);
-  if (response.ok && answer) return answer as ApiSuccess<T>;
+  if (response.ok && answer) {
+    const { serverTime } = answer as ApiSuccess<T>;
+    // The server answered about halfway between asking and hearing back.
+    serverOffset = Date.parse(serverTime) - (asked + Date.now()) / 2;
+    return answer as ApiSuccess<T>;
+  }
 
   const failure = (answer as ApiFailure | null)?.error;
   if (!failure) throw offline();
@@ -52,7 +63,8 @@ const offline = () =>
 
 export const get = <T>(path: string) => request<T>("GET", path);
 /** For requests that are harmless to repeat. Commands use send. */
-export const post = <T>(path: string) => request<T>("POST", path);
+export const post = <T>(path: string, body?: object) =>
+  request<T>("POST", path, body);
 
 /**
  * Sends a command. If the answer is lost, it tries again with the same id, and

@@ -137,6 +137,7 @@ Alongside Phases 1 to 9, StrataLabs pursues content licensing. It has the longes
 - **Objective:** a complete party using video files. **Milestone M1.**
 - **Dependencies:** Phase 5.
 - **In scope:** provider and engine contracts, storage provider, file video engine, player lease, advance, host controls, up-next, idle, arrow-key navigation, failure recovery.
+- **Added on the owner's request:** a YouTube engine, built but switched off.
 - **Out of scope:** native lyrics.
 - **Tasks:** playback control and reports, building on the queue engine from Phase 5; signed URLs; engine; TV state machine; control screen on phones; refresh recovery.
 - **Deliverables:** FR-TV-1 to FR-TV-6, FR-QUE-3 skip.
@@ -182,7 +183,7 @@ Alongside Phases 1 to 9, StrataLabs pursues content licensing. It has the longes
 
 ## Phase 10: Removed
 
-This was the YouTube provider. The owner removed it on 2026-12-23. The number is not reused, so references to later phases stay correct.
+This was the YouTube provider. The owner removed it on 2026-12-23, then had it built in Phase 6 and left switched off. The number is not reused.
 
 ## Phase 11: Admin insight and configuration
 
@@ -224,7 +225,7 @@ This was the YouTube provider. The owner removed it on 2026-12-23. The number is
 
 - **Objective:** a host can buy access and use it within a minute.
 - **Dependencies:** Phase 13; approved offers and prices; verified payment provider; provider ADR.
-- **In scope:** account conversion and sign-in, plans, entitlements, limits, checkout, webhooks, Party Pass, prepaid month and year, account page, receipts, refunds, admin grants, reconciliation. Automatic renewal for supported methods, as a second step.
+- **In scope:** a rule in the database that keeps YouTube out of paid sessions; account conversion and sign-in, plans, entitlements, limits, checkout, webhooks, Party Pass, prepaid month and year, account page, receipts, refunds, admin grants, reconciliation. Automatic renewal for supported methods, as a second step.
 - **Out of scope:** venue plans, resellers, app stores, foreign tax handling, lifetime plan, downloadable copies.
 - **Tasks:** provider ADR; migrations; adapter and webhook; limits on sessions; purchase flow on the phone; support screens; reminders.
 - **Deliverables:** FR-BIL-1 to FR-BIL-7.

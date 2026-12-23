@@ -1,6 +1,6 @@
 # API Design
 
-Status: Approved 2026-12-23. Schemas live in `src/shared/contracts` and are the source of truth. The sessions endpoints exist since Phase 3, the catalogue since Phase 4, and the queue and `playback/advance` since Phase 5, except favourites and recents (Phase 8).
+Status: Approved 2026-12-23. Schemas live in `src/shared/contracts` and are the source of truth. The sessions endpoints exist since Phase 3, the catalogue since Phase 4, the queue since Phase 5, and the player since Phase 6, except favourites and recents (Phase 8).
 
 ## 1. Conventions
 
@@ -115,8 +115,8 @@ Auth user IDs, the lease and pairing codes are never in the snapshot.
 | Method and path | Who | Body |
 | --- | --- | --- |
 | `POST /sessions/{id}/playback/control` | Host, display | `action`, `playbackId`, `commandId` |
-| `POST /sessions/{id}/playback/advance` | Host, display | `expectedPlaybackId`, `reason`, `playedMs`, `commandId` |
-| `POST /sessions/{id}/player/claim` | Display | `leaseId`, `takeover` |
+| `POST /sessions/{id}/playback/advance` | Host, display | `expectedPlaybackId`, `reason`, `playedMs`, `leaseId` for the TV, `commandId` |
+| `POST /sessions/{id}/player/claim` | Display | `leaseId`, `takeover`, `commandId`; answers `{ granted, epoch }` |
 | `POST /sessions/{id}/player/report` | Display with lease | `leaseId`, `playbackId`, `status`, `positionMs` |
 | `GET /sessions/{id}/player/media` | Display with lease | Query: `playbackId`, `leaseId` |
 
@@ -124,7 +124,7 @@ Auth user IDs, the lease and pairing codes are never in the snapshot.
 
 `reason` is `start`, `completed`, `failed`, `skipped` or `resume`. Hosts may send only the last two. The answer is `{ changed, playbackId }`. See [queue-engine.md](queue-engine.md#4-advancing).
 
-`player/media` returns the `PlayableDescriptor` described in [media-provider-design.md](media-provider-design.md), for the current playback, plus the next song near the end for preloading. Phones never receive media URLs.
+`player/media` returns the `PlayableDescriptor` described in [player.md](player.md), for the current playback only. Phones never receive media URLs.
 
 `leaseId` and `playbackId` in the query string are identifiers and useless without the signed-in display's cookie.
 

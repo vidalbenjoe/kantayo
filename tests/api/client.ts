@@ -97,8 +97,16 @@ export async function openRoom() {
     name: "Pasko",
   });
   if (created.code !== "OK") throw new Error(created.code);
+  const leaseId = randomUUID();
+  await tv.command(
+    "POST",
+    `/sessions/${created.body.data.sessionId}/player/claim`,
+    { leaseId, takeover: false },
+  );
   return {
     tv,
+    /** Makes the TV the screen that plays. */
+    leaseId,
     ...created.body.data,
     path: `/sessions/${created.body.data.sessionId}`,
   };

@@ -6,9 +6,9 @@ Update this file at the end of every working session.
 
 | | |
 | --- | --- |
-| Current phase | Phase 5, Queue and reservations. The owner's request called it Phase 4 |
-| State | Built and tested on this computer |
-| Remaining | Try it on real phones; confirm live updates on the owner's TV; owner approval |
+| Current phase | Phase 6, TV player and automatic advance |
+| State | Built and tested on this computer. Milestone M1, a playable party |
+| Remaining | Sing on the owner's TV with real phones; owner approval |
 
 ## Phases
 
@@ -18,10 +18,11 @@ Update this file at the end of every working session.
 | 1 Foundation | Complete, approved 2026-12-23. Live updates on the TV are confirmed in Phase 3 |
 | 2 Sessions | Complete, merged 2026-12-23. No result from the real TV and phones was reported |
 | 3 Realtime | Complete, merged 2026-12-23. Live updates on the real TV were not reported |
-| 4 Catalogue | In review, pull request open |
-| 5 Queue | In review |
-| 6 to 9, 11 to 15 | Not started |
-| 10 | Removed |
+| 4 Catalogue | Complete, merged 2026-12-23 |
+| 5 Queue | Complete, merged 2026-12-23 |
+| 6 TV player | In review |
+| 7 to 9, 11 to 15 | Not started |
+| 10 | Folded into Phase 6, switched off |
 
 ## Decisions made
 
@@ -34,6 +35,7 @@ Update this file at the end of every working session.
 | D5 | Start with 20 to 30 commissioned or directly licensed songs, while enquiring with FILSCAP, OPM producers and Stingray about a paid service | 2026-12-23 |
 | D6 | YouTube removed | 2026-12-23 |
 | D15 | Support older smart TVs with a separate lightweight player ([ADR-0014](decisions/0014-lightweight-tv-player.md)) | 2026-12-23 |
+| D16 | YouTube is built but stays switched off while Kantayo sells access. Replaces D6 | 2026-12-23 |
 | D11 | "One-time payment" means a 48-hour Party Pass, sold beside monthly and yearly plans. No lifetime plan or downloadable copy | 2026-12-23 |
 
 ## Decisions awaiting approval
@@ -99,6 +101,15 @@ None block Phase 1. Each has a recommendation, which the documents already assum
 - Reserve buttons, a Queue tab with host controls, and the next songs on the TV.
 - Skipping, advancing and history were brought forward from Phase 6 on the owner's request. Nothing plays yet.
 - Changed from the design: reserving never starts a song by itself, the media source is chosen when a song starts, and people who leave take their waiting songs along.
+
+### 2026-12-23: Phase 6
+
+- The TV plays reserved videos one after another, with announcements, controls, recovery and one screen at a time. See [player.md](player.md).
+- Hosts control playback and volume from their phones; everyone sees the progress.
+- Three generated sample videos. No commercial content.
+- YouTube is built and switched off, on the owner's decision (D16).
+- `tools/tv-proof` was replaced by the real player and removed.
+- Found and fixed while testing: a song that failed while "start" was still being answered could have stopped the evening; YouTube's player was hidden when it started and covered by an invisible layer.
 
 ## Device test results
 

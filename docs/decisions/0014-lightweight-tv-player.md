@@ -15,7 +15,7 @@ The owner's own TV, a 2019-generation Samsung, runs Chromium 63. It plays media 
 - Browsers older than Chromium 63 see `unsupported.html`.
 
 ## Evidence so far
-`tools/tv-proof` was run on Chromium 64.0.3240, the next build after the TV's 63.0.3239:
+A proof, since replaced by the real player, was run on Chromium 64.0.3240, the next build after the TV's 63.0.3239:
 
 - the Supabase client connected and received pause and play live, with a median delay of 31 ms on one computer;
 - polling took over when Realtime was stopped;

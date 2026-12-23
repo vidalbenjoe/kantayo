@@ -8,7 +8,7 @@ Sources differ in delivery, rules and capability. Future formats must not affect
 ## Decision
 A server **provider** resolves a source to a `PlayableDescriptor`. A browser **engine** plays that kind of descriptor. The MVP has a storage provider with native-audio and file-video engines.
 
-YouTube is **not included**. The owner decided this on 2026-12-23 (D6), because sessions will be sold and YouTube forbids charging users to watch embedded videos.
+YouTube is **built but switched off**. The owner first removed it (D6), because sessions will be sold and YouTube forbids charging users to watch embedded videos, and later the same day chose to build it and leave it off (D16). It must stay off while Kantayo sells access.
 
 ## Consequences
 - New formats add a descriptor and engine only.

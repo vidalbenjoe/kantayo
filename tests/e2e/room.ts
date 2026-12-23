@@ -97,3 +97,40 @@ export async function joinAs(
   await expect(page).toHaveURL(/\/room\//);
   await openTab(page, "Room");
 }
+
+export const reserve = (phone: Page, title: string) =>
+  phone.getByRole("button", { name: `Reserve ${title}` }).click();
+
+/** Jumps close to the end of the song, so that tests need not listen to it. */
+export async function nearTheEnd(host: Page) {
+  const answer = await host.evaluate(async () => {
+    const path = `/api/v1/sessions/${location.pathname.split("/").pop()}`;
+    const { data } = await (await fetch(`${path}/snapshot`)).json();
+    const response = await fetch(`${path}/playback/control`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        commandId: crypto.randomUUID(),
+        action: "seek",
+        playbackId: data.playback.playbackId,
+        positionMs: 23_000,
+      }),
+    });
+    return response.ok;
+  });
+  expect(answer).toBe(true);
+}
+
+/** The video that really plays on the TV. */
+export const video = (tv: Page) =>
+  tv.evaluate(() => {
+    const element = document.querySelector("video");
+    return element
+      ? {
+          playing: !element.paused && !element.ended && element.readyState > 2,
+          at: element.currentTime,
+          volume: element.volume,
+          muted: element.muted,
+        }
+      : null;
+  });
