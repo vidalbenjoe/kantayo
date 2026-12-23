@@ -6,9 +6,9 @@ Update this file at the end of every working session.
 
 | | |
 | --- | --- |
-| Current phase | Phase 3, Realtime state and recovery |
+| Current phase | Phase 4, Catalogue and search |
 | State | Built and tested on this computer |
-| Remaining | Confirm live updates on the owner's TV; owner approval |
+| Remaining | Try the songbook on real phones; confirm live updates on the owner's TV; owner approval |
 
 ## Phases
 
@@ -17,8 +17,9 @@ Update this file at the end of every working session.
 | 0 Planning | Complete, approved 2026-12-23 |
 | 1 Foundation | Complete, approved 2026-12-23. Live updates on the TV are confirmed in Phase 3 |
 | 2 Sessions | Complete, merged 2026-12-23. No result from the real TV and phones was reported |
-| 3 Realtime | In review |
-| 4 to 9, 11 to 15 | Not started |
+| 3 Realtime | Complete, merged 2026-12-23. Live updates on the real TV were not reported |
+| 4 Catalogue | In review |
+| 5 to 9, 11 to 15 | Not started |
 | 10 | Removed |
 
 ## Decisions made
@@ -82,6 +83,14 @@ None block Phase 1. Each has a recommendation, which the documents already assum
 - Measured on one computer: 16 devices received changes in 51 ms at the median and 64 ms at the 95th percentile. Not yet measured over the internet.
 - On Chromium 64, the TV page kept one connection for five minutes across repeated sign-in renewals, with sign-ins shortened to two minutes.
 - Found and fixed while testing: failed live attempts delayed the regular checks; a phone back from a long outage waited too long to go live; a late answer could hide an outage; one failed request could leave an old PIN on the TV.
+
+### 2026-12-23: Phase 4
+
+- Songs, genres, media sources and rights records. A source cannot exist without a rights record, and songs without current rights never appear.
+- Search by title, artist or number, ignoring accents and punctuation. All 200 sampled titles were still found with one wrong letter.
+- The songbook on phones, with genre and language filters. Rooms now have two tabs.
+- 40 invented sample songs. No commercial titles, lyrics or media.
+- Found and fixed while testing: "Try again" after a failed search continued the previous list; a zero byte caused a server error; the search limit was too low for a party on one Wi-Fi; a device whose sign-in no longer exists was stuck on "Reconnecting…".
 
 ## Device test results
 

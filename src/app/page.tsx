@@ -27,7 +27,7 @@ export default function HomePage() {
         <p className="mt-3 text-2xl text-mangga">Kanta tayo, kahit saan.</p>
         <p className="mt-6 max-w-prose text-lg text-ulap">
           Karaoke on your TV, with every phone as the songbook. We are still
-          building it, so there are no songs yet.
+          building it, so songs cannot be played yet.
         </p>
         <div className="mt-8 flex flex-wrap gap-4">
           {/* A plain link: the TV page is a separate app. */}

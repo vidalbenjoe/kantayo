@@ -1,7 +1,10 @@
 "use client";
 
+import { Tabs } from "@base-ui/react/tabs";
+import { BookOpen, Users } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
+import type { ReactNode } from "react";
 import { cn } from "@/shared/lib/cn";
 import { Button } from "@/shared/ui/button";
 import type { Connection } from "../domain/room-sync";
@@ -9,7 +12,11 @@ import { HostControls } from "./host-controls";
 import { PeopleList } from "./people-list";
 import { useRoom } from "./use-room";
 
-export function RoomScreen() {
+const tabStyle =
+  "flex min-h-16 flex-1 cursor-pointer items-center justify-center gap-2 border-t-4 border-transparent font-semibold text-ulap data-active:border-mangga data-active:text-kapis";
+
+/** `songs` comes from outside, so that rooms do not depend on the catalogue. */
+export function RoomScreen({ songs }: { songs: ReactNode }) {
   const { sessionId } = useParams<{ sessionId: string }>();
   const router = useRouter();
   const { snapshot, connection, gone, problem, act } = useRoom(sessionId);
@@ -35,7 +42,7 @@ export function RoomScreen() {
 
   const { session, me, members } = snapshot;
   return (
-    <div className="flex flex-col gap-8">
+    <Tabs.Root defaultValue="songs" className="flex flex-col gap-4 pb-20">
       <header className="flex items-start justify-between gap-4">
         <h1 className="min-w-0 font-display text-3xl font-extrabold break-words">
           {session.name}
@@ -47,22 +54,36 @@ export function RoomScreen() {
         {problem}
       </p>
 
-      <p className="rounded-pane border border-gabi-raised bg-gabi-surface p-4 text-ulap">
-        You are in! The songbook arrives in a later version of Kantayo.
-      </p>
+      {/* Kept while hidden, so a search is still there when coming back. */}
+      <Tabs.Panel value="songs" keepMounted>
+        {songs}
+      </Tabs.Panel>
+      <Tabs.Panel value="room" className="flex flex-col gap-8 pt-4">
+        {me.role === "host" ? (
+          <HostControls session={session} act={act} />
+        ) : null}
+        <PeopleList members={members} me={me} act={act} />
+        <Button
+          variant="ghost"
+          onClick={async () => {
+            if (await act("POST", "/leave")) router.replace("/join");
+          }}
+        >
+          Leave the room
+        </Button>
+      </Tabs.Panel>
 
-      {me.role === "host" ? <HostControls session={session} act={act} /> : null}
-      <PeopleList members={members} me={me} act={act} />
-
-      <Button
-        variant="ghost"
-        onClick={async () => {
-          if (await act("POST", "/leave")) router.replace("/join");
-        }}
-      >
-        Leave the room
-      </Button>
-    </div>
+      <Tabs.List className="fixed inset-x-0 bottom-0 z-20 mx-auto flex max-w-xl border-t border-line bg-gabi-surface pb-[env(safe-area-inset-bottom)]">
+        <Tabs.Tab value="songs" className={tabStyle}>
+          <BookOpen aria-hidden className="size-5" />
+          Songs
+        </Tabs.Tab>
+        <Tabs.Tab value="room" className={tabStyle}>
+          <Users aria-hidden className="size-5" />
+          Room
+        </Tabs.Tab>
+      </Tabs.List>
+    </Tabs.Root>
   );
 }
 

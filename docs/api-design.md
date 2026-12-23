@@ -1,6 +1,6 @@
 # API Design
 
-Status: Approved 2026-12-23. Schemas live in `src/shared/contracts` and are the source of truth. The sessions endpoints exist since Phase 3.
+Status: Approved 2026-12-23. Schemas live in `src/shared/contracts` and are the source of truth. The sessions endpoints exist since Phase 3, and the catalogue since Phase 4, except favourites and recents (Phase 8).
 
 ## 1. Conventions
 
@@ -16,7 +16,7 @@ Status: Approved 2026-12-23. Schemas live in `src/shared/contracts` and are the 
 { "data": { }, "revision": 42, "serverTime": "2026-12-23T12:00:00.000Z" }
 ```
 
-`revision` appears on session endpoints only.
+`revision` appears on session endpoints only. Public endpoints never look at who is asking, so their answers can be cached.
 
 ### Error
 
@@ -132,8 +132,7 @@ Auth user IDs, the lease and pairing codes are never in the snapshot.
 
 | Method and path | Who | Notes |
 | --- | --- | --- |
-| `GET /songs?q=&genre=&language=&sort=&cursor=` | Public | Published metadata only, cached briefly at the edge |
-| `GET /songs/{id}` | Public | Published metadata |
+| `GET /songs?q=&genre=&language=&cursor=` | Public | Available songs, cached for a minute by the network. Sorted by relevance, or by title without `q` |
 | `GET /catalog/filters` | Public | Genres and languages with songs |
 | `GET /me/favorites` | Signed-in | |
 | `PUT` and `DELETE /me/favorites/{songId}` | Signed-in | Naturally idempotent |
@@ -186,4 +185,4 @@ Tune during the beta. Philippine mobile and home connections often share public 
 | Session creation | 5 per user and 20 per IP per hour |
 | Host claim failures | 5 per user per 10 minutes |
 | Session commands | 60 per user per minute |
-| Catalogue search | 120 per IP per minute |
+| Catalogue search | 600 per IP per minute, as a whole party shares one address |

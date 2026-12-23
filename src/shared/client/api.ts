@@ -73,4 +73,10 @@ export async function send<T>(method: string, path: string, body: object = {}) {
 
 /** Codes that mean this device is no longer in the room. */
 export const isGone = (code: string) =>
-  ["SESSION_ENDED", "NOT_A_MEMBER", "REMOVED", "NOT_FOUND"].includes(code);
+  [
+    "SESSION_ENDED",
+    "NOT_A_MEMBER",
+    "REMOVED",
+    "NOT_FOUND",
+    "NOT_AUTHENTICATED",
+  ].includes(code);

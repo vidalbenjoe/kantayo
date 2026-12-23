@@ -1,6 +1,6 @@
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect } from "@playwright/test";
-import { joinAs, scan, startRoom, test } from "./room";
+import { joinAs, openTab, scan, startRoom, test } from "./room";
 
 test("a whole evening: start, host, join, manage and end", async ({
   newTv,
@@ -38,6 +38,7 @@ test("a whole evening: start, host, join, manage and end", async ({
   await typer.getByLabel("Room PIN").fill(pin);
   await typer.getByLabel("Your name").fill("Niño");
   await typer.getByRole("button", { name: "Join the room" }).click();
+  await openTab(typer, "Room");
   await expect(typer.getByRole("heading", { name: "3 singers" })).toBeVisible();
   await expect(tv.getByText("3 people are here")).toBeVisible();
   await expect(
@@ -51,6 +52,7 @@ test("a whole evening: start, host, join, manage and end", async ({
 
   // Everyone keeps their place after a refresh.
   await Promise.all([tv.reload(), scanner.reload()]);
+  await openTab(scanner, "Room");
   await expect(tv.locator(".pin")).toHaveText(pin);
   await expect(scanner.getByText("Tita Baby")).toBeVisible();
 

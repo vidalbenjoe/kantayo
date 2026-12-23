@@ -45,6 +45,28 @@ export type Database = {
           },
         ];
       };
+      genres: {
+        Row: {
+          id: number;
+          name: string;
+          slug: string;
+          sort_order: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          id?: never;
+          name: string;
+          slug: string;
+          sort_order?: number;
+        };
+        Update: {
+          id?: never;
+          name?: string;
+          slug?: string;
+          sort_order?: number;
+        };
+        Relationships: [];
+      };
       karaoke_sessions: {
         Row: {
           allow_duplicate_songs: boolean;
@@ -97,6 +119,61 @@ export type Database = {
         };
         Relationships: [];
       };
+      media_sources: {
+        Row: {
+          created_at: string;
+          duration_ms: number;
+          external_ref: string | null;
+          id: string;
+          mode: string;
+          priority: number;
+          provider: string;
+          rights_record_id: string;
+          song_id: string;
+          status: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          duration_ms: number;
+          external_ref?: string | null;
+          id?: string;
+          mode: string;
+          priority?: number;
+          provider?: string;
+          rights_record_id: string;
+          song_id: string;
+          status?: string;
+        };
+        Update: {
+          created_at?: string;
+          duration_ms?: number;
+          external_ref?: string | null;
+          id?: string;
+          mode?: string;
+          priority?: number;
+          provider?: string;
+          rights_record_id?: string;
+          song_id?: string;
+          status?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "media_sources_rights_record_id_fkey";
+            columns: ["rights_record_id"];
+            isOneToOne: false;
+            referencedRelation: "rights_records";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "media_sources_song_id_fkey";
+            columns: ["song_id"];
+            isOneToOne: false;
+            referencedRelation: "songs";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       rate_limits: {
         Row: {
           bucket: string;
@@ -113,6 +190,46 @@ export type Database = {
           bucket?: string;
           count?: number;
           window_start?: string;
+        };
+        Relationships: [];
+      };
+      rights_records: {
+        Row: {
+          basis: string;
+          covers: string[];
+          created_at: string;
+          id: string;
+          licensor: string;
+          notes: string;
+          reference: string;
+          territories: string[];
+          valid_from: string;
+          valid_until: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          basis: string;
+          covers?: string[];
+          created_at?: string;
+          id?: string;
+          licensor: string;
+          notes?: string;
+          reference: string;
+          territories?: string[];
+          valid_from: string;
+          valid_until?: string | null;
+        };
+        Update: {
+          basis?: string;
+          covers?: string[];
+          created_at?: string;
+          id?: string;
+          licensor?: string;
+          notes?: string;
+          reference?: string;
+          territories?: string[];
+          valid_from?: string;
+          valid_until?: string | null;
         };
         Relationships: [];
       };
@@ -200,6 +317,63 @@ export type Database = {
           },
         ];
       };
+      songs: {
+        Row: {
+          artist: string;
+          created_at: string;
+          genre_id: number | null;
+          id: string;
+          is_explicit: boolean;
+          language: string;
+          release_year: number | null;
+          search_text: string | null;
+          song_number: number;
+          status: string;
+          title: string;
+          title_key: string | null;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          artist: string;
+          created_at?: string;
+          genre_id?: number | null;
+          id?: string;
+          is_explicit?: boolean;
+          language: string;
+          release_year?: number | null;
+          search_text?: never;
+          song_number?: number;
+          status?: string;
+          title: string;
+          title_key?: never;
+          updated_at?: string;
+        };
+        Update: {
+          artist?: string;
+          created_at?: string;
+          genre_id?: number | null;
+          id?: string;
+          is_explicit?: boolean;
+          language?: string;
+          release_year?: number | null;
+          search_text?: never;
+          song_number?: number;
+          status?: string;
+          title?: string;
+          title_key?: never;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "songs_genre_id_fkey";
+            columns: ["genre_id"];
+            isOneToOne: false;
+            referencedRelation: "genres";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
     };
     Views: {
       [_ in never]: never;
@@ -280,12 +454,24 @@ export type Database = {
         };
         Returns: Json;
       };
+      get_catalog_filters: { Args: Record<PropertyKey, never>; Returns: Json };
       get_session_pairing: {
         Args: { p_session: string; p_user: string };
         Returns: Json;
       };
       get_session_snapshot: {
         Args: { p_as_display: boolean; p_session: string; p_user: string };
+        Returns: Json;
+      };
+      search_songs: {
+        Args: {
+          p_after: Json;
+          p_genre: string;
+          p_ip: string;
+          p_language: string;
+          p_limit: number;
+          p_query: string;
+        };
         Returns: Json;
       };
       touch_session_member: {
