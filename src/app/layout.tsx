@@ -9,10 +9,10 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: "#0b1220" };
 
-// Browsers without CSS cascade layers (before Chromium 99) show the app without
-// any styling, so send them to a plain page. Old syntax only: see ADR-0009.
-const redirectOldBrowsers =
-  'if(!("CSSLayerBlockRule" in window))location.replace("/unsupported.html")';
+// Browsers without CSS cascade layers (before Chromium 99) show these pages
+// without any styling. The TV player supports older engines, so send TVs there
+// and everyone else to a plain page. Old syntax only: see ADR-0014.
+const redirectOldBrowsers = `if(!("CSSLayerBlockRule" in window))location.replace(/TV|Tizen|Web0S|webOS|BRAVIA|AFT/.test(navigator.userAgent)?"/tv":"/unsupported.html")`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

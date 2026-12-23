@@ -41,6 +41,8 @@ export function boundariesConfig(rootPath) {
         { type: "shared-ui", pattern: "src/shared/ui" },
         { type: "contracts", pattern: "src/shared/contracts" },
         { type: "shared-lib", pattern: "src/shared/lib" },
+        { type: "client", pattern: "src/shared/client" },
+        { type: "tv", pattern: "src/tv" },
         { type: "server", pattern: "src/server" },
         { type: "app", pattern: "src/app" },
       ],
@@ -93,6 +95,26 @@ export function boundariesConfig(rootPath) {
                 own("feature-domain"),
                 to("feature", "contracts", "shared-lib", "shared-ui"),
               ],
+            },
+            {
+              from: { element: { type: "feature-ui" } },
+              allow: to("client"),
+            },
+            {
+              from: { element: { type: "client" } },
+              allow: to("client", "contracts", "shared-lib"),
+            },
+            // The TV player is a separate page for old browsers. It shares rules
+            // and contracts with the app, never React components.
+            {
+              from: { element: { type: "tv" } },
+              allow: to(
+                "tv",
+                "feature-domain",
+                "contracts",
+                "shared-lib",
+                "client",
+              ),
             },
             {
               from: { element: { type: "shared-ui" } },

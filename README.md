@@ -4,7 +4,7 @@
 
 Kantayo is a web-based karaoke and videoke platform by StrataLabs Technologies. The TV shows the lyrics, and every phone in the room becomes a songbook and remote.
 
-> **Status:** foundation only. There are no karaoke features yet. See [development progress](docs/development-progress.md).
+> **Status:** you can open a room on a TV and join it from phones. There are no songs yet. See [development progress](docs/development-progress.md).
 
 ## How it works
 
@@ -57,12 +57,18 @@ Open <http://localhost:3200>. The first `db:start` downloads several gigabytes a
 | --- | --- |
 | `pnpm check` | Formatting, lint, types, unit tests and build |
 | `pnpm test:db` | Database tests. Needs `db:start` |
+| `pnpm test:api` | Permission, race and rate-limit tests against the last `pnpm build` and `db:start` |
 | `pnpm test:e2e` | Browser tests against the last `pnpm build`. First time: `pnpm exec playwright install chromium webkit` |
+| `pnpm db:types` | Update the TypeScript types after changing the database |
 | `pnpm db:reset` | Rebuild the local database from migrations |
 | `pnpm db:stop` | Stop the local database |
 | `pnpm tv-check` | [Test a real TV](tools/tv-check/README.md) |
 
-Internal pages: `/dev/components` and `/dev/tv`.
+### On a real TV and phones
+
+Run `pnpm build` and `pnpm start`. On the TV, open `http://<this computer's Wi-Fi address>:3200/tv`, then scan the code. Do not use `localhost` on the TV page, because phones cannot reach it.
+
+Internal page: `/dev/components`.
 
 Kantayo uses ports 3200 and 55320 to 55329, so it can run beside other projects.
 

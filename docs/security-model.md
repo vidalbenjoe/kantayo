@@ -29,7 +29,7 @@ Room control, session privacy, licensed media, admin access, and running costs. 
 | Guessable | No | Yes, so rate limited |
 | Ends when | Session ends or the host rotates | Same, and after 12 hours |
 
-- The QR opens `/join#t=...`. A URL fragment is not sent to servers or in referrer headers. The page removes it from the address bar after reading.
+- The QR opens `/join#t=...`. A URL fragment is not sent to servers or in referrer headers. Joining replaces the address, so the token does not stay in the browser history.
 - The signature uses a server secret, so tokens need no storage and can be shown again after a TV refresh.
 - PIN and QR grant **guest** only.
 
@@ -93,15 +93,17 @@ Checks run inside the same transaction as the change, after the lock.
 
 | Variable | Exposure |
 | --- | --- |
-| `NEXT_PUBLIC_SUPABASE_URL` | Public |
+| `NEXT_PUBLIC_SUPABASE_URL` | Public. A path such as `/supabase` in local development only |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Public |
 | `NEXT_PUBLIC_APP_URL` | Public |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Public |
+| `SUPABASE_URL` | Server only |
 | `SUPABASE_SECRET_KEY` | Server only |
 | `PAIRING_TOKEN_SECRET` | Server only |
 
 The Turnstile secret is configured in Supabase Auth. Its use on joins adds `TURNSTILE_SECRET_KEY`, server only.
 
+- Sign-in cookies can be read by scripts, because the Supabase browser client manages them. This makes the Content Security Policy in Phase 12 important.
 - Variables are validated at start-up. If one is missing or malformed, every request fails and the log names the variable, never its value.
 - `.env.example` lists names only. Real values live in Vercel and a password manager.
 - Each environment has different secrets.

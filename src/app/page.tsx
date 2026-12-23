@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { cn } from "@/shared/lib/cn";
 
 // Placeholder until the landing page in Phase 8.
@@ -26,8 +27,23 @@ export default function HomePage() {
         <p className="mt-3 text-2xl text-mangga">Kanta tayo, kahit saan.</p>
         <p className="mt-6 max-w-prose text-lg text-ulap">
           Karaoke on your TV, with every phone as the songbook. We are still
-          building it.
+          building it, so there are no songs yet.
         </p>
+        <div className="mt-8 flex flex-wrap gap-4">
+          {/* A plain link: the TV page is a separate app. */}
+          <a
+            href="/tv"
+            className="flex min-h-14 items-center rounded-pane bg-mangga px-7 text-lg font-semibold text-gabi hover:bg-mangga-hover"
+          >
+            Start on this screen
+          </a>
+          <Link
+            href="/join"
+            className="flex min-h-14 items-center rounded-pane border border-line bg-gabi-raised px-7 text-lg font-semibold hover:border-kapis"
+          >
+            Join a room
+          </Link>
+        </div>
       </div>
     </main>
   );

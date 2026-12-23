@@ -1,0 +1,208 @@
+/* For Chromium 63. No flex gap, inset, clamp(), aspect-ratio, :focus-visible or
+   other newer CSS: styles.test.ts checks. Colours come from globals.css.
+   Sizes follow screen width: 1vw is 19.2 px on a 1920 px screen. */
+@tokens;
+
+/* Declared here because the packages' own CSS uses a newer font format syntax. */
+@font-face {
+  font-family: "Bricolage Grotesque Variable";
+  src: url("@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-ext-wght-normal.woff2")
+    format("woff2");
+  font-weight: 200 800;
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+    U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
+    U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Bricolage Grotesque Variable";
+  src: url("@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2")
+    format("woff2");
+  font-weight: 200 800;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible Next Variable";
+  src: url("@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-ext-wght-normal.woff2")
+    format("woff2");
+  font-weight: 200 800;
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+    U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
+    U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible Next Variable";
+  src: url("@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-normal.woff2")
+    format("woff2");
+  font-weight: 200 800;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}
+
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+body {
+  overflow: hidden;
+  background: var(--color-gabi);
+  color: var(--color-kapis);
+  font-family: "Atkinson Hyperlegible Next Variable", sans-serif;
+  font-size: 1.6667vw;
+  line-height: 1.4;
+}
+h1,
+h2,
+p,
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+}
+h1 {
+  font-family: "Bricolage Grotesque Variable", sans-serif;
+  font-size: 4vw;
+  font-weight: 800;
+  line-height: 1.1;
+}
+.quiet {
+  color: var(--color-ulap);
+}
+.accent {
+  color: var(--color-mangga);
+}
+
+/* The outer 5% may be cut off by the TV. */
+.screen {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 100vh;
+  padding: 5vh 5vw;
+}
+.words {
+  flex: 1 1 0;
+  min-width: 0;
+  padding-right: 5vw;
+}
+.words > * + * {
+  margin-top: 2vw;
+}
+
+button {
+  margin: 0 1.5vw 1.5vw 0;
+  padding: 1.2vw 2.5vw;
+  border: 2px solid var(--color-line);
+  border-radius: 6px;
+  background: var(--color-gabi-raised);
+  color: var(--color-kapis);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+button.primary {
+  border-color: var(--color-mangga);
+  background: var(--color-mangga);
+  color: var(--color-gabi);
+}
+button.big {
+  padding: 2vw 4vw;
+  font-size: 2.5vw;
+}
+button:focus,
+button:hover {
+  box-shadow:
+    0 0 0 0.25vw var(--color-gabi),
+    0 0 0 0.6vw var(--color-mangga);
+  outline: none;
+}
+button:disabled {
+  opacity: 0.5;
+}
+
+.panes {
+  display: grid;
+  grid-gap: 0.6vw;
+  grid-template-columns: repeat(4, 7vw);
+}
+.panes i {
+  height: 7vw;
+  border: 2px solid var(--color-gabi-raised);
+  border-radius: 6px;
+  background: var(--color-gabi-surface);
+}
+.panes i.lit {
+  border-color: var(--color-mangga);
+  background: var(--color-mangga);
+}
+
+.code {
+  flex: none;
+  width: 28vw;
+  text-align: center;
+}
+.qr {
+  display: block;
+  width: 28vw;
+  height: 28vw;
+  border-radius: 6px;
+  background: var(--color-kapis);
+}
+.pin {
+  font-size: 6.25vw;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.people {
+  list-style: none;
+  max-height: 24vh;
+  overflow: hidden;
+}
+.people li {
+  display: inline-block;
+  max-width: 24vw;
+  margin: 0 1vw 1vw 0;
+  padding: 0.6vw 1.4vw;
+  overflow: hidden;
+  border: 2px solid var(--color-gabi-raised);
+  border-radius: 6px;
+  background: var(--color-gabi-surface);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.people li.host {
+  border-color: var(--color-mangga);
+}
+.people li.away {
+  color: var(--color-ulap);
+}
+.menu button {
+  display: block;
+  width: 36vw;
+  margin-bottom: 1.2vw;
+  text-align: left;
+}
+#notice {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+  padding: 1vw 5vw;
+  background: var(--color-gabi-raised);
+  text-align: center;
+}
+#notice:empty {
+  display: none;
+}

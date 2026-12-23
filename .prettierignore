@@ -7,3 +7,4 @@ supabase/config.jsonc
 # Prose tables and hand-formatted samples stay as written.
 *.md
 .impeccable
+public/tv

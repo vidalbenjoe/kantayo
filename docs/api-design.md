@@ -1,6 +1,6 @@
 # API Design
 
-Status: Approved 2026-12-23. Schemas will live in `src/shared/contracts` as Zod definitions, which become the source of truth once written.
+Status: Approved 2026-12-23. Schemas live in `src/shared/contracts` and are the source of truth. The sessions endpoints exist since Phase 2; heartbeat follows in Phase 3.
 
 ## 1. Conventions
 
@@ -37,9 +37,9 @@ Clients branch on `code`. `message` is a safe fallback in plain language.
 | --- | --- |
 | 400 | `INVALID_INPUT` |
 | 401 | `NOT_AUTHENTICATED` |
-| 403 | `NOT_A_MEMBER`, `HOST_ONLY`, `ADMIN_ONLY`, `LEASE_LOST` |
+| 403 | `BAD_ORIGIN`, `NOT_A_MEMBER`, `REMOVED`, `HOST_ONLY`, `DISPLAY_ONLY`, `ADMIN_ONLY`, `LEASE_LOST` |
 | 404 | `NOT_FOUND`, `INVALID_CODE` |
-| 409 | `RESERVATIONS_LOCKED`, `RESERVATION_LIMIT_REACHED`, `DUPLICATE_SONG`, `ITEM_NOT_QUEUED`, `SONG_UNAVAILABLE`, `JOINING_LOCKED` |
+| 409 | `RESERVATIONS_LOCKED`, `RESERVATION_LIMIT_REACHED`, `DUPLICATE_SONG`, `ITEM_NOT_QUEUED`, `SONG_UNAVAILABLE`, `JOINING_LOCKED`, `ROOM_FULL` |
 | 410 | `SESSION_ENDED` |
 | 429 | `RATE_LIMITED`, with `Retry-After` |
 | 500, 503 | `INTERNAL`, `UNAVAILABLE` |
@@ -53,7 +53,7 @@ An expired code and a wrong code both return `INVALID_CODE`, so responses do not
 | `POST /sessions` | Signed-in browser | Create a session and become its display |
 | `POST /sessions/join` | Signed-in browser | Join by QR token or PIN |
 | `POST /sessions/claim-host` | Signed-in browser | Use the one-time host token |
-| `GET /sessions/{id}/snapshot` | Member | Full state |
+| `GET /sessions/{id}/snapshot` | Member | Full state. The TV adds `?as=display`, because a phone page may be open in the same browser |
 | `POST /sessions/{id}/heartbeat` | Member | Mark present, learn the latest revision |
 | `PATCH /sessions/{id}` | Host, display | Name, rules, locks |
 | `GET /sessions/{id}/pairing` | Host, display | Current PIN and room token |

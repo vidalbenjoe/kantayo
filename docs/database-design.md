@@ -76,7 +76,8 @@ The PIN is stored readable because the TV must redisplay it, and hashing six dig
 | user_id | uuid | Never sent to other members |
 | role | text | `display`, `host`, `guest` |
 | display_name | text | 1 to 24 characters |
-| joined_at, last_seen_at, removed_at | timestamptz | |
+| joined_at, last_seen_at | timestamptz | |
+| left_at, removed_at | timestamptz | Someone who left may return as a guest. Someone removed may not |
 
 Uniqueness: one `display` row and one person row (`host` or `guest`) per user per session. This allows the TV page and the remote to be open in the same browser.
 
@@ -113,7 +114,7 @@ Uniqueness: one `display` row and one person row (`host` or `guest`) per user pe
 
 **playbacks** (history): `id`, `session_id`, `queue_item_id`, `song_id`, `media_source_id`, `singer_name`, `started_at`, `ended_at`, `end_reason` (`completed`, `skipped`, `failed`, `session_ended`), `played_ms`.
 
-**command_log**: primary key (`session_id`, `user_id`, `command_id`), `command_type`, `result jsonb`, `created_at`. Kept for 24 hours.
+**command_log**: primary key (`user_id`, `command_id`), `session_id`, `command_type`, `result jsonb`, `created_at`. The session is not in the key because creating a room has none yet. Kept for 24 hours.
 
 ### Catalogue
 
@@ -148,7 +149,7 @@ Uniqueness: one `display` row and one person row (`host` or `guest`) per user pe
 - **import_jobs**: `id`, `created_by`, `status`, `total`, `succeeded`, `failed`, `report jsonb`, timestamps.
 - **audit_log**: `id`, `actor_id`, `action`, `entity`, `entity_id`, `detail jsonb`, `created_at`.
 - **system_settings**: `key` PK, `value jsonb`, `updated_by`, `updated_at`.
-- **rate_limits**: primary key (`bucket`, `window_start`), `count`.
+- **rate_limits**: `bucket` PK, `window_start`, `count`. A window starts at its first hit, so a limit cannot be doubled by waiting for the clock.
 
 ### Paid access (Phase 14)
 
@@ -177,6 +178,10 @@ Added by migration when that phase begins.
 `search_text` holds lower-case, accent-stripped title and artist, so "nino" matches "Niño".
 
 ## 5. Command functions
+
+Functions return `{ ok, revision, data }` or `{ ok: false, code, details }`. They raise errors only for bugs, because an error would undo the counting of a failed attempt.
+
+Locks are always taken in this order: user, network address, room. The first two make attempts from one source wait in line, so a burst of guesses cannot slip past a limit.
 
 | Function | Purpose |
 | --- | --- |

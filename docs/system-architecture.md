@@ -90,7 +90,6 @@ kantayo/
 ├─ src/
 │  ├─ app/                     # Routing and composition only
 │  │  ├─ (marketing)/          # Landing, legal pages
-│  │  ├─ tv/                   # TV player, separate lightweight layout
 │  │  ├─ join/                 # QR and PIN entry
 │  │  ├─ room/[sessionId]/     # Phone remote and host controls
 │  │  ├─ admin/                # Administration
@@ -106,7 +105,9 @@ kantayo/
 │  ├─ shared/
 │  │  ├─ ui/                   # Design system, shadcn/ui components
 │  │  ├─ contracts/            # Zod schemas for API and events
+│  │  ├─ client/               # Browser API calls and sign-in, used by phones and TV
 │  │  └─ lib/                  # Small pure helpers
+│  ├─ tv/                      # TV player for old browsers, built into public/tv
 │  └─ server/                  # Supabase clients, auth, logging, rate limits
 ├─ supabase/
 │  ├─ migrations/

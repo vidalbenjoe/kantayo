@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0b1220" />
+    <title>Kantayo TV</title>
+    <link rel="icon" href="/icon.svg" />
+    <script>
+      // Chromium 63 was the first with Promise.finally. See ADR-0014.
+      if (!window.Promise || !Promise.prototype["finally"])
+        location.replace("/unsupported.html");
+    </script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

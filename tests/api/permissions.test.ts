@@ -1,0 +1,137 @@
+import { globSync, readFileSync } from "node:fs";
+import { expect, test } from "vitest";
+import { addGuest, addHost, openRoom, Person, type Room } from "./client";
+
+// Who may use each endpoint. A new endpoint without a row here fails the first
+// test. Columns: the answer each kind of caller gets.
+type Expected = Record<
+  "visitor" | "stranger" | "removed" | "guest" | "host" | "display",
+  string
+>;
+const members = { guest: "OK", host: "OK", display: "OK" };
+const outsiders = {
+  visitor: "NOT_AUTHENTICATED",
+  stranger: "NOT_A_MEMBER",
+  removed: "NOT_A_MEMBER",
+};
+const hostOnly = {
+  ...outsiders,
+  guest: "HOST_ONLY",
+  host: "OK",
+  display: "OK",
+};
+const displayOnly = {
+  ...outsiders,
+  guest: "DISPLAY_ONLY",
+  host: "DISPLAY_ONLY",
+  display: "OK",
+};
+const anySignedIn = {
+  visitor: "NOT_AUTHENTICATED",
+  stranger: "OK",
+  removed: "OK",
+  ...members,
+};
+
+type Target = { room: Room; memberId: string };
+const rows: Record<string, { expect: Expected; body?: (t: Target) => object }> =
+  {
+    "POST /sessions": { expect: anySignedIn, body: () => ({ name: "New" }) },
+    "POST /sessions/join": {
+      expect: { ...anySignedIn, removed: "REMOVED" },
+      body: ({ room }) => ({ pin: room.pin, displayName: "Ana" }),
+    },
+    "POST /sessions/claim-host": {
+      expect: anySignedIn,
+      body: ({ room }) => ({ token: room.hostToken, displayName: "Ana" }),
+    },
+    "PATCH /sessions/[sessionId]": {
+      expect: hostOnly,
+      body: () => ({ joiningLocked: true }),
+    },
+    "GET /sessions/[sessionId]/snapshot": {
+      expect: {
+        ...outsiders,
+        ...members,
+        removed: "REMOVED",
+        // Without ?as=display, the TV is not a person in the room.
+        display: "NOT_A_MEMBER",
+      },
+    },
+    "GET /sessions/[sessionId]/pairing": { expect: hostOnly },
+    "POST /sessions/[sessionId]/pairing/rotate": { expect: hostOnly },
+    "POST /sessions/[sessionId]/pairing/host-code": { expect: displayOnly },
+    "PATCH /sessions/[sessionId]/members/me": {
+      expect: { ...outsiders, ...members, display: "NOT_FOUND" },
+      body: () => ({ displayName: "Ana" }),
+    },
+    "PATCH /sessions/[sessionId]/members/[memberId]": {
+      expect: hostOnly,
+      body: () => ({ displayName: "Ana" }),
+    },
+    "DELETE /sessions/[sessionId]/members/[memberId]": { expect: hostOnly },
+    "POST /sessions/[sessionId]/leave": {
+      expect: { ...outsiders, ...members, display: "NOT_FOUND" },
+    },
+    "POST /sessions/[sessionId]/end": { expect: hostOnly },
+  };
+
+test("every endpoint has a row", () => {
+  const found = globSync("src/app/api/v1/**/route.ts").flatMap((file) => {
+    const path = file
+      .replaceAll("\\", "/")
+      .replace("src/app/api/v1", "")
+      .replace("/route.ts", "");
+    return [
+      ...readFileSync(file, "utf8").matchAll(
+        /export (?:const|async function|function) (GET|POST|PUT|PATCH|DELETE)\b/g,
+      ),
+    ].map((match) => `${match[1]} ${path}`);
+  });
+  expect(found.sort()).toEqual(Object.keys(rows).sort());
+});
+
+// Each cell gets its own room, so that one caller cannot affect the next.
+const callers = Object.keys(
+  rows["POST /sessions"]!.expect,
+) as (keyof Expected)[];
+test.concurrent.each(
+  Object.entries(rows).flatMap(([endpoint, row]) =>
+    callers.map((caller) => [endpoint, caller, row] as const),
+  ),
+)("%s as %s", { timeout: 30_000 }, async (endpoint, caller, row) => {
+  const room = await openRoom();
+  const target = await addGuest(room, "Target");
+  // The host needs the one-time code, unless this test is about that code.
+  let person: Person;
+  if (caller === "visitor") person = new Person();
+  else if (caller === "stranger") person = await Person.create();
+  else if (caller === "display") person = room.tv;
+  else if (caller === "host") person = await addHost(room);
+  else person = await addGuest(room, "Caller");
+  if (caller === "removed") {
+    const { memberId } = person as Person & { memberId: string };
+    await room.tv.command("DELETE", `${room.path}/members/${memberId}`);
+  }
+  if (caller === "host" && endpoint === "POST /sessions/claim-host") {
+    const fresh = await room.tv.command<{ hostToken: string }>(
+      "POST",
+      `${room.path}/pairing/host-code`,
+    );
+    room.hostToken = fresh.body.data.hostToken;
+  }
+
+  const [method, pattern] = endpoint.split(" ") as [string, string];
+  const path = pattern
+    .replace("[sessionId]", room.sessionId)
+    .replace("[memberId]", target.memberId);
+  const answer =
+    method === "GET"
+      ? await person.call(method, path)
+      : await person.command(
+          method,
+          path,
+          row.body?.({ room, memberId: target.memberId }),
+        );
+  expect(answer.code).toBe(row.expect[caller]);
+});

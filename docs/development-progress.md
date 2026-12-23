@@ -6,17 +6,18 @@ Update this file at the end of every working session.
 
 | | |
 | --- | --- |
-| Current phase | Phase 1, Foundation and TV compatibility |
-| State | Built and tested on this computer. **Not complete** |
-| Remaining | Confirm live updates on the owner's TV; run CI on GitHub; owner approval |
+| Current phase | Phase 2, Sessions, pairing and roles |
+| State | Built and tested on this computer |
+| Remaining | Try it on the owner's TV and phones; owner approval |
 
 ## Phases
 
 | Phase | State |
 | --- | --- |
 | 0 Planning | Complete, approved 2026-12-23 |
-| 1 Foundation | In progress, waiting for TV and CI results |
-| 2 to 9, 11 to 15 | Not started |
+| 1 Foundation | Complete, approved 2026-12-23. Live updates on the TV are confirmed in Phase 3 |
+| 2 Sessions | In review |
+| 3 to 9, 11 to 15 | Not started |
 | 10 | Removed |
 
 ## Decisions made
@@ -64,6 +65,14 @@ None block Phase 1. Each has a recommendation, which the documents already assum
 - Added local Supabase on ports 55320 to 55329, one migration that denies browser access by default, and its tests.
 - Added the TV check tool and tested Chromium 94, 108, 111 and 159. See [ADR-0009](decisions/0009-tv-browser-support.md).
 - Two additions to the plan: `index.server.ts` as a second public file for features, and a plain page for old browsers.
+
+### 2026-12-23: Phase 2
+
+- Rooms with QR codes, PINs, a one-time host code, room rules, locks, removal, expiry and rate limits.
+- First screens of the TV player for Chromium 63, and the join and room pages for phones.
+- Tests cover every role on every endpoint, simultaneous joins and claims, and a complete evening with a TV and four phones. Removing the locks from the database makes the race tests fail, as it should.
+- Found and fixed while testing: a burst of PIN guesses could pass the limit; a name typed before the page had loaded was lost; the TV fell back to Arial.
+- Turnstile was left for Phase 12, because it needs a Cloudflare account.
 
 ## Device test results
 

@@ -3,9 +3,14 @@ import { z } from "zod";
 import { parseEnv, publicEnvSchema } from "@/shared/lib/public-env";
 
 const serverEnvSchema = publicEnvSchema.extend({
+  SUPABASE_URL: z.url(),
   SUPABASE_SECRET_KEY: z.string().startsWith("sb_secret_"),
+  PAIRING_TOKEN_SECRET: z.string().min(32),
 });
 
+let cached: z.output<typeof serverEnvSchema> | undefined;
+
 export function readServerEnv() {
-  return parseEnv(serverEnvSchema, process.env);
+  cached ??= parseEnv(serverEnvSchema, process.env);
+  return cached;
 }

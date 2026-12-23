@@ -74,8 +74,9 @@ Web karaoke platform by StrataLabs Technologies. A TV plays; phones reserve song
 Setup is in `README.md`. App: port 3200. Local Supabase: port 55321.
 
 - `pnpm check` before reporting completion: format, lint, types, unit tests, build.
-- `pnpm test:db` after any SQL change. `pnpm db:reset` applies new migrations.
-- `pnpm build` then `pnpm test:e2e` after any interface change.
+- After any SQL change: `pnpm db:reset`, `pnpm db:types`, `pnpm test:db`.
+- `pnpm build`, then `pnpm test:api` after any server change and `pnpm test:e2e` after any interface change.
+- The TV page lives in `src/tv` and is built into `public/tv`. Never edit `public/tv`.
 - `pnpm format` fixes formatting.
 
 `AGENTS.md` is written by Next.js. Follow it: read the guides in `node_modules/next/dist/docs/` before using a Next.js feature.
