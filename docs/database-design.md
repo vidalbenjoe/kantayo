@@ -89,12 +89,13 @@ Uniqueness: one `display` row and one person row (`host` or `guest`) per user pe
 | Column | Type | Notes |
 | --- | --- | --- |
 | id | uuid PK | |
-| session_id, song_id, member_id | uuid FK | |
-| media_source_id | uuid FK | Chosen when reserved |
-| singer_name | text | Copied so later renames do not alter history |
-| status | text | `queued`, `playing`, `done`, `skipped`, `removed`, `failed` |
-| position | int | Meaningful only while `queued`; renumbered inside the lock |
+| session_id, song_id, member_id | uuid FK | Fixed once reserved |
+| status | text | `queued`, `playing`, `done`, `skipped`, `failed`, `removed`. See [queue-engine.md](queue-engine.md) |
+| position | int | Only while `queued`; renumbered inside the lock |
+| fail_reason | text | `unavailable` or `playback`, only when `failed` |
 | created_at, updated_at | timestamptz | |
+
+The media source is chosen when a song starts, not when it is reserved, because it may have been replaced in between.
 
 **session_playback** (one row per session)
 
@@ -102,18 +103,12 @@ Uniqueness: one `display` row and one person row (`host` or `guest`) per user pe
 | --- | --- | --- |
 | session_id | uuid PK, FK | |
 | playback_id | uuid FK, null | Null means idle |
-| desired_status | text | `playing`, `paused` |
-| reported_status | text | `idle`, `loading`, `playing`, `paused`, `buffering`, `error` |
-| position_ms, position_reported_at | int, timestamptz | Last report from the TV |
-| seek_to_ms, seek_seq | int, int | A new `seek_seq` tells the TV to seek once |
-| volume, muted | smallint, boolean | 0 to 100 |
-| player_lease_id | uuid | The single screen allowed to play |
-| player_user_id | uuid | |
-| player_epoch | int | Raised when another screen takes over |
-| player_last_seen_at | timestamptz | |
-| consecutive_failures | smallint | |
+| consecutive_failures | smallint | Three stop the queue |
+| problem_item_id | uuid FK, null | The last song that could not be played |
 
-**playbacks** (history): `id`, `session_id`, `queue_item_id`, `song_id`, `media_source_id`, `singer_name`, `started_at`, `ended_at`, `end_reason` (`completed`, `skipped`, `failed`, `session_ended`), `played_ms`.
+Phase 6 adds what the player needs: `desired_status`, `reported_status`, `position_ms`, `position_reported_at`, `seek_to_ms`, `seek_seq`, `volume`, `muted`, `player_lease_id`, `player_user_id`, `player_epoch` and `player_last_seen_at`.
+
+**playbacks** (history): `id`, `session_id`, `queue_item_id`, `song_id`, `media_source_id`, `singer_name` (as it was), `status` (`active`, `completed`, `skipped`, `failed`, `ended`), `started_at`, `ended_at`, `played_ms`. Kept when a session is deleted.
 
 **command_log**: primary key (`user_id`, `command_id`), `session_id`, `command_type`, `result jsonb`, `created_at`. The session is not in the key because creating a room has none yet. Kept for 24 hours.
 
@@ -199,31 +194,9 @@ Locks are always taken in this order: user, network address, room. The first two
 | `touch_session_member` | Heartbeat: mark present, return the revision |
 | `get_session_snapshot` | Complete state for one member |
 
-### Reservation, step by step
+### Reservations and advancing
 
-1. Lock the session row and confirm it is active.
-2. If `command_id` is already logged, return the stored result.
-3. Confirm active membership.
-4. Check reservations are open, the guest is below the limit, and the duplicate rule. Hosts bypass the first two.
-5. Confirm the song is published with a usable source whose rights are current.
-6. Insert at the end of the queue.
-7. If nothing is playing and a TV is connected, start it.
-8. Raise `revision`, broadcast the new queue, log the command, return.
-
-### Why `cmd_advance` cannot skip two songs
-
-The caller sends the `playback_id` it believes is current. Under the lock, if that is no longer the current playback, the function changes nothing and returns the present state. So when the TV reports "ended" at the same moment the host taps Skip, only one advance happens.
-
-```sql
--- Sketch of the core of cmd_advance
-select * into s from karaoke_sessions where id = p_session_id for update;
-select * into p from session_playback where session_id = p_session_id;
-if p.playback_id is distinct from p_expected_playback_id then
-  return current_state(p_session_id);  -- already advanced
-end if;
--- close current playback, pick lowest position queued item,
--- mark it playing, insert playbacks row, bump revision, broadcast
-```
+Built as described in [queue-engine.md](queue-engine.md).
 
 ### Which songs exist for users
 

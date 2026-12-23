@@ -13,7 +13,7 @@ import { getUserId } from "./supabase";
 export class ApiError extends Error {
   constructor(
     readonly code: ApiErrorCode,
-    readonly details: { retryAfter?: number } = {},
+    readonly details: { retryAfter?: number; limit?: number } = {},
   ) {
     super(code);
   }
@@ -29,7 +29,10 @@ const functionResult = z.union([
   z.object({
     ok: z.literal(false),
     code: z.string(),
-    details: z.object({ retryAfter: z.number().optional() }),
+    details: z.object({
+      retryAfter: z.number().optional(),
+      limit: z.number().optional(),
+    }),
   }),
 ]);
 

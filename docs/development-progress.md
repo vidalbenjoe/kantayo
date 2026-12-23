@@ -6,9 +6,9 @@ Update this file at the end of every working session.
 
 | | |
 | --- | --- |
-| Current phase | Phase 4, Catalogue and search |
+| Current phase | Phase 5, Queue and reservations. The owner's request called it Phase 4 |
 | State | Built and tested on this computer |
-| Remaining | Try the songbook on real phones; confirm live updates on the owner's TV; owner approval |
+| Remaining | Try it on real phones; confirm live updates on the owner's TV; owner approval |
 
 ## Phases
 
@@ -18,8 +18,9 @@ Update this file at the end of every working session.
 | 1 Foundation | Complete, approved 2026-12-23. Live updates on the TV are confirmed in Phase 3 |
 | 2 Sessions | Complete, merged 2026-12-23. No result from the real TV and phones was reported |
 | 3 Realtime | Complete, merged 2026-12-23. Live updates on the real TV were not reported |
-| 4 Catalogue | In review |
-| 5 to 9, 11 to 15 | Not started |
+| 4 Catalogue | In review, pull request open |
+| 5 Queue | In review |
+| 6 to 9, 11 to 15 | Not started |
 | 10 | Removed |
 
 ## Decisions made
@@ -91,6 +92,13 @@ None block Phase 1. Each has a recommendation, which the documents already assum
 - The songbook on phones, with genre and language filters. Rooms now have two tabs.
 - 40 invented sample songs. No commercial titles, lyrics or media.
 - Found and fixed while testing: "Try again" after a failed search continued the previous list; a zero byte caused a server error; the search limit was too low for a party on one Wi-Fi; a device whose sign-in no longer exists was stuck on "Reconnecting…".
+
+### 2026-12-23: Phase 5
+
+- The queue engine: reserving, removing, reordering, prioritising, skipping, advancing, failures and history. States and rules are in [queue-engine.md](queue-engine.md).
+- Reserve buttons, a Queue tab with host controls, and the next songs on the TV.
+- Skipping, advancing and history were brought forward from Phase 6 on the owner's request. Nothing plays yet.
+- Changed from the design: reserving never starts a song by itself, the media source is chosen when a song starts, and people who leave take their waiting songs along.
 
 ## Device test results
 

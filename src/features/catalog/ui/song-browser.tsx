@@ -1,7 +1,7 @@
 "use client";
 
 import { Search, X } from "lucide-react";
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { maxQueryLength, type Song } from "@/shared/contracts/catalog";
 import { cn } from "@/shared/lib/cn";
 import { Button } from "@/shared/ui/button";
@@ -11,7 +11,12 @@ import { useFilters, useSongs, type SongSearch } from "./use-songs";
 
 const everything: SongSearch = { q: "", genre: "", language: "" };
 
-export function SongBrowser() {
+/** `action` adds something to every song, such as a button to reserve it. */
+export function SongBrowser({
+  action,
+}: {
+  action?: (song: Song) => ReactNode;
+}) {
   const [search, setSearch] = useState(everything);
   const { songs, busy, problem, hasMore, loadMore, tryAgain } =
     useSongs(search);
@@ -128,7 +133,7 @@ export function SongBrowser() {
       >
         {songs.map((song) => (
           <li key={song.id}>
-            <SongRow song={song} />
+            <SongRow song={song} action={action?.(song)} />
           </li>
         ))}
         {busy && songs.length === 0
@@ -191,7 +196,7 @@ function Filter({
   );
 }
 
-function SongRow({ song }: { song: Song }) {
+function SongRow({ song, action }: { song: Song; action: ReactNode }) {
   const facts = [
     ["Number", String(song.number)],
     ["Language", languageName(song.language)],
@@ -201,44 +206,47 @@ function SongRow({ song }: { song: Song }) {
   ].filter(([, value]) => value);
 
   return (
-    <Sheet
-      trigger={
-        <button
-          type="button"
-          className="flex min-h-18 w-full cursor-pointer items-center gap-4 rounded-pane border border-gabi-raised bg-gabi-surface px-4 py-3 text-left hover:border-line"
-        >
-          <span className="w-14 shrink-0 text-mangga tabular-nums">
-            {song.number}
-          </span>
-          <span className="min-w-0">
-            <span className="block text-lg leading-snug font-semibold break-words">
-              {song.title}
+    <div className="flex items-center rounded-pane border border-gabi-raised bg-gabi-surface pr-3">
+      <Sheet
+        trigger={
+          <button
+            type="button"
+            className="flex min-h-18 min-w-0 flex-1 cursor-pointer items-center gap-4 rounded-pane px-4 py-3 text-left hover:bg-gabi-raised"
+          >
+            <span className="w-14 shrink-0 text-mangga tabular-nums">
+              {song.number}
             </span>
-            <span className="block truncate text-ulap">
-              {song.artist}
-              {song.explicit ? " · Explicit" : ""}
+            <span className="min-w-0">
+              <span className="block text-lg leading-snug font-semibold break-words">
+                {song.title}
+              </span>
+              <span className="block truncate text-ulap">
+                {song.artist}
+                {song.explicit ? " · Explicit" : ""}
+              </span>
             </span>
-          </span>
-        </button>
-      }
-      title={song.title}
-      description={song.artist}
-    >
-      <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2">
-        {facts.map(([name, value]) => (
-          <div key={name} className="contents">
-            <dt className="text-ulap">{name}</dt>
-            <dd className="font-semibold">{value}</dd>
-          </div>
-        ))}
-        {song.explicit ? (
-          <div className="contents">
-            <dt className="text-ulap">Note</dt>
-            <dd className="font-semibold">Explicit lyrics</dd>
-          </div>
-        ) : null}
-      </dl>
-      <p className="text-ulap">Reserving songs arrives in the next version.</p>
-    </Sheet>
+          </button>
+        }
+        title={song.title}
+        description={song.artist}
+      >
+        <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2">
+          {facts.map(([name, value]) => (
+            <div key={name} className="contents">
+              <dt className="text-ulap">{name}</dt>
+              <dd className="font-semibold">{value}</dd>
+            </div>
+          ))}
+          {song.explicit ? (
+            <div className="contents">
+              <dt className="text-ulap">Note</dt>
+              <dd className="font-semibold">Explicit lyrics</dd>
+            </div>
+          ) : null}
+        </dl>
+        {action}
+      </Sheet>
+      {action}
+    </div>
   );
 }

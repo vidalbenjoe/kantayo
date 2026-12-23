@@ -1,6 +1,14 @@
 import { globSync, readFileSync } from "node:fs";
 import { expect, test } from "vitest";
-import { addGuest, addHost, openRoom, Person, type Room } from "./client";
+import type { Reservation } from "@/shared/contracts/queue";
+import {
+  addGuest,
+  addHost,
+  openRoom,
+  Person,
+  someSongs,
+  type Room,
+} from "./client";
 
 // Who may use each endpoint. A new endpoint without a row here fails the first
 // test. Columns: the answer each kind of caller gets.
@@ -34,7 +42,13 @@ const anySignedIn = {
   ...members,
 };
 
-type Target = { room: Room; memberId: string };
+type Target = {
+  room: Room;
+  memberId: string;
+  /** The target's waiting song, and one that nobody has reserved. */
+  itemId: string;
+  freeSongId: string;
+};
 const rows: Record<string, { expect: Expected; body?: (t: Target) => object }> =
   {
     "GET /songs": { expect: everyone },
@@ -81,6 +95,21 @@ const rows: Record<string, { expect: Expected; body?: (t: Target) => object }> =
       body: () => ({ displayName: "Ana" }),
     },
     "DELETE /sessions/[sessionId]/members/[memberId]": { expect: hostOnly },
+    "POST /sessions/[sessionId]/queue": {
+      expect: { ...outsiders, ...members },
+      body: ({ freeSongId }) => ({ songId: freeSongId }),
+    },
+    // The reservation belongs to somebody else.
+    "DELETE /sessions/[sessionId]/queue/[itemId]": { expect: hostOnly },
+    "POST /sessions/[sessionId]/queue/[itemId]/move": {
+      expect: hostOnly,
+      body: () => ({ afterItemId: null }),
+    },
+    // The TV's own reports. A host's skip is covered in queue.test.ts.
+    "POST /sessions/[sessionId]/playback/advance": {
+      expect: displayOnly,
+      body: () => ({ expectedPlaybackId: null, reason: "start" }),
+    },
     "POST /sessions/[sessionId]/leave": {
       expect: { ...outsiders, ...members, display: "NOT_FOUND" },
     },
@@ -113,6 +142,12 @@ test.concurrent.each(
 )("%s as %s", { timeout: 30_000 }, async (endpoint, caller, row) => {
   const room = await openRoom();
   const target = await addGuest(room, "Target");
+  const [song, freeSong] = await someSongs(2);
+  const reserved = await target.command<Reservation>(
+    "POST",
+    `${room.path}/queue`,
+    { songId: song!.id },
+  );
   // The host needs the one-time code, unless this test is about that code.
   let person: Person;
   if (caller === "visitor") person = new Person();
@@ -135,14 +170,20 @@ test.concurrent.each(
   const [method, pattern] = endpoint.split(" ") as [string, string];
   const path = pattern
     .replace("[sessionId]", room.sessionId)
-    .replace("[memberId]", target.memberId);
+    .replace("[memberId]", target.memberId)
+    .replace("[itemId]", reserved.body.data.itemId);
   const answer =
     method === "GET"
       ? await person.call(method, path)
       : await person.command(
           method,
           path,
-          row.body?.({ room, memberId: target.memberId }),
+          row.body?.({
+            room,
+            memberId: target.memberId,
+            itemId: reserved.body.data.itemId,
+            freeSongId: freeSong!.id,
+          }),
         );
   expect(answer.code).toBe(row.expect[caller]);
 });

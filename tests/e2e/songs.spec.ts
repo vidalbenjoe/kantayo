@@ -33,7 +33,7 @@ test("finding a song by name, typo, number and filter", async ({
   await expect.poll(() => titles(phone)).toEqual(["Mango Season"]);
 
   // The number on the row finds the same song.
-  const row = phone.getByRole("button", { name: /Mango Season/ });
+  const row = phone.getByRole("button", { name: /^\d+ ?Mango Season/ });
   const number = (await row.textContent())!.slice(0, 5);
   await box.fill(number);
   await expect.poll(() => titles(phone)).toEqual(["Mango Season"]);

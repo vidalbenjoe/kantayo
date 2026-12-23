@@ -13,13 +13,12 @@ export function applyEvent(
 ): RoomState | "gap" {
   if (event.revision <= state.revision) return state;
   if (event.revision > state.revision + 1) return "gap";
-  const { session, members } = event.data;
   return {
     revision: event.revision,
     snapshot: {
       ...state.snapshot,
-      ...(session ? { session } : {}),
-      ...(members ? { members } : {}),
+      // Each slice replaces the same part completely.
+      ...event.data,
     },
   };
 }

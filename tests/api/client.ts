@@ -1,6 +1,7 @@
 import { randomInt, randomUUID } from "node:crypto";
 import { createServerClient } from "@supabase/ssr";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import type { SongPage } from "@/shared/contracts/catalog";
 import type {
   ApiFailure,
   ApiSuccess,
@@ -125,4 +126,10 @@ export async function addHost(room: Room, displayName = "Kuya Jun") {
   if (claimed.code !== "OK") throw new Error(claimed.code);
   const { me } = await host.snapshot(room.sessionId);
   return Object.assign(host, { memberId: me.memberId });
+}
+
+/** Different songs from the invented sample songbook. */
+export async function someSongs(count: number) {
+  const { body } = await new Person().call<SongPage>("GET", "/songs");
+  return body.data.songs.slice(0, count);
 }

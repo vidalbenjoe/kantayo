@@ -1,6 +1,6 @@
 # API Design
 
-Status: Approved 2026-12-23. Schemas live in `src/shared/contracts` and are the source of truth. The sessions endpoints exist since Phase 3, and the catalogue since Phase 4, except favourites and recents (Phase 8).
+Status: Approved 2026-12-23. Schemas live in `src/shared/contracts` and are the source of truth. The sessions endpoints exist since Phase 3, the catalogue since Phase 4, and the queue and `playback/advance` since Phase 5, except favourites and recents (Phase 8).
 
 ## 1. Conventions
 
@@ -39,7 +39,7 @@ Clients branch on `code`. `message` is a safe fallback in plain language.
 | 401 | `NOT_AUTHENTICATED` |
 | 403 | `BAD_ORIGIN`, `NOT_A_MEMBER`, `REMOVED`, `HOST_ONLY`, `DISPLAY_ONLY`, `ADMIN_ONLY`, `LEASE_LOST` |
 | 404 | `NOT_FOUND`, `INVALID_CODE` |
-| 409 | `RESERVATIONS_LOCKED`, `RESERVATION_LIMIT_REACHED`, `DUPLICATE_SONG`, `ITEM_NOT_QUEUED`, `SONG_UNAVAILABLE`, `JOINING_LOCKED`, `ROOM_FULL` |
+| 409 | `RESERVATIONS_LOCKED`, `RESERVATION_LIMIT_REACHED`, `DUPLICATE_SONG`, `ITEM_NOT_QUEUED`, `SONG_UNAVAILABLE`, `QUEUE_FULL`, `NOTHING_PLAYING`, `ALREADY_PLAYING`, `PLAYBACK_STALLED`, `JOINING_LOCKED`, `ROOM_FULL` |
 | 410 | `SESSION_ENDED` |
 | 429 | `RATE_LIMITED`, with `Retry-After` |
 | 500, 503 | `INTERNAL`, `UNAVAILABLE` |
@@ -115,14 +115,14 @@ Auth user IDs, the lease and pairing codes are never in the snapshot.
 | Method and path | Who | Body |
 | --- | --- | --- |
 | `POST /sessions/{id}/playback/control` | Host, display | `action`, `playbackId`, `commandId` |
-| `POST /sessions/{id}/playback/advance` | Host, display | `expectedPlaybackId`, `reason`, `commandId` |
+| `POST /sessions/{id}/playback/advance` | Host, display | `expectedPlaybackId`, `reason`, `playedMs`, `commandId` |
 | `POST /sessions/{id}/player/claim` | Display | `leaseId`, `takeover` |
 | `POST /sessions/{id}/player/report` | Display with lease | `leaseId`, `playbackId`, `status`, `positionMs` |
 | `GET /sessions/{id}/player/media` | Display with lease | Query: `playbackId`, `leaseId` |
 
 `action` is one of `play`, `pause`, `restart`, `seek` (with `positionMs`), `setVolume` (with `volume`), `mute`, `unmute`.
 
-`reason` is `completed`, `skipped` or `failed`. Hosts may send only `skipped`.
+`reason` is `start`, `completed`, `failed`, `skipped` or `resume`. Hosts may send only the last two. The answer is `{ changed, playbackId }`. See [queue-engine.md](queue-engine.md#4-advancing).
 
 `player/media` returns the `PlayableDescriptor` described in [media-provider-design.md](media-provider-design.md), for the current playback, plus the next song near the end for preloading. Phones never receive media URLs.
 
