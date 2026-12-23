@@ -37,20 +37,39 @@ create table public.lyrics_tracks (
 create unique index lyrics_tracks_one_active on public.lyrics_tracks (media_source_id) where is_active;
 alter table public.lyrics_tracks enable row level security;
 
--- A native song needs its music and its words.
+-- What the player can play today. A native song needs its music and its words.
+-- A view rather than a function, because the songbook checks thousands of songs
+-- for every search, and the database cannot look inside a function.
+create view private.playable_sources as
+select m.*
+from public.media_sources m
+where m.status = 'ready' and case
+  when m.provider = 'storage' and m.mode = 'embedded_lyrics_video' then exists (
+    select 1 from public.media_assets a where a.media_source_id = m.id and a.kind = 'video')
+  when m.provider = 'storage' then exists (
+      select 1 from public.media_assets a where a.media_source_id = m.id and a.kind = 'instrumental')
+    and exists (
+      select 1 from public.lyrics_tracks l where l.media_source_id = m.id and l.is_active)
+  when m.provider = 'youtube' then coalesce(
+    (select s.value = 'true' from public.system_settings s where s.key = 'youtube_enabled'), false)
+  else false end;
+
 create or replace function private.is_playable(m public.media_sources)
 returns boolean language sql stable set search_path = ''
-as $$
-  select m.status = 'ready' and case m.provider
-    when 'storage' then exists (
-      select 1 from public.media_assets a where a.media_source_id = m.id
-        and a.kind = case m.mode when 'native' then 'instrumental' else 'video' end)
-      and (m.mode <> 'native' or exists (
-        select 1 from public.lyrics_tracks l where l.media_source_id = m.id and l.is_active))
-    when 'youtube' then coalesce(
-      (select s.value = 'true' from public.system_settings s where s.key = 'youtube_enabled'), false)
-    else false end
-$$;
+as $$ select exists (select 1 from private.playable_sources p where p.id = m.id) $$;
+
+create or replace view private.available_songs as
+select s.*, source.id as source_id, source.duration_ms
+from public.songs s
+cross join lateral (
+  select m.id, m.duration_ms
+  from private.playable_sources m
+  join public.rights_records r on r.id = m.rights_record_id
+  where m.song_id = s.id and private.rights_are_current(r)
+  order by m.priority, m.id
+  limit 1
+) source
+where s.status = 'published';
 
 create or replace function public.get_player_media(
   p_user uuid, p_session uuid, p_lease uuid, p_playback uuid
