@@ -61,6 +61,10 @@ function devices(browser: Browser, options: Options) {
 const randomIp = () =>
   `10.${randomInt(256)}.${randomInt(256)}.${randomInt(256)}`;
 
+/** A room opens on its songs. People and controls are on the other tab. */
+export const openTab = (page: Page, name: "Songs" | "Room") =>
+  page.getByRole("tab", { name }).click();
+
 /** Reads the code from the picture on screen, as a phone camera would. */
 export async function scan(tv: Page, label: string) {
   const picture = PNG.sync.read(
@@ -91,4 +95,5 @@ export async function joinAs(
   await page.getByLabel("Your name").fill(name);
   await page.getByRole("button", { name: submit }).click();
   await expect(page).toHaveURL(/\/room\//);
+  await openTab(page, "Room");
 }

@@ -103,3 +103,17 @@ test("the TV gets a new PIN even if the first try fails", async ({
   await expect(tv.locator(".pin")).toHaveText(fresh, { timeout: 5000 });
   expect(failed).toBeGreaterThan(1);
 });
+
+test("devices whose sign-in is gone can start again", async ({
+  newTv,
+  newPhone,
+}) => {
+  const { tv, guest } = await hostAndGuest(newTv, newPhone);
+  for (const device of [tv, guest]) {
+    await device.context().clearCookies();
+    await device.reload();
+  }
+  await expect(guest.getByRole("link", { name: "Join a room" })).toBeVisible();
+  await tv.getByRole("button", { name: "Start karaoke" }).click();
+  await expect(tv.getByRole("heading")).toHaveText("Who is hosting?");
+});

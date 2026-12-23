@@ -119,7 +119,7 @@ Uniqueness: one `display` row and one person row (`host` or `guest`) per user pe
 
 ### Catalogue
 
-**songs**: `id`, `song_number` (unique, from a sequence, never reused), `title`, `artist`, `language`, `genre_id`, `release_year`, `is_explicit`, `status` (`draft`, `published`, `archived`), `search_text`, timestamps.
+**songs**: `id`, `song_number` (unique, from a sequence, never reused), `title`, `artist`, `language`, `genre_id`, `release_year`, `is_explicit`, `status` (`draft`, `published`, `archived`), `title_key` and `search_text` (generated for sorting and search), timestamps. A trigger refuses any change to a song number.
 
 **genres**: `id`, `slug`, `name`, `sort_order`.
 
@@ -173,7 +173,7 @@ Added by migration when that phase begins.
 | `session_members(session_id, user_id) where role = 'display'` unique | One display row per user |
 | `session_members(session_id, user_id) where role in ('host','guest')` unique | One person row per user |
 | `songs(search_text)` trigram GIN | Typo-tolerant search |
-| `songs(status, genre_id)`, `songs(status, language)` | Filters |
+| `songs(title_key, song_number) where status = 'published'` | Browsing in order, page by page |
 | `playbacks(song_id, started_at)` | Popular songs |
 
 `search_text` holds lower-case, accent-stripped title and artist, so "nino" matches "Niño".
@@ -195,6 +195,7 @@ Locks are always taken in this order: user, network address, room. The first two
 | `cmd_control_playback` | Desired state, volume, seek |
 | `cmd_report_playback` | TV reports, checked against the lease |
 | `cmd_claim_player` | Take or renew the player lease |
+| `search_songs`, `get_catalog_filters` | The songbook. The only way to read it |
 | `touch_session_member` | Heartbeat: mark present, return the revision |
 | `get_session_snapshot` | Complete state for one member |
 
@@ -223,6 +224,14 @@ end if;
 -- close current playback, pick lowest position queued item,
 -- mark it playing, insert playbacks row, bump revision, broadcast
 ```
+
+### Which songs exist for users
+
+`private.available_songs` is the only definition: published, with a `ready` source whose rights are current. Rights last until the end of their final day in the Philippines. Search uses it now, and reservations must use it in Phase 5.
+
+### How search ranks
+
+Exact number, exact title, title beginning, number beginning, then songs where every word of the search begins a word in the title or artist. Only if nothing contains the words do similar spellings appear. Measured with 10,000 generated songs on the development computer: about 12 ms at the median, under 55 ms at the 95th percentile.
 
 ## 6. Row Level Security
 

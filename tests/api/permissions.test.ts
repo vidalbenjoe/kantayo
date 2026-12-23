@@ -20,6 +20,7 @@ const hostOnly = {
   host: "OK",
   display: "OK",
 };
+const everyone = { visitor: "OK", stranger: "OK", removed: "OK", ...members };
 const displayOnly = {
   ...outsiders,
   guest: "DISPLAY_ONLY",
@@ -36,6 +37,8 @@ const anySignedIn = {
 type Target = { room: Room; memberId: string };
 const rows: Record<string, { expect: Expected; body?: (t: Target) => object }> =
   {
+    "GET /songs": { expect: everyone },
+    "GET /catalog/filters": { expect: everyone },
     "POST /sessions": { expect: anySignedIn, body: () => ({ name: "New" }) },
     "POST /sessions/join": {
       expect: { ...anySignedIn, removed: "REMOVED" },

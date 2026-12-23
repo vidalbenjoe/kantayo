@@ -1,7 +1,7 @@
 /** Every error the API can return, with its status and a plain message. */
 export const apiErrors = {
   INVALID_INPUT: [400, "Something in that request was not right."],
-  NOT_AUTHENTICATED: [401, "Please reload the page and try again."],
+  NOT_AUTHENTICATED: [401, "This device is no longer signed in."],
   BAD_ORIGIN: [403, "This request came from another site."],
   NOT_A_MEMBER: [403, "You are not in this room."],
   REMOVED: [403, "The host removed you from this room."],

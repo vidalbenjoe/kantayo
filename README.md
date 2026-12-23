@@ -4,7 +4,7 @@
 
 Kantayo is a web-based karaoke and videoke platform by StrataLabs Technologies. The TV shows the lyrics, and every phone in the room becomes a songbook and remote.
 
-> **Status:** you can open a room on a TV and join it from phones. There are no songs yet. See [development progress](docs/development-progress.md).
+> **Status:** you can open a room on a TV, join it from phones and search the songbook. Songs cannot be reserved or played yet, and the sample songs are invented. See [development progress](docs/development-progress.md).
 
 ## How it works
 

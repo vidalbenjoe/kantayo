@@ -1,0 +1,41 @@
+import { z } from "zod";
+
+export type Song = {
+  id: string;
+  /** What singers know by heart and type in. Never changes. */
+  number: number;
+  title: string;
+  artist: string;
+  /** An ISO 639 code, such as "fil". */
+  language: string;
+  genre: string | null;
+  year: number | null;
+  explicit: boolean;
+  durationMs: number;
+};
+export type SongPage = { songs: Song[]; nextCursor: string | null };
+export type CatalogFilters = {
+  genres: { slug: string; name: string }[];
+  languages: string[];
+};
+
+export const maxQueryLength = 100;
+
+/** The address of a song search. Unknown names are refused. */
+export const songSearchInput = z.strictObject({
+  q: z
+    .string()
+    .max(maxQueryLength)
+    // The database cannot store this character, and nobody can type it.
+    .transform((text) => text.replaceAll("\0", " "))
+    .optional(),
+  genre: z
+    .string()
+    .regex(/^[a-z0-9-]{1,40}$/)
+    .optional(),
+  language: z
+    .string()
+    .regex(/^[a-z]{2,3}$/)
+    .optional(),
+  cursor: z.string().max(1000).optional(),
+});

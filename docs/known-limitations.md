@@ -6,7 +6,8 @@ Status: Phase 0. These are accepted or expected limits of the design. Add discov
 
 | Limitation | Reason | Possible later answer |
 | --- | --- | --- |
-| No songs yet | Phase 2 covers rooms only | Phases 4 to 7 |
+| Songs can be found but not reserved or played | Phase 4 covers the songbook only | Phases 5 to 7 |
+| The songbook holds only invented sample songs | No licensed content yet | See D5 |
 | No popular catalogue at first | Licensing takes time | Licensor or producer agreements |
 | Internet required | Cloud design | Offline edition |
 | Phones are not microphones | Browser audio delay is too high for singing | Not planned |
@@ -40,6 +41,7 @@ Status: Phase 0. These are accepted or expected limits of the design. Add discov
 
 | Limitation | Effect |
 | --- | --- |
+| Song answers are cached for up to two minutes on the network | A withdrawn song can stay visible that long. Reserving will check again |
 | Three lint plugins inside `eslint-config-next` do not yet declare ESLint 10 support | `pnpm install` prints a peer warning. Linting works |
 | No Turnstile check yet | PIN guessing is limited per person and address, but there is no service-wide protection. Required before public release (Phase 12) |
 | Old anonymous users and ended rooms are not deleted yet | Planned for Phase 11 |

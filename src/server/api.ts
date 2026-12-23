@@ -1,5 +1,6 @@
 import "server-only";
 import { createHmac, randomUUID } from "node:crypto";
+import { connection } from "next/server";
 import { z } from "zod";
 import {
   apiErrors,
@@ -18,9 +19,13 @@ export class ApiError extends Error {
   }
 }
 
-/** What every database command returns. */
-const commandResult = z.union([
-  z.object({ ok: z.literal(true), revision: z.number(), data: z.unknown() }),
+/** What every database function returns. Only rooms have a revision. */
+const functionResult = z.union([
+  z.object({
+    ok: z.literal(true),
+    revision: z.number().optional(),
+    data: z.unknown(),
+  }),
   z.object({
     ok: z.literal(false),
     code: z.string(),
@@ -28,85 +33,122 @@ const commandResult = z.union([
   }),
 ]);
 
+type DatabaseAnswer = { data: unknown; error: { message: string } | null };
+
 /** Turns a database answer into data, or into the matching API error. */
-export function unwrap<T extends z.ZodType>(
-  answer: { data: unknown; error: { message: string } | null },
+export function unwrapData<T extends z.ZodType>(
+  answer: DatabaseAnswer,
   schema: T,
-): { data: z.output<T>; revision: number } {
+): z.output<T> {
+  return schema.parse(readAnswer(answer).data);
+}
+
+/** The same for rooms, whose answers also say how far the room has moved. */
+export function unwrap<T extends z.ZodType>(answer: DatabaseAnswer, schema: T) {
+  const { data, revision } = readAnswer(answer);
+  if (revision === undefined) throw new Error("Database: no revision");
+  return { data: schema.parse(data) as z.output<T>, revision };
+}
+
+function readAnswer(answer: DatabaseAnswer) {
   if (answer.error) throw new Error(`Database: ${answer.error.message}`);
-  const result = commandResult.parse(answer.data);
-  if (!result.ok) {
-    if (!isApiErrorCode(result.code)) {
-      throw new Error(`Unknown database code ${result.code}`);
-    }
-    throw new ApiError(result.code, result.details);
+  const result = functionResult.parse(answer.data);
+  if (result.ok) return result;
+  if (!isApiErrorCode(result.code)) {
+    throw new Error(`Unknown database code ${result.code}`);
   }
-  return { data: schema.parse(result.data), revision: result.revision };
+  throw new ApiError(result.code, result.details);
 }
 
 type Caller = { userId: string; ipHash: string };
+type Result = { data: unknown; revision?: number };
 
 /**
- * Wraps a route: checks where the request came from and who sent it, then turns
- * the result or any error into the standard response.
+ * Wraps a route for people in a browser we know: checks where the request came
+ * from and who sent it, then turns the result or error into a response.
  */
 export function apiRoute<P = Record<string, never>>(
-  handler: (
-    request: Request,
-    caller: Caller,
-    params: P,
-  ) => Promise<{ data: unknown; revision: number }>,
+  handler: (request: Request, caller: Caller, params: P) => Promise<Result>,
 ) {
-  return async (request: Request, context: { params: Promise<P> }) => {
-    const requestId = `req_${randomUUID()}`;
-    const started = Date.now();
-    let code: ApiErrorCode | "OK" = "OK";
-    let response: Response;
-
-    try {
+  return (request: Request, context: { params: Promise<P> }) =>
+    respond(request, "no-store", async () => {
       if (request.method !== "GET") checkOrigin(request);
       const userId = await getUserId();
       if (!userId) throw new ApiError("NOT_AUTHENTICATED");
-      const { data, revision } = await handler(
+      return handler(
         request,
         { userId, ipHash: hashIp(request) },
         await context.params,
       );
-      response = Response.json({
-        data,
-        revision,
-        serverTime: new Date().toISOString(),
-      });
-    } catch (error) {
-      const failure = toApiError(error);
-      code = failure.code;
-      if (code === "INTERNAL") {
-        console.error(JSON.stringify({ requestId, error: String(error) }));
-      }
-      const [status, message] = apiErrors[code];
-      const { details } = failure;
-      response = Response.json(
-        { error: { code, message, details, requestId } },
-        { status },
-      );
-      if (details.retryAfter) {
-        response.headers.set("Retry-After", String(details.retryAfter));
-      }
-    }
+    });
+}
 
-    response.headers.set("Cache-Control", "no-store");
-    // The path holds a room id at most. Never log bodies, names or codes.
-    console.log(
-      JSON.stringify({
-        requestId,
-        method: request.method,
-        path: new URL(request.url).pathname,
-        code,
-        ms: Date.now() - started,
-      }),
+/**
+ * Wraps a route that is the same for everyone. It never looks at who is asking,
+ * so the network may keep the answer for a short while.
+ */
+export function publicApiRoute(
+  cacheSeconds: number,
+  handler: (request: Request, ipHash: string) => Promise<Result>,
+) {
+  return (request: Request) =>
+    respond(
+      request,
+      `public, max-age=0, s-maxage=${cacheSeconds}, stale-while-revalidate=${cacheSeconds}`,
+      () => handler(request, hashIp(request)),
     );
-    return response;
-  };
+}
+
+async function respond(
+  request: Request,
+  cacheControl: string,
+  handle: () => Promise<Result>,
+) {
+  const requestId = `req_${randomUUID()}`;
+  const started = Date.now();
+  let code: ApiErrorCode | "OK" = "OK";
+  let response: Response;
+
+  // Without this, Next.js tries to answer once while building the app.
+  await connection();
+
+  try {
+    const { data, revision } = await handle();
+    response = Response.json({
+      data,
+      revision,
+      serverTime: new Date().toISOString(),
+    });
+    response.headers.set("Cache-Control", cacheControl);
+  } catch (error) {
+    const failure = toApiError(error);
+    code = failure.code;
+    if (code === "INTERNAL") {
+      console.error(JSON.stringify({ requestId, error: String(error) }));
+    }
+    const [status, message] = apiErrors[code];
+    const { details } = failure;
+    response = Response.json(
+      { error: { code, message, details, requestId } },
+      { status },
+    );
+    response.headers.set("Cache-Control", "no-store");
+    if (details.retryAfter) {
+      response.headers.set("Retry-After", String(details.retryAfter));
+    }
+  }
+
+  // The path holds a room id at most. Never log bodies, searches, names or codes.
+  console.log(
+    JSON.stringify({
+      requestId,
+      method: request.method,
+      path: new URL(request.url).pathname,
+      code,
+      ms: Date.now() - started,
+    }),
+  );
+  return response;
 }
 
 function toApiError(error: unknown) {
@@ -149,6 +191,13 @@ export async function readBody<T extends z.ZodType>(
     throw new ApiError("INVALID_INPUT");
   }
   const result = schema.safeParse(body);
+  if (!result.success) throw new ApiError("INVALID_INPUT");
+  return result.data;
+}
+
+export function readQuery<T extends z.ZodType>(request: Request, schema: T) {
+  const { searchParams } = new URL(request.url);
+  const result = schema.safeParse(Object.fromEntries(searchParams));
   if (!result.success) throw new ApiError("INVALID_INPUT");
   return result.data;
 }

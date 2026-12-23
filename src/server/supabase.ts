@@ -1,6 +1,6 @@
 import "server-only";
 import { createServerClient } from "@supabase/ssr";
-import { createClient } from "@supabase/supabase-js";
+import { createClient, isAuthRetryableFetchError } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
 import { authCookie } from "@/shared/contracts/auth";
 import type { Database } from "./database.types";
@@ -26,7 +26,10 @@ export async function getUserId() {
     },
   );
   // getClaims checks the token's signature. getSession would not.
-  const { data } = await client.auth.getClaims();
+  const { data, error } = await client.auth.getClaims();
+  // If the sign-in service cannot be reached, we do not know who this is. Saying
+  // "not signed in" would throw everyone out of their room.
+  if (error && isAuthRetryableFetchError(error)) throw error;
   return data?.claims.sub ?? null;
 }
 
