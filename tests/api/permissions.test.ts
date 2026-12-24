@@ -61,6 +61,12 @@ const rows: Record<
 > = {
   "GET /songs": { expect: everyone },
   "GET /catalog/filters": { expect: everyone },
+  "POST /sessions/[sessionId]/youtube-songs": {
+    expect: { ...outsiders, ...members },
+    // In the sample songbook, so YouTube itself is not asked.
+    body: () => ({ videoId: "M7lc1UVf-VE" }),
+    noCommandId: true,
+  },
   "POST /sessions": { expect: anySignedIn, body: () => ({ name: "New" }) },
   "POST /sessions/join": {
     expect: { ...anySignedIn, removed: "REMOVED" },

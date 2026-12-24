@@ -17,6 +17,11 @@ export const apiErrors = {
   ],
   DUPLICATE_SONG: [409, "Someone already has this song in the queue."],
   SONG_UNAVAILABLE: [409, "This song is not available any more."],
+  VIDEO_UNAVAILABLE: [
+    409,
+    "YouTube does not let this video play here. Try another one.",
+  ],
+  YOUTUBE_OFF: [409, "YouTube songs are switched off for now."],
   QUEUE_FULL: [409, "The queue is full."],
   ITEM_NOT_QUEUED: [409, "That song is no longer waiting."],
   NOTHING_PLAYING: [409, "Nothing is playing."],
@@ -26,6 +31,10 @@ export const apiErrors = {
   ROOM_FULL: [409, "This room is full."],
   SESSION_ENDED: [410, "This session has ended."],
   RATE_LIMITED: [429, "Too many tries. Please wait a little."],
+  YOUTUBE_UNREACHABLE: [
+    503,
+    "YouTube did not answer. Please try again in a moment.",
+  ],
   INTERNAL: [500, "Something went wrong on our side. Please try again."],
 } as const satisfies Record<string, readonly [status: number, message: string]>;
 

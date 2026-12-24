@@ -1,1 +1,1 @@
-export { resolveMedia } from "./server/providers";
+export { mediaSource, resolveMedia } from "./server/providers";

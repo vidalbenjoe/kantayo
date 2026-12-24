@@ -2,8 +2,8 @@ begin;
 create extension if not exists pgtap with schema extensions;
 select plan(29);
 
--- Start from an empty songbook, whatever the sample data holds.
-delete from public.songs;
+-- Start from an empty songbook, whatever the database holds.
+truncate public.songs cascade;
 delete from public.rights_records;
 
 create temp table rights as

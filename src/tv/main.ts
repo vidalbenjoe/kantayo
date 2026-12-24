@@ -16,6 +16,7 @@ import type {
   SessionSnapshot,
 } from "@/shared/contracts/sessions";
 import { button, h, qrCode } from "./dom";
+import { createLyricsSettingsScreen } from "./lyrics-settings-screen";
 import { createPlayer, type Player } from "./player";
 import { createPlayerScreen } from "./player-screen";
 import { focusFirst, listenToRemote } from "./remote";
@@ -40,7 +41,7 @@ type Room = {
 };
 type Screen = {
   /** "main" is whatever the room is doing: waiting, playing or in trouble. */
-  name: "start" | "host" | "main" | "menu" | "end";
+  name: "start" | "host" | "main" | "menu" | "lyrics" | "end";
   element: HTMLElement;
   /** Shows new room state without rebuilding, so focus stays where it was. */
   update?: () => void;
@@ -63,6 +64,7 @@ function show(next: Screen) {
   app.appendChild(next.element);
   // YouTube's player may never be covered, so it hides behind other screens.
   document.body.classList.toggle("covered", next.name !== "main");
+  document.body.classList.toggle("tuning", next.name === "lyrics");
   next.update?.();
   focusFirst();
 }
@@ -562,10 +564,19 @@ function menuScreen(): Screen {
               ),
             ]
           : []),
+        button("Lyrics settings", () => show(lyricsScreen())),
         button("End the session", () => show(endScreen())),
       ),
     ),
     back: close,
+  };
+}
+
+function lyricsScreen(): Screen {
+  return {
+    name: "lyrics",
+    ...createLyricsSettingsScreen(() => goHome()),
+    back: () => goHome(),
   };
 }
 

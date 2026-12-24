@@ -157,12 +157,12 @@ flowchart TD
 
 Built after the beta. See [monetisation.md](monetisation.md).
 
-- **FR-BIL-1** Hosts can buy access once or by monthly or yearly plan.
+- **FR-BIL-1** Hosts can buy a one-year pass with a single payment that never renews automatically.
 - **FR-BIL-2** Guests never pay or need an account.
 - **FR-BIL-3** Hosts can try Kantayo before paying, without an account.
 - **FR-BIL-4** A purchase upgrades the current session without restarting it.
-- **FR-BIL-5** Hosts can see their plan, receipts and renewal date, and cancel by themselves.
-- **FR-BIL-6** An expiring plan never interrupts a session in progress.
+- **FR-BIL-5** Hosts can see their plan, end date and receipts, and are reminded before it ends.
+- **FR-BIL-6** Access that ends or is revoked never interrupts a session in progress.
 - **FR-BIL-7** Admins can view purchases, and grant or revoke access.
 
 ## 6. Non-functional requirements

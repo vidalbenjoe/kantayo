@@ -16,8 +16,10 @@ An ADR records one significant decision and why it was made. The owner accepted 
 | [0010](0010-single-player-lease.md) | One player lease per session | Accepted |
 | [0011](0011-rights-publishing-gate.md) | No publishing without a rights record | Accepted |
 | [0012](0012-sql-migrations-without-orm.md) | SQL migrations and generated types, no ORM | Accepted |
-| [0013](0013-host-paid-entitlements.md) | Hosts pay; access through entitlements | Accepted |
+| [0013](0013-host-paid-entitlements.md) | Hosts pay; access through entitlements | Accepted; offers superseded by 0015 |
 | [0014](0014-lightweight-tv-player.md) | A separate lightweight TV player | Accepted, live updates on TV to confirm |
+| [0015](0015-one-year-pass.md) | One-year pass, paid once | Accepted |
+| [0016](0016-youtube-in-free-beta.md) | YouTube songs during the free beta | Accepted |
 
 ## Adding one
 

@@ -126,6 +126,8 @@ Auth user IDs, the lease and pairing codes are never in the snapshot.
 
 `player/media` returns the `PlayableDescriptor` described in [player.md](player.md), for the current playback only. Phones never receive media URLs.
 
+`POST /sessions/{id}/youtube-songs` takes a `videoId` from any member and answers with a `Song` that can be reserved like others. It needs no `commandId`, because repeating it changes nothing. Errors: `VIDEO_UNAVAILABLE`, `YOUTUBE_OFF`, `YOUTUBE_UNREACHABLE`.
+
 `leaseId` and `playbackId` in the query string are identifiers and useless without the signed-in display's cookie.
 
 ## 5. Catalogue
@@ -167,8 +169,7 @@ Files upload directly from the browser to storage. They never pass through a ser
 | --- | --- | --- |
 | `GET /billing/plans` | Public | Active plans and prices |
 | `POST /billing/checkout` | Permanent account | `planCode`, optional `sessionId`, `commandId`; returns the provider's checkout address |
-| `GET /billing/me` | Permanent account | Plan, renewal date, receipts |
-| `POST /billing/subscription/cancel` | Permanent account | Stop renewal at period end |
+| `GET /billing/me` | Permanent account | Plan, end date, receipts |
 | `POST /billing/webhooks/{provider}` | Provider | Verified by signature; exempt from the Origin check |
 | `GET /admin/billing/orders`; `POST /admin/billing/grants`; `DELETE /admin/billing/grants/{id}` | Admin | Support |
 

@@ -119,6 +119,54 @@ export type Database = {
         };
         Relationships: [];
       };
+      lyrics_tracks: {
+        Row: {
+          created_at: string;
+          document: NonNullable<Json>;
+          granularity: string;
+          id: string;
+          is_active: boolean;
+          media_source_id: string;
+          offset_ms: number;
+          source_format: string;
+          source_text: string;
+          version: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          document: NonNullable<Json>;
+          granularity: string;
+          id?: string;
+          is_active?: boolean;
+          media_source_id: string;
+          offset_ms?: number;
+          source_format: string;
+          source_text: string;
+          version: number;
+        };
+        Update: {
+          created_at?: string;
+          document?: NonNullable<Json>;
+          granularity?: string;
+          id?: string;
+          is_active?: boolean;
+          media_source_id?: string;
+          offset_ms?: number;
+          source_format?: string;
+          source_text?: string;
+          version?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "lyrics_tracks_media_source_id_fkey";
+            columns: ["media_source_id"];
+            isOneToOne: false;
+            referencedRelation: "media_sources";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       media_assets: {
         Row: {
           bucket: string;
@@ -164,7 +212,7 @@ export type Database = {
       media_sources: {
         Row: {
           created_at: string;
-          duration_ms: number;
+          duration_ms: number | null;
           external_ref: string | null;
           id: string;
           mode: string;
@@ -177,7 +225,7 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           created_at?: string;
-          duration_ms: number;
+          duration_ms?: number | null;
           external_ref?: string | null;
           id?: string;
           mode: string;
@@ -189,7 +237,7 @@ export type Database = {
         };
         Update: {
           created_at?: string;
-          duration_ms?: number;
+          duration_ms?: number | null;
           external_ref?: string | null;
           id?: string;
           mode?: string;
@@ -645,6 +693,10 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      add_youtube_song: {
+        Args: { p_channel: string; p_title: string; p_video: string };
+        Returns: Json;
+      };
       cmd_advance: {
         Args: {
           p_command: string;
@@ -779,6 +831,10 @@ export type Database = {
           p_session: string;
           p_user: string;
         };
+        Returns: Json;
+      };
+      find_youtube_song: {
+        Args: { p_session: string; p_user: string; p_video: string };
         Returns: Json;
       };
       get_catalog_filters: { Args: Record<PropertyKey, never>; Returns: Json };

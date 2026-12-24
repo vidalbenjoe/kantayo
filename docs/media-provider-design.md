@@ -30,8 +30,9 @@ flowchart LR
 
 ```ts
 type PlayableDescriptor =
-  | { kind: "native-audio"; audioUrl: string; expiresAt: string;
-      lyrics: LyricsDocument; lyricsOffsetMs: number; background: Background }
+  | { kind: "native-audio"; url: string; mimeType: string;
+      lyrics: LyricsDocument; lyricsOffsetMs: number;
+      background: { kind: "image" | "video"; url: string } | null }
   | { kind: "file-video"; videoUrl: string; expiresAt: string };
 
 interface MediaSourceProvider {
@@ -59,10 +60,10 @@ CDG or MIDI later means a new descriptor kind and a new engine. Nothing in the q
 
 ## 3. Storage delivery
 
-- Private buckets: `media`, `backgrounds`, `lyrics-source`.
+- One private bucket, `media`, for music, videos and backgrounds. Lyrics files are small text and stay in the database.
 - The server signs a URL only for the current playback, for the display holding the lease. It lasts song length plus 30 minutes.
 - The TV downloads directly from storage. Vercel never proxies media.
-- The next song is preloaded only for native audio. This needs a descriptor for the next queued item, so `player/media` may also return `next` when the current song has under 30 seconds left.
+- Not built: preloading the next native song. The announcement hides 4 seconds of loading, so it helps only on slow connections. It would need a descriptor for the next queued item, so `player/media` would also return `next` when the current song has under 30 seconds left.
 - Signed URLs can be copied while valid. This deters casual reuse; it is not DRM. A licensor may demand more.
 
 ### Upload validation
@@ -76,7 +77,7 @@ Accepted: MP3; MP4 with H.264 and AAC; WebM with VP9 or VP8 and Opus or Vorbis; 
 
 ## 4. YouTube
 
-Built in Phase 6 and switched off. See [player.md](player.md#youtube) for the rules it follows and why it must stay off while Kantayo sells access.
+On during the free beta. See [player.md](player.md#youtube) for the rules it follows and [ADR-0016](decisions/0016-youtube-in-free-beta.md) for what must happen before Kantayo sells access.
 
 ## 5. Content licensing
 
@@ -106,7 +107,7 @@ One licence rarely covers all five.
 | Original songs from independent Filipino artists | Written permission covering all five rights | **Start here** |
 | Licensed karaoke API such as [Stingray](https://karaoke-api-doc.stingray.com/docs/introduction/getting-started), or Singa's partners | Large catalogues; needs a commercial agreement. Price and OPM coverage unknown. Stingray's terms forbid offline storage | **Enquire during the build** |
 | OPM karaoke producers and labels | Best audience fit, slow negotiation | **Pursue for launch** |
-| YouTube embeds | Cannot be part of a paid session | **Switched off** |
+| YouTube embeds | Cannot be part of a paid session | **Free beta only** |
 | Purchased tracks such as [Karaoke Version](https://www.karaoke-version.com/licensing-terms.html) | Its licence excludes mobile applications | **Do not use** |
 | User uploads | Users rarely hold the rights; needs takedown handling | Not in MVP |
 | Scraped lyrics, ripped video | Prohibited | **Never** |

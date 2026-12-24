@@ -79,3 +79,31 @@ join (values
   (2, 'c.mp4', 'video/mp4', 485163)
 ) as v (pick, path, mime, bytes)
   on v.pick = case when added.language = 'en' then 2 else char_length(added.title) % 2 end;
+
+-- Songs with our own lyrics. The words follow in seed-lyrics.sql.
+with added as (
+  insert into public.songs (title, artist, language, genre_id, release_year, status)
+  select v.title, v.artist, 'fil', g.id, 2024, 'published'
+  from (values
+    ('Walang Uwian Hanggang Umaga', 'Banda Sampol', 'novelty'),
+    ('Yakapin ang Umaga', 'Aling Halimbawa', 'opm-ballad'),
+    ('Yugyog sa Sala', 'Banda Sampol', 'opm-pop')
+  ) as v (title, artist, genre)
+  join public.genres g on g.slug = v.genre
+  returning id, title
+), files (title, kind, path, mime, bytes, duration_ms) as (values
+  ('Walang Uwian Hanggang Umaga', 'instrumental', 'd.mp3', 'audio/mpeg', 480717, 40000),
+  ('Walang Uwian Hanggang Umaga', 'background_image', 'd.jpg', 'image/jpeg', 15359, null),
+  ('Yakapin ang Umaga', 'instrumental', 'e.weba', 'audio/webm', 328755, 24000),
+  ('Yugyog sa Sala', 'instrumental', 'f.mp3', 'audio/mpeg', 240813, 20000),
+  ('Yugyog sa Sala', 'background_video', 'f.webm', 'video/webm', 22227, null)
+), sources as (
+  insert into public.media_sources (song_id, mode, duration_ms, rights_record_id, status)
+  select added.id, 'native', files.duration_ms, r.id, 'ready'
+  from added join files on files.title = added.title and files.kind = 'instrumental'
+  join public.rights_records r on r.reference = 'Invented sample songs with generated videos'
+  returning id, song_id
+)
+insert into public.media_assets (media_source_id, kind, path, mime_type, bytes)
+select sources.id, files.kind, files.path, files.mime, files.bytes
+from sources join added on added.id = sources.song_id join files on files.title = added.title;

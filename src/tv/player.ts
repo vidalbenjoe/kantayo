@@ -11,6 +11,7 @@ import type {
 } from "@/shared/contracts/player";
 import type { AdvanceResult } from "@/shared/contracts/queue";
 import { createFileVideoEngine } from "./engines/file-video";
+import { createNativeAudioEngine } from "./engines/native-audio";
 import { createYouTubeEngine } from "./engines/youtube";
 
 const reportEveryMs = 15_000;
@@ -36,6 +37,7 @@ export function createPlayer(
   const path = `/sessions/${sessionId}`;
   const engines: Record<PlayableDescriptor["kind"], CreateEngine> = {
     "file-video": createFileVideoEngine(stage),
+    "native-audio": createNativeAudioEngine(stage),
     youtube: createYouTubeEngine(stage),
   };
 

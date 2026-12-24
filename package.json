@@ -25,6 +25,7 @@
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset",
     "setup:env": "node scripts/setup-env.mjs",
+    "youtube:add": "node scripts/add-youtube-song.mjs",
     "tv-check": "node tools/tv-check/server.mjs",
     "db:types": "supabase gen types typescript --local --schema public > src/server/database.types.ts && prettier --write src/server/database.types.ts",
     "build:tv": "vite build -c vite.tv.config.mts --logLevel warn && node scripts/check-tv-bundle.mjs"

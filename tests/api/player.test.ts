@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { beforeAll, describe, expect, test } from "vitest";
-import type { Song } from "@/shared/contracts/catalog";
+import type { Song, SongPage } from "@/shared/contracts/catalog";
 import type {
   PlayableDescriptor,
   PlayerClaim,
@@ -121,6 +121,68 @@ describe("the one screen that plays", () => {
 });
 
 describe("media", () => {
+  test("of a YouTube song is only the number of its video", async () => {
+    const room = await openRoom();
+    const videoId = "M7lc1UVf-VE";
+    const found = await room.tv.call<Song>(
+      "POST",
+      `${room.path}/youtube-songs`,
+      { videoId },
+    );
+    expect(found.body.data).toMatchObject({
+      isYouTube: true,
+      durationMs: null,
+    });
+    const query = await room.tv.call<SongPage>("GET", "/songs?q=youtube");
+    expect(query.body.data.songs[0]!.id).toBe(found.body.data.id);
+    await room.tv.command("POST", `${room.path}/queue`, {
+      songId: found.body.data.id,
+    });
+    const started = await room.tv.command<AdvanceResult>(
+      "POST",
+      `${room.path}/playback/advance`,
+      { reason: "start", expectedPlaybackId: null, leaseId: room.leaseId },
+    );
+    const answer = await media(room, started.body.data.playbackId!);
+    expect(answer.body.data).toEqual({ kind: "youtube", videoId });
+  });
+
+  test("of YouTube needs a proper video id", async () => {
+    const room = await openRoom();
+    for (const videoId of ["short", '"><script>x', "../../watch"]) {
+      const answer = await room.tv.call("POST", `${room.path}/youtube-songs`, {
+        videoId,
+      });
+      expect(answer.code).toBe("INVALID_INPUT");
+    }
+  });
+
+  test("of a native song is music, lyrics and a background", async () => {
+    const room = await openRoom();
+    const { body } = await room.tv.call<SongPage>("GET", "/songs?q=yugyog");
+    await room.tv.command("POST", `${room.path}/queue`, {
+      songId: body.data.songs[0]!.id,
+    });
+    const started = await room.tv.command<AdvanceResult>(
+      "POST",
+      `${room.path}/playback/advance`,
+      { reason: "start", expectedPlaybackId: null, leaseId: room.leaseId },
+    );
+    const answer = await media(room, started.body.data.playbackId!);
+    const found = answer.body.data;
+    if (found.kind !== "native-audio") throw new Error(found.kind);
+    expect(found).toMatchObject({ mimeType: "audio/mpeg", lyricsOffsetMs: 0 });
+    expect(found.lyrics.granularity).toBe("syllable");
+    expect(found.lyrics.lines[0]!.text).toBe("Yugyog sa sala");
+    expect(found.background!.kind).toBe("video");
+    for (const url of [found.url, found.background!.url]) {
+      const address = new URL(url, baseUrl);
+      expect((await fetch(address)).ok).toBe(true);
+      address.searchParams.delete("token");
+      expect((await fetch(address)).ok).toBe(false);
+    }
+  });
+
   test("comes from private storage through an address that expires", async () => {
     const { room, playbackId } = await playing();
     const answer = await media(room, playbackId);

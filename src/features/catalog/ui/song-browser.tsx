@@ -6,20 +6,37 @@ import { maxQueryLength, type Song } from "@/shared/contracts/catalog";
 import { cn } from "@/shared/lib/cn";
 import { Button } from "@/shared/ui/button";
 import { Sheet } from "@/shared/ui/sheet";
-import { formatDuration, languageName } from "../domain/describe";
+import {
+  formatDuration,
+  languageName,
+  unknownLanguage,
+} from "../domain/describe";
+import { looksLikeYouTube } from "../domain/youtube-link";
 import { useFilters, useSongs, type SongSearch } from "./use-songs";
+import { YouTubeHint, YouTubeResult } from "./youtube-result";
 
 const everything: SongSearch = { q: "", genre: "", language: "" };
 
-/** `action` adds something to every song, such as a button to reserve it. */
+/** Links are longer than anything worth searching for. */
+const maxPasteLength = 500;
+
+/**
+ * `action` adds something to every song, such as a button to reserve it. In a
+ * room, the search box also takes YouTube links.
+ */
 export function SongBrowser({
   action,
+  sessionId,
 }: {
   action?: (song: Song) => ReactNode;
+  sessionId?: string;
 }) {
   const [search, setSearch] = useState(everything);
-  const { songs, busy, problem, hasMore, loadMore, tryAgain } =
-    useSongs(search);
+  const isLink = Boolean(sessionId) && looksLikeYouTube(search.q);
+  const { songs, busy, problem, hasMore, loadMore, tryAgain } = useSongs({
+    ...search,
+    q: isLink ? "" : search.q.slice(0, maxQueryLength),
+  });
   const filters = useFilters();
   const input = useRef<HTMLInputElement>(null);
   const top = useRef<HTMLElement>(null);
@@ -52,8 +69,12 @@ export function SongBrowser({
             autoComplete="off"
             autoCorrect="off"
             aria-label="Search songs"
-            placeholder="Title, artist or number"
-            maxLength={maxQueryLength}
+            placeholder={
+              sessionId
+                ? "Title, artist or YouTube link"
+                : "Title, artist or number"
+            }
+            maxLength={sessionId ? maxPasteLength : maxQueryLength}
             value={search.q}
             onChange={(event) => change({ q: event.target.value })}
             onKeyDown={(event) => {
@@ -98,67 +119,79 @@ export function SongBrowser({
         </div>
       </div>
 
-      <p role="status" className="sr-only">
-        {busy
-          ? ""
-          : nothing
-            ? "No songs found"
-            : `${songs.length}${hasMore ? " or more" : ""} songs`}
-      </p>
+      {isLink ? (
+        <YouTubeResult sessionId={sessionId!} text={search.q}>
+          {(song) => <SongRow song={song} action={action?.(song)} isFromLink />}
+        </YouTubeResult>
+      ) : (
+        <>
+          <p role="status" className="sr-only">
+            {busy
+              ? ""
+              : nothing
+                ? "No songs found"
+                : `${songs.length}${hasMore ? " or more" : ""} songs`}
+          </p>
 
-      {nothing ? (
-        <div className="flex flex-col items-start gap-4 py-6">
-          <p className="font-display text-2xl font-bold">
-            {isFiltered ? "Wala kaming nahanap." : "Wala pang kanta."}
-          </p>
-          <p className="text-ulap">
-            {isFiltered
-              ? "Check the spelling, or try the artist or fewer filters."
-              : "The songbook is still empty."}
-          </p>
-          {isFiltered ? (
-            <Button variant="secondary" onClick={() => setSearch(everything)}>
-              Show all songs
+          {nothing ? (
+            <div className="flex flex-col items-start gap-4 py-6">
+              <p className="font-display text-2xl font-bold">
+                {isFiltered ? "Wala kaming nahanap." : "Wala pang kanta."}
+              </p>
+              <p className="text-ulap">
+                {isFiltered
+                  ? "Check the spelling, or try the artist or fewer filters."
+                  : "The songbook is still empty."}
+              </p>
+              {isFiltered ? (
+                <Button
+                  variant="secondary"
+                  onClick={() => setSearch(everything)}
+                >
+                  Show all songs
+                </Button>
+              ) : null}
+            </div>
+          ) : null}
+
+          <ul
+            aria-busy={busy}
+            className={cn(
+              "flex flex-col gap-2 transition-opacity",
+              busy && songs.length > 0 && "opacity-75",
+            )}
+          >
+            {songs.map((song) => (
+              <li key={song.id}>
+                <SongRow song={song} action={action?.(song)} />
+              </li>
+            ))}
+            {busy && songs.length === 0
+              ? [0, 1, 2, 3, 4].map((pane) => (
+                  <li
+                    key={pane}
+                    aria-hidden
+                    className="h-18 rounded-pane border border-gabi-raised bg-gabi-surface"
+                  />
+                ))
+              : null}
+          </ul>
+
+          {problem ? (
+            <div role="alert" className="flex flex-col items-start gap-3">
+              <p className="font-semibold text-gumamela">{problem}</p>
+              <Button variant="secondary" onClick={tryAgain}>
+                Try again
+              </Button>
+            </div>
+          ) : hasMore ? (
+            <Button variant="secondary" disabled={busy} onClick={loadMore}>
+              Show more songs
             </Button>
           ) : null}
-        </div>
-      ) : null}
-
-      <ul
-        aria-busy={busy}
-        className={cn(
-          "flex flex-col gap-2 transition-opacity",
-          busy && songs.length > 0 && "opacity-75",
-        )}
-      >
-        {songs.map((song) => (
-          <li key={song.id}>
-            <SongRow song={song} action={action?.(song)} />
-          </li>
-        ))}
-        {busy && songs.length === 0
-          ? [0, 1, 2, 3, 4].map((pane) => (
-              <li
-                key={pane}
-                aria-hidden
-                className="h-18 rounded-pane border border-gabi-raised bg-gabi-surface"
-              />
-            ))
-          : null}
-      </ul>
-
-      {problem ? (
-        <div role="alert" className="flex flex-col items-start gap-3">
-          <p className="font-semibold text-gumamela">{problem}</p>
-          <Button variant="secondary" onClick={tryAgain}>
-            Try again
-          </Button>
-        </div>
-      ) : hasMore ? (
-        <Button variant="secondary" disabled={busy} onClick={loadMore}>
-          Show more songs
-        </Button>
-      ) : null}
+          {sessionId && !busy ? <YouTubeHint query={search.q} /> : null}
+        </>
+      )}
     </section>
   );
 }
@@ -196,13 +229,29 @@ function Filter({
   );
 }
 
-function SongRow({ song, action }: { song: Song; action: ReactNode }) {
+function SongRow({
+  song,
+  action,
+  isFromLink = false,
+}: {
+  song: Song;
+  action: ReactNode;
+  /** Its number finds nothing, because it is not in the songbook. */
+  isFromLink?: boolean;
+}) {
   const facts = [
-    ["Number", String(song.number)],
-    ["Language", languageName(song.language)],
+    ["Number", isFromLink ? null : String(song.number)],
+    [
+      "Language",
+      song.language === unknownLanguage ? null : languageName(song.language),
+    ],
     ["Genre", song.genre],
     ["Year", song.year ? String(song.year) : null],
-    ["Length", formatDuration(song.durationMs)],
+    [
+      "Length",
+      song.durationMs === null ? null : formatDuration(song.durationMs),
+    ],
+    ["Plays from", song.isYouTube ? "YouTube" : null],
   ].filter(([, value]) => value);
 
   return (
@@ -213,14 +262,17 @@ function SongRow({ song, action }: { song: Song; action: ReactNode }) {
             type="button"
             className="flex min-h-18 min-w-0 flex-1 cursor-pointer items-center gap-4 rounded-pane px-4 py-3 text-left hover:bg-gabi-raised"
           >
-            <span className="w-14 shrink-0 text-mangga tabular-nums">
-              {song.number}
-            </span>
+            {isFromLink ? null : (
+              <span className="w-14 shrink-0 text-mangga tabular-nums">
+                {song.number}
+              </span>
+            )}
             <span className="min-w-0">
               <span className="block text-lg leading-snug font-semibold break-words">
                 {song.title}
               </span>
               <span className="block truncate text-ulap">
+                {song.isYouTube ? "YouTube · " : ""}
                 {song.artist}
                 {song.explicit ? " · Explicit" : ""}
               </span>

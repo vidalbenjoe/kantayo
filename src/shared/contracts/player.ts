@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { LyricsDocument } from "./lyrics";
 
 /**
  * Something a screen can play. The kind decides which engine plays it, so a new
@@ -6,6 +7,17 @@ import { z } from "zod";
  */
 export type PlayableDescriptor =
   | { kind: "file-video"; url: string; mimeType: string }
+  | {
+      /** Music without a picture. Only here does Kantayo draw lyrics itself. */
+      kind: "native-audio";
+      url: string;
+      mimeType: string;
+      lyrics: LyricsDocument;
+      /** Corrects the whole file. Positive shows the lyrics earlier. */
+      lyricsOffsetMs: number;
+      /** Null means the TV's own scene. */
+      background: { kind: "image" | "video"; url: string } | null;
+    }
   | { kind: "youtube"; videoId: string };
 
 /** What the TV can say about the current song. */

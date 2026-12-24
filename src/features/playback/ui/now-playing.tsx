@@ -93,19 +93,22 @@ function Progress({ playback }: { playback: PlaybackState }) {
 
   return (
     <div className="flex flex-col gap-2">
-      <div
-        role="progressbar"
-        aria-label="Song progress"
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={Math.round(share * 100)}
-        className="h-2 overflow-hidden rounded-pane bg-gabi"
-      >
+      {/* The length of a YouTube video is not known. */}
+      {playback.durationMs ? (
         <div
-          className="h-full origin-left bg-mangga"
-          style={{ transform: `scaleX(${share})` }}
-        />
-      </div>
+          role="progressbar"
+          aria-label="Song progress"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={Math.round(share * 100)}
+          className="h-2 overflow-hidden rounded-pane bg-gabi"
+        >
+          <div
+            className="h-full origin-left bg-mangga"
+            style={{ transform: `scaleX(${share})` }}
+          />
+        </div>
+      ) : null}
       <TvStatus playback={playback} />
     </div>
   );

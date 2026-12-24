@@ -4,7 +4,7 @@
 
 Kantayo is a web-based karaoke and videoke platform by StrataLabs Technologies. The TV shows the lyrics, and every phone in the room becomes a songbook and remote.
 
-> **Status:** you can open a room on a TV, join it from phones, search the songbook, reserve songs and sing. The sample songs are invented and share three generated videos. See [development progress](docs/development-progress.md).
+> **Status:** you can open a room on a TV, join it from phones, search the songbook, reserve songs and sing, with Kantayo's own colour-changing lyrics. The sample songs are invented, with generated videos and music. See [development progress](docs/development-progress.md).
 
 ## How it works
 
@@ -75,6 +75,8 @@ Internal page: `/dev/components`.
 Kantayo uses ports 3200 and 55320 to 55329, so it can run beside other projects.
 
 ## Content policy
+
+To put a YouTube karaoke video in the local songbook, run `pnpm youtube:add "<link>" "<title>" "<artist>"`.
 
 Kantayo uses only media and lyrics it is authorised to use. Do not add commercial songs, lyrics or ripped video to this repository, including as test data.
 

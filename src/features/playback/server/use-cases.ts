@@ -9,7 +9,7 @@ import type {
   reportInput,
 } from "@/shared/contracts/player";
 import type { advanceInput } from "@/shared/contracts/queue";
-import { resolveMedia } from "@/features/media/index.server";
+import { mediaSource, resolveMedia } from "@/features/media/index.server";
 
 type Caller = { userId: string; sessionId: string };
 
@@ -95,14 +95,7 @@ export async function getPlayerMedia(
       p_lease: input.leaseId,
       p_playback: input.playbackId,
     }),
-    z.object({
-      provider: z.string(),
-      externalRef: z.string().nullable(),
-      durationMs: z.int(),
-      bucket: z.string().nullable(),
-      path: z.string().nullable(),
-      mimeType: z.string().nullable(),
-    }),
+    mediaSource,
   );
   return { data: await resolveMedia(source) };
 }
