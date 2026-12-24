@@ -45,6 +45,7 @@ Update this file at the end of every working session.
 | D20 | YouTube songs are on during the free beta, from the songbook and pasted links ([ADR-0016](decisions/0016-youtube-in-free-beta.md)). Replaces D16. Its future is decided before the pass goes on sale | 2026-12-24 |
 | D21 | Guests can search YouTube inside Kantayo, within Google's daily limit ([ADR-0016](decisions/0016-youtube-in-free-beta.md)) | 2026-12-24 |
 | D17 | Access lasts 12 months from payment. Replaces an earlier choice, the same day, of no end date | 2026-12-24 |
+| D22 | The code is open source under AGPL-3.0 | 2026-12-25 |
 
 ## Decisions awaiting approval
 
@@ -164,6 +165,11 @@ None block Phase 1. Each has a recommendation, which the documents already assum
 - Every retention rule now runs by itself, and is tested on both sides of its limit.
 - Found and fixed while building: the old clean-up of YouTube songs would have failed on songs that had been sung.
 - Reports on the development computer also count what automated tests sang.
+
+### 2026-12-25: README
+
+- Rewrote the README as a guide for outside developers, with two screenshots in `docs/images`.
+- The owner chose AGPL-3.0 (D22). Added `LICENSE`.
 
 ## Device test results
 
