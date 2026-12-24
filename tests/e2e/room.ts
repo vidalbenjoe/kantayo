@@ -101,8 +101,19 @@ export async function joinAs(
 }
 
 /** Searches first, as the songbook may hold many more songs than the samples. */
-export const find = (phone: Page, title: string) =>
-  phone.getByRole("textbox", { name: "Search songs" }).fill(title);
+export async function find(phone: Page, title: string) {
+  const box = phone.getByRole("textbox", { name: "Search songs" });
+  if ((await box.inputValue()) === title) return;
+  // Until the results are there, a press could land on a row that moves away.
+  const found = phone.waitForResponse(
+    (answer) => new URL(answer.url()).searchParams.get("q") === title,
+  );
+  await box.fill(title);
+  await found;
+  await expect(
+    phone.getByRole("region", { name: "Songbook" }).locator("ul").first(),
+  ).toHaveAttribute("aria-busy", "false");
+}
 
 export async function reserve(phone: Page, title: string) {
   await find(phone, title);
