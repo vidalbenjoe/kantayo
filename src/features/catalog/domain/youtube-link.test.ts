@@ -1,5 +1,9 @@
 import { expect, test } from "vitest";
-import { looksLikeYouTube, youtubeVideoId } from "./youtube-link";
+import {
+  looksLikeYouTube,
+  youtubePlaylistId,
+  youtubeVideoId,
+} from "./youtube-link";
 
 const video = "M7lc1UVf-VE";
 
@@ -36,4 +40,17 @@ test.each([
 ])("treats %j as an ordinary search", (text) => {
   expect(looksLikeYouTube(text)).toBe(false);
   expect(youtubeVideoId(text)).toBeNull();
+});
+
+test.each([
+  ["https://www.youtube.com/playlist?list=PLabcdefghij_-1", "PLabcdefghij_-1"],
+  [
+    `https://www.youtube.com/watch?v=${video}&list=PLabcdefghij&index=3`,
+    "PLabcdefghij",
+  ],
+  [`https://youtu.be/${video}?si=x`, null],
+  [`https://www.youtube.com/watch?v=${video}&list=RDabcdefghijk`, null],
+  ["https://example.com/playlist?list=PLabcdefghij", null],
+])("the playlist in %s is %s", (text, playlist) => {
+  expect(youtubePlaylistId(text)).toBe(playlist);
 });

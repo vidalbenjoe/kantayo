@@ -47,3 +47,6 @@ next-env.d.ts
 /tools/tv-check/results/
 /.impeccable/
 /public/tv/
+
+# Copies of the local songbook
+/backups/

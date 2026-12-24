@@ -22,7 +22,7 @@ test("finding a song by name, typo, number and filter", async ({
 }) => {
   const phone = await openSongbook(newTv, newPhone);
   const box = phone.getByRole("textbox", { name: "Search songs" });
-  await expect(phone.getByText("Alon at Buhangin")).toBeVisible();
+  await expect.poll(async () => (await titles(phone)).length).toBe(30);
   expect((await new AxeBuilder({ page: phone }).analyze()).violations).toEqual(
     [],
   );
@@ -50,34 +50,40 @@ test("finding a song by name, typo, number and filter", async ({
   await phone
     .getByRole("combobox", { name: "Genre" })
     .selectOption("Christmas");
-  await expect.poll(async () => (await titles(phone)).length).toBe(3);
+  await expect(phone.getByText("Parol sa Bintana")).toBeVisible();
+  const christmas = await titles(phone);
 
   // Going to the other tab and back keeps the search.
   await openTab(phone, "Room");
   await openTab(phone, "Songs");
-  await expect.poll(async () => (await titles(phone)).length).toBe(3);
+  await expect.poll(() => titles(phone)).toEqual(christmas);
 
   await box.fill("zzzzqq");
   await expect(phone.getByText("Wala kaming nahanap.")).toBeVisible();
   await phone.getByRole("button", { name: "Show all songs" }).click();
   await expect.poll(async () => (await titles(phone)).length).toBe(30);
-  await phone.getByRole("button", { name: "Show more songs" }).click();
-  await expect
-    .poll(async () => (await titles(phone)).length)
-    .toBeGreaterThanOrEqual(44);
-  await expect(
-    phone.getByRole("button", { name: "Show more songs" }),
-  ).toBeHidden();
+  // To the very end, however many songs somebody has added
+  const more = phone.getByRole("button", { name: "Show more songs" });
+  for (let shown = 30; await more.isVisible();) {
+    await more.click();
+    await expect
+      .poll(async () => (await titles(phone)).length)
+      .toBeGreaterThan(shown);
+    shown = (await titles(phone)).length;
+  }
+  const all = await titles(phone);
+  expect(all.length).toBeGreaterThanOrEqual(44);
 
   // A filter chosen from the end of a long list starts at its first song.
   // (Browsers do this by themselves while typing, but not for filters.)
   await phone.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-  await expect(phone.getByText("Yugyog sa Sala")).toBeInViewport();
+  const songs = phone.locator("li button span.text-lg");
+  await expect(songs.last()).toBeInViewport();
   await phone
     .getByRole("combobox", { name: "Language" })
     .selectOption("English");
-  await expect(phone.getByText("Weekend sa Bagwis")).toBeHidden();
-  await expect(phone.getByText("Don't Skip My Turn")).toBeInViewport();
+  await expect(songs.last()).not.toHaveText(all[all.length - 1]!);
+  await expect(songs.first()).toBeInViewport();
 });
 
 test("a slow answer never replaces a newer one", async ({
@@ -96,10 +102,8 @@ test("a slow answer never replaces a newer one", async ({
   await box.fill("parol");
   await late;
   await phone.waitForTimeout(200);
-  expect(await titles(phone)).toEqual([
-    "Parol sa Bintana",
-    "Pangako ng Parola",
-  ]);
+  expect(await titles(phone)).toContain("Parol sa Bintana");
+  expect(await titles(phone)).not.toContain("Ulan sa Bubong");
 });
 
 test("a failed search explains itself and can be repeated", async ({
@@ -107,11 +111,11 @@ test("a failed search explains itself and can be repeated", async ({
   newPhone,
 }) => {
   const phone = await openSongbook(newTv, newPhone);
-  await expect(phone.getByText("Alon at Buhangin")).toBeVisible();
+  await expect.poll(async () => (await titles(phone)).length).toBe(30);
   await phone.route("**/songs?q=ulan", (route) => route.abort());
   await phone.getByRole("textbox", { name: "Search songs" }).fill("ulan");
   await expect(phone.getByText("No connection.")).toBeVisible();
   await phone.unroute("**/songs?q=ulan");
   await phone.getByRole("button", { name: "Try again" }).click();
-  await expect.poll(() => titles(phone)).toEqual(["Ulan sa Bubong"]);
+  await expect(phone.getByText("Ulan sa Bubong")).toBeVisible();
 });

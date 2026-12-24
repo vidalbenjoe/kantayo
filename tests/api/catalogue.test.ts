@@ -33,13 +33,13 @@ describe("songs", () => {
   });
 
   test("pages through every song once", async () => {
-    const seen: string[] = [];
+    const seen: number[] = [];
     let cursor: string | null = "";
     do {
       const { body }: { body: { data: SongPage } } = await search(
         cursor ? `cursor=${cursor}` : "",
       );
-      seen.push(...body.data.songs.map((song) => song.title));
+      seen.push(...body.data.songs.map((song) => song.number));
       cursor = body.data.nextCursor;
     } while (cursor);
     // At least the samples. Somebody may have added songs of their own.
@@ -68,7 +68,7 @@ describe("songs", () => {
   });
 
   test.each([
-    "q=%27%20OR%201%3D1--",
+    "q=%27%29%3B%20qqzxxqzz--",
     "q=%25",
     "q=%5C",
     "genre=nothing",

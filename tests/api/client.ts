@@ -1,7 +1,7 @@
 import { randomInt, randomUUID } from "node:crypto";
 import { createServerClient } from "@supabase/ssr";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { SongPage } from "@/shared/contracts/catalog";
+import type { Song, SongPage } from "@/shared/contracts/catalog";
 import type {
   ApiFailure,
   ApiSuccess,
@@ -159,8 +159,21 @@ export async function addHost(room: Room, displayName = "Kuya Jun") {
   return Object.assign(host, { memberId: me.memberId });
 }
 
-/** Different songs from the invented sample songbook. */
+/**
+ * Different songs from the invented sample songbook, all with a video file.
+ * Skips songs from YouTube, which a developer may have added.
+ */
 export async function someSongs(count: number) {
-  const { body } = await new Person().call<SongPage>("GET", "/songs");
-  return body.data.songs.slice(0, count);
+  const person = new Person();
+  const songs: Song[] = [];
+  let cursor: string | null = "";
+  do {
+    const answer: Answer<SongPage> = await person.call(
+      "GET",
+      `/songs${cursor ? `?cursor=${cursor}` : ""}`,
+    );
+    songs.push(...answer.body.data.songs.filter((song) => !song.isYouTube));
+    cursor = answer.body.data.nextCursor;
+  } while (cursor && songs.length < count);
+  return songs.slice(0, count);
 }

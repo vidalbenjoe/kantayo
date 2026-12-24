@@ -1,6 +1,6 @@
 import "server-only";
 import { z } from "zod";
-import { videoIdIn } from "@/features/catalog/index.server";
+import { readPlaylist, videoIdIn } from "@/features/catalog/index.server";
 import { parseLyrics } from "@/features/lyrics/index.server";
 import {
   createUploadUrl,
@@ -27,6 +27,7 @@ import {
   type ImportResult,
   type lyricsUploadInput,
   type LyricsUpload,
+  type Playlist,
   type Rights,
   type RightsInput,
   type updateLyricsInput,
@@ -275,6 +276,16 @@ export async function updateLyrics(
 }
 
 // --------------------------------------------------------------------- imports
+
+/** What is in a playlist. Adding its songs goes through the import below. */
+export async function getPlaylist(
+  actor: string,
+  playlistId: string,
+): Promise<{ data: Playlist }> {
+  // Refuses everybody else before Google is asked.
+  await getMe(actor);
+  return { data: await readPlaylist(playlistId) };
+}
 
 /** Checks a whole file. Songs are added only when it is confirmed. */
 export async function checkImport(

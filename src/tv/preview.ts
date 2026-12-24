@@ -20,6 +20,8 @@ export function startPreview(stage: HTMLElement, app: HTMLElement) {
   const toggle = button("Play", () =>
     isPlaying ? engine?.pause() : engine?.play(),
   );
+  // A press before the song is there would be lost.
+  toggle.disabled = true;
   const jump = (ms: number) => () =>
     engine?.seek(Math.max(0, engine.getPositionMs() + ms));
   const bar = h(
@@ -42,6 +44,7 @@ export function startPreview(stage: HTMLElement, app: HTMLElement) {
     if (!media) return;
     engine?.dispose();
     isPlaying = false;
+    toggle.disabled = true;
     const mine = createEngine(media, (event) => {
       if (engine !== mine) return;
       isPlaying = event.type === "playing" || event.type === "buffering";
@@ -50,7 +53,11 @@ export function startPreview(stage: HTMLElement, app: HTMLElement) {
     });
     engine = mine;
     mine.load(0).then(
-      () => (status.textContent = clock(0)),
+      () => {
+        if (engine !== mine) return;
+        toggle.disabled = false;
+        status.textContent = clock(0);
+      },
       () => (status.textContent = "It cannot be played."),
     );
   });

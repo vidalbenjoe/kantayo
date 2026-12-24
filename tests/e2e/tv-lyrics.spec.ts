@@ -97,6 +97,8 @@ test("pausing, jumping and refreshing keep lyrics and music together", async ({
   await openTab(host, "Queue");
   await host.getByRole("button", { name: "Pause" }).click();
   await expect.poll(async () => (await video(tv))!.playing).toBe(false);
+  // The next frame replaces the last guess with the exact position.
+  await tv.waitForTimeout(200);
   const width = await sungWidth(tv);
   await tv.waitForTimeout(700);
   expect(await sungWidth(tv)).toBe(width);
