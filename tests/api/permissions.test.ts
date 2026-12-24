@@ -61,6 +61,10 @@ const rows: Record<
 > = {
   "GET /songs": { expect: everyone },
   "GET /catalog/filters": { expect: everyone },
+  "GET /me/favorites": { expect: anySignedIn },
+  "GET /me/recent": { expect: anySignedIn },
+  "PUT /me/favorites/[songId]": { expect: anySignedIn },
+  "DELETE /me/favorites/[songId]": { expect: anySignedIn },
   "POST /sessions/[sessionId]/youtube-search": {
     expect: { ...outsiders, ...members },
     // Saved in the sample data, so Google is not asked.
@@ -219,7 +223,8 @@ test.concurrent.each(
   const path = pattern
     .replace("[sessionId]", room.sessionId)
     .replace("[memberId]", target.memberId)
-    .replace("[itemId]", reserved.body.data.itemId);
+    .replace("[itemId]", reserved.body.data.itemId)
+    .replace("[songId]", freeSong!.id);
   const details: Target = {
     room,
     memberId: target.memberId,

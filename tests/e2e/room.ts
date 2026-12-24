@@ -62,8 +62,10 @@ const randomIp = () =>
   `10.${randomInt(256)}.${randomInt(256)}.${randomInt(256)}`;
 
 /** A room opens on its songs. People and controls are on the other tab. */
-export const openTab = (page: Page, name: "Songs" | "Queue" | "Room") =>
-  page.getByRole("tab", { name }).click();
+export const openTab = (
+  page: Page,
+  name: "Songs" | "Queue" | "Mine" | "Room",
+) => page.getByRole("tab", { name }).click();
 
 /** Reads the code from the picture on screen, as a phone camera would. */
 export async function scan(tv: Page, label: string) {

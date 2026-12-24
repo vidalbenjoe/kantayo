@@ -1,31 +1,43 @@
 "use client";
 
-import { SongBrowser } from "@/features/catalog";
+import { FavoritesProvider, MySongs, SongBrowser } from "@/features/catalog";
 import { NowPlaying } from "@/features/playback";
-import { QueuePanel, ReserveButton } from "@/features/queue";
+import {
+  MyReservations,
+  QueuePanel,
+  ReserveButton,
+  TurnNotice,
+} from "@/features/queue";
 import { RoomScreen, useOpenRoom } from "@/features/sessions";
+import type { Song } from "@/shared/contracts/catalog";
+
+const reserve = (song: Song) => <ReserveButton song={song} />;
 
 function Songbook() {
   const { snapshot } = useOpenRoom();
-  return (
-    <SongBrowser
-      sessionId={snapshot.session.id}
-      action={(song) => <ReserveButton song={song} />}
-    />
-  );
+  return <SongBrowser sessionId={snapshot.session.id} action={reserve} />;
 }
 
 /** Puts the features of a room together. They know nothing of each other. */
 export function Room() {
   return (
-    <RoomScreen
-      songs={<Songbook />}
-      queue={
-        <>
-          <NowPlaying />
-          <QueuePanel />
-        </>
-      }
-    />
+    <FavoritesProvider>
+      <RoomScreen
+        songs={<Songbook />}
+        queue={
+          <>
+            <NowPlaying />
+            <QueuePanel />
+          </>
+        }
+        mine={
+          <>
+            <MyReservations />
+            <MySongs action={reserve} />
+          </>
+        }
+        notice={<TurnNotice />}
+      />
+    </FavoritesProvider>
   );
 }

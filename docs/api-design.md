@@ -1,6 +1,6 @@
 # API Design
 
-Status: Approved 2026-12-23. Schemas live in `src/shared/contracts` and are the source of truth. The sessions endpoints exist since Phase 3, the catalogue since Phase 4, the queue since Phase 5, and the player since Phase 6, except favourites and recents (Phase 8).
+Status: Approved 2026-12-23. Schemas live in `src/shared/contracts` and are the source of truth. The sessions endpoints exist since Phase 3, the catalogue since Phase 4, the queue since Phase 5, the player since Phase 6, and favourites and recents since Phase 8.
 
 ## 1. Conventions
 
@@ -140,7 +140,7 @@ Auth user IDs, the lease and pairing codes are never in the snapshot.
 | `GET /catalog/filters` | Public | Genres and languages with songs |
 | `GET /me/favorites` | Signed-in | |
 | `PUT` and `DELETE /me/favorites/{songId}` | Signed-in | Naturally idempotent |
-| `GET /me/recent` | Signed-in | From playbacks of own reservations |
+| `GET /me/recent` | Signed-in | What this person sang, each song once, up to 30 |
 
 Digits-only `q` matches song number first. Pages hold 30 songs and use cursors.
 

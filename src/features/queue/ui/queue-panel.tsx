@@ -9,7 +9,7 @@ import { Sheet } from "@/shared/ui/sheet";
 import { neighbourFor } from "../domain/place";
 
 export function QueuePanel() {
-  const { snapshot } = useOpenRoom();
+  const { snapshot, openTab } = useOpenRoom();
   const { queue, me, session } = snapshot;
   const isHost = me.role === "host";
   const mine = queue.filter((item) => item.memberId === me.memberId).length;
@@ -32,9 +32,12 @@ export function QueuePanel() {
           )}
         </div>
         {queue.length === 0 ? (
-          <p className="text-lg text-ulap">
-            Wala pang kanta. Reserve the first one on the Songs tab!
-          </p>
+          <div className="flex flex-col items-start gap-3">
+            <p className="text-lg text-ulap">
+              Wala pang kanta. Reserve the first one!
+            </p>
+            <Button onClick={() => openTab("songs")}>Find a song</Button>
+          </div>
         ) : (
           <ol className="flex flex-col gap-2">
             {queue.map((item, index) => (
@@ -75,7 +78,7 @@ function SongText({ item, me }: { item: QueueItem; me: string }) {
   );
 }
 
-function CancelButton({ item }: { item: QueueItem }) {
+export function CancelButton({ item }: { item: QueueItem }) {
   const { act } = useOpenRoom();
   const [busy, setBusy] = useState(false);
   return (

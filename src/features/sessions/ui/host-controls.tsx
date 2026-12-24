@@ -7,6 +7,7 @@ import { Card } from "@/shared/ui/card";
 import { Sheet } from "@/shared/ui/sheet";
 import { SwitchField } from "@/shared/ui/switch-field";
 import { TextField } from "@/shared/ui/text-field";
+import { Invite } from "./invite";
 import { useRoomCode, type RoomActions } from "./use-room";
 
 type HostControlsProps = {
@@ -49,6 +50,7 @@ export function HostControls({ session, act }: HostControlsProps) {
           New code
         </Button>
       </Card>
+      {code && !rules.joiningLocked ? <Invite code={code} /> : null}
       <SwitchField
         label="Lock the room"
         hint="Nobody new can join."
@@ -63,6 +65,16 @@ export function HostControls({ session, act }: HostControlsProps) {
         disabled={busy}
         onChange={(reservationsLocked) => change({ reservationsLocked })}
       />
+      <p className="text-ulap">
+        Each guest can have{" "}
+        {rules.maxActivePerGuest === 1
+          ? "1 song"
+          : `${rules.maxActivePerGuest} songs`}{" "}
+        waiting.{" "}
+        {rules.allowDuplicateSongs
+          ? "The same song may wait twice."
+          : "A song can wait only once."}
+      </p>
       <Sheet
         trigger={<Button variant="secondary">Room settings</Button>}
         title="Room settings"

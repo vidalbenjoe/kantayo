@@ -45,6 +45,33 @@ export type Database = {
           },
         ];
       };
+      favorites: {
+        Row: {
+          created_at: string;
+          song_id: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          song_id: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          song_id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "favorites_song_id_fkey";
+            columns: ["song_id"];
+            isOneToOne: false;
+            referencedRelation: "songs";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       genres: {
         Row: {
           id: number;
@@ -882,6 +909,8 @@ export type Database = {
         Args: { p_as_display: boolean; p_session: string; p_user: string };
         Returns: Json;
       };
+      list_favorites: { Args: { p_user: string }; Returns: Json };
+      list_recent_songs: { Args: { p_user: string }; Returns: Json };
       report_playback: {
         Args: {
           p_lease: string;
@@ -906,6 +935,10 @@ export type Database = {
           p_limit: number;
           p_query: string;
         };
+        Returns: Json;
+      };
+      set_favorite: {
+        Args: { p_saved: boolean; p_song: string; p_user: string };
         Returns: Json;
       };
       touch_session_member: {

@@ -4,7 +4,12 @@ import { createContext, useContext } from "react";
 import type { SessionSnapshot } from "@/shared/contracts/sessions";
 import type { RoomActions } from "./use-room";
 
-type OpenRoom = { snapshot: SessionSnapshot; act: RoomActions };
+export type RoomTab = "songs" | "queue" | "mine" | "room";
+type OpenRoom = {
+  snapshot: SessionSnapshot;
+  act: RoomActions;
+  openTab: (tab: RoomTab) => void;
+};
 
 export const RoomContext = createContext<OpenRoom | null>(null);
 

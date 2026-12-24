@@ -26,6 +26,10 @@ export const apiErrors = {
     "YouTube searches are used up for today. You can still paste a YouTube link.",
   ],
   YOUTUBE_OFF: [409, "YouTube songs are switched off for now."],
+  FAVORITES_FULL: [
+    409,
+    "You have saved as many songs as you can. Remove one first.",
+  ],
   QUEUE_FULL: [409, "The queue is full."],
   ITEM_NOT_QUEUED: [409, "That song is no longer waiting."],
   NOTHING_PLAYING: [409, "Nothing is playing."],

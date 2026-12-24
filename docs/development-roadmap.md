@@ -167,7 +167,7 @@ Alongside Phases 1 to 9, StrataLabs pursues content licensing. It has the longes
 - **Deliverables:** FR-CAT-3, FR-LND-1 to FR-LND-3, FR-SES-5 interface.
 - **Acceptance criteria:** at least four of five non-technical testers host, join and reserve without help; no serious accessibility violations; all states in the UX guide exist.
 - **Testing:** axe, screen reader check, iPhone and Android checks, five usability sessions.
-- **Completion checklist:** [ ] Usability findings recorded [ ] Text externalised
+- **Completion checklist:** [ ] Usability findings recorded, with the [test script](usability-test.md) [ ] Text externalised, postponed until a translation is wanted
 
 ## Phase 9: Admin library
 

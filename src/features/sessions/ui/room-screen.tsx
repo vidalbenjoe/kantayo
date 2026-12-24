@@ -1,29 +1,40 @@
 "use client";
 
 import { Tabs } from "@base-ui/react/tabs";
-import { BookOpen, ListMusic, Users } from "lucide-react";
+import { BookOpen, Heart, ListMusic, Users } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { cn } from "@/shared/lib/cn";
 import { Button } from "@/shared/ui/button";
 import type { Connection } from "../domain/room-sync";
 import { HostControls } from "./host-controls";
 import { PeopleList } from "./people-list";
-import { RoomContext } from "./room-context";
+import { RoomContext, type RoomTab } from "./room-context";
 import { useRoom } from "./use-room";
 
 const tabStyle =
-  "flex min-h-16 flex-1 cursor-pointer items-center justify-center gap-2 border-t-4 border-transparent font-semibold text-ulap data-active:border-mangga data-active:text-kapis";
+  "relative flex min-h-16 flex-1 cursor-pointer flex-col items-center justify-center gap-1 border-t-4 border-transparent text-sm font-semibold text-ulap data-active:border-mangga data-active:text-kapis";
 
-/** Songs and queue come from outside, so that rooms do not depend on them. */
+/** Everything about songs comes from outside, so that rooms do not depend on it. */
 export function RoomScreen({
   songs,
   queue,
+  mine,
+  notice,
 }: {
   songs: ReactNode;
   queue: ReactNode;
+  mine: ReactNode;
+  /** Something everyone must see, whichever tab is open. */
+  notice: ReactNode;
 }) {
+  const [tab, setTab] = useState<RoomTab>("songs");
+  const openTab = (next: RoomTab) => {
+    setTab(next);
+    // From halfway down one tab, the next one should start at its beginning.
+    window.scrollTo(0, 0);
+  };
   const { sessionId } = useParams<{ sessionId: string }>();
   const router = useRouter();
   const { snapshot, connection, gone, problem, dismissProblem, act } =
@@ -50,8 +61,18 @@ export function RoomScreen({
 
   const { session, me, members } = snapshot;
   return (
-    <RoomContext value={{ snapshot, act }}>
-      <Tabs.Root defaultValue="songs" className="flex flex-col gap-4 pb-20">
+    <RoomContext value={{ snapshot, act, openTab }}>
+      <Tabs.Root
+        value={tab}
+        onValueChange={(next) => openTab(next as RoomTab)}
+        className="flex flex-col gap-4 pb-32"
+      >
+        {connection === "offline" ? (
+          <p className="fixed inset-x-0 top-0 z-30 bg-gumamela px-4 py-2 text-center text-sm font-semibold text-gabi">
+            No connection. You can look around, and changes will work again
+            soon.
+          </p>
+        ) : null}
         <header className="flex items-start justify-between gap-4">
           <h1 className="min-w-0 font-display text-3xl font-extrabold break-words">
             {session.name}
@@ -64,6 +85,9 @@ export function RoomScreen({
           {songs}
         </Tabs.Panel>
         <Tabs.Panel value="queue">{queue}</Tabs.Panel>
+        <Tabs.Panel value="mine" className="flex flex-col gap-8 pt-4">
+          {mine}
+        </Tabs.Panel>
         <Tabs.Panel value="room" className="flex flex-col gap-8 pt-4">
           {me.role === "host" ? (
             <HostControls session={session} act={act} />
@@ -88,10 +112,14 @@ export function RoomScreen({
             <ListMusic aria-hidden className="size-5" />
             Queue
             {snapshot.queue.length > 0 ? (
-              <span className="rounded-pane bg-gabi-raised px-2 text-kapis tabular-nums">
+              <span className="absolute top-1 left-1/2 ml-3 rounded-pane bg-gabi-raised px-1.5 text-kapis tabular-nums">
                 {snapshot.queue.length}
               </span>
             ) : null}
+          </Tabs.Tab>
+          <Tabs.Tab value="mine" className={tabStyle}>
+            <Heart aria-hidden className="size-5" />
+            Mine
           </Tabs.Tab>
           <Tabs.Tab value="room" className={tabStyle}>
             <Users aria-hidden className="size-5" />
@@ -99,9 +127,16 @@ export function RoomScreen({
           </Tabs.Tab>
         </Tabs.List>
         {/* Close to the thumb that caused it, and above any open sheet. */}
+        {/* Hidden, not removed, so that it is not announced twice. */}
+        <div
+          hidden={problem !== ""}
+          className="fixed inset-x-0 bottom-20 z-30 mx-auto mb-[env(safe-area-inset-bottom)] max-w-xl px-4"
+        >
+          {notice}
+        </div>
         <div
           role="alert"
-          className="fixed inset-x-0 bottom-20 z-60 mx-auto max-w-xl px-4 empty:hidden"
+          className="fixed inset-x-0 bottom-20 z-60 mx-auto mb-[env(safe-area-inset-bottom)] max-w-xl px-4 empty:hidden"
         >
           {problem ? (
             <div className="flex items-center justify-between gap-3 rounded-pane border-2 border-gumamela bg-gabi-raised py-2 pr-2 pl-4">
@@ -142,6 +177,11 @@ export function RoomLoading({
 }: {
   connection?: Connection;
 }) {
+  const [isSlow, setSlow] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setSlow(true), 5000);
+    return () => clearTimeout(timer);
+  }, []);
   return (
     <div className="flex flex-col gap-4">
       <h1 className="font-display text-3xl font-extrabold">
@@ -149,6 +189,12 @@ export function RoomLoading({
       </h1>
       {connection === "offline" ? (
         <ConnectionStatus connection={connection} />
+      ) : null}
+      {isSlow ? (
+        <p role="status" className="text-ulap">
+          This takes longer than usual. Check that this phone has internet. We
+          keep trying.
+        </p>
       ) : null}
       {[0, 1, 2].map((pane) => (
         <div
