@@ -2,6 +2,7 @@ import "server-only";
 import { z } from "zod";
 import { ApiError, unwrapData } from "@/server/api";
 import { getDatabase } from "@/server/supabase";
+import { canSearchYouTube } from "./youtube-search";
 import type {
   CatalogFilters,
   Song,
@@ -55,7 +56,9 @@ function readCursor(cursor: string) {
 export async function getFilters(): Promise<{ data: CatalogFilters }> {
   const data = unwrapData(
     await getDatabase().rpc("get_catalog_filters"),
-    z.custom<CatalogFilters>((value) => value !== null),
+    z.custom<Omit<CatalogFilters, "canSearchYouTube">>(
+      (value) => value !== null,
+    ),
   );
-  return { data };
+  return { data: { ...data, canSearchYouTube: canSearchYouTube() } };
 }

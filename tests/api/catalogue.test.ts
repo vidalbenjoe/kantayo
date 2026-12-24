@@ -42,8 +42,9 @@ describe("songs", () => {
       seen.push(...body.data.songs.map((song) => song.title));
       cursor = body.data.nextCursor;
     } while (cursor);
-    expect(seen.length).toBe(44);
-    expect(new Set(seen).size).toBe(44);
+    // At least the samples. Somebody may have added songs of their own.
+    expect(seen.length).toBeGreaterThanOrEqual(44);
+    expect(new Set(seen).size).toBe(seen.length);
   });
 
   test("combines words with filters", async () => {

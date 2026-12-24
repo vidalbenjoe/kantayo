@@ -21,6 +21,10 @@ export const apiErrors = {
     409,
     "YouTube does not let this video play here. Try another one.",
   ],
+  YOUTUBE_SEARCH_LIMIT: [
+    429,
+    "YouTube searches are used up for today. You can still paste a YouTube link.",
+  ],
   YOUTUBE_OFF: [409, "YouTube songs are switched off for now."],
   QUEUE_FULL: [409, "The queue is full."],
   ITEM_NOT_QUEUED: [409, "That song is no longer waiting."],

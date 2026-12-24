@@ -19,9 +19,20 @@ export type SongPage = { songs: Song[]; nextCursor: string | null };
 export type CatalogFilters = {
   genres: { slug: string; name: string }[];
   languages: string[];
+  /** Whether rooms can search YouTube, which needs a key from Google. */
+  canSearchYouTube: boolean;
 };
 
 export const maxQueryLength = 100;
+
+export const youtubeSearchInput = z.strictObject({
+  q: z
+    .string()
+    .trim()
+    .min(1)
+    .max(maxQueryLength)
+    .transform((text) => text.replaceAll("\0", " ")),
+});
 
 /** A song from a YouTube link that a guest has pasted. */
 export const youtubeSongInput = z.strictObject({

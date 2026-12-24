@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import { ApiProblem, post } from "@/shared/client/api";
+import { post } from "@/shared/client/api";
 import type { Song } from "@/shared/contracts/catalog";
 import { Button } from "@/shared/ui/button";
 import { youtubeVideoId } from "../domain/youtube-link";
+import { explain } from "./use-songs";
 
 /** The song behind a pasted YouTube link, ready to reserve. */
 export function YouTubeResult({
@@ -33,10 +34,7 @@ export function YouTubeResult({
         current &&
         setFound({
           videoId,
-          problem:
-            error instanceof ApiProblem
-              ? error.message
-              : "Something went wrong. Please try again.",
+          problem: explain(error),
         }),
     );
     return () => {
@@ -80,26 +78,97 @@ export function YouTubeResult({
   );
 }
 
-/** Opens YouTube with the same words. The way back is a copied link. */
-export function YouTubeHint({ query }: { query: string }) {
-  const words = `${query.trim()} karaoke`.trim();
+/** For songs that the songbook does not have. */
+export function BeyondTheSongbook({
+  sessionId,
+  query,
+  canSearch,
+  children,
+}: {
+  sessionId: string;
+  query: string;
+  canSearch: boolean;
+  children: (song: Song) => ReactNode;
+}) {
+  const words = query.trim();
+  const [answer, setAnswer] = useState<{
+    words: string;
+    songs?: Song[];
+    problem?: string;
+  } | null>(null);
+  // Results of an earlier search would only confuse.
+  const current = answer?.words === words ? answer : null;
+  const busy = current !== null && !current.songs && !current.problem;
+
+  async function search() {
+    setAnswer({ words });
+    let result: { songs: Song[] } | { problem: string };
+    try {
+      const { data } = await post<{ songs: Song[] }>(
+        `/sessions/${sessionId}/youtube-search`,
+        { q: words },
+      );
+      result = { songs: data.songs };
+    } catch (error) {
+      result = { problem: explain(error) };
+    }
+    // Somebody may have typed something else in the meantime.
+    setAnswer((now) => (now?.words === words ? { words, ...result } : now));
+  }
+
   return (
-    <div className="flex flex-col items-start gap-3 rounded-pane border border-gabi-raised p-4">
+    <section
+      aria-label="YouTube"
+      className="flex flex-col items-start gap-3 rounded-pane border border-gabi-raised p-4"
+    >
       <p>
-        <span className="font-semibold">Not in the songbook?</span> Find a
-        karaoke video on YouTube, copy its link, and paste it in the search box
-        above.
+        <span className="font-semibold">Not in the songbook?</span>{" "}
+        {canSearch
+          ? words
+            ? "Look for it on YouTube."
+            : "Type a title above, then look for it on YouTube."
+          : "Find a karaoke video on YouTube, copy its link, and paste it in the search box above."}
       </p>
-      <a
-        href={`https://www.youtube.com/results?search_query=${encodeURIComponent(words)}`}
-        target="_blank"
-        rel="noopener"
-        className="inline-flex min-h-12 items-center font-semibold text-mangga underline underline-offset-4"
-      >
-        Look on YouTube
-      </a>
+      {canSearch && words && !current?.songs ? (
+        <Button
+          variant="secondary"
+          disabled={busy}
+          onClick={() => void search()}
+        >
+          {busy ? "Searching…" : "Search YouTube"}
+        </Button>
+      ) : null}
+      {current?.problem ? (
+        <p role="alert" className="font-semibold text-gumamela">
+          {current.problem}
+        </p>
+      ) : null}
+      {current?.songs ? (
+        <>
+          <p role="status">
+            {current.songs.length
+              ? `${current.songs.length} from YouTube`
+              : "YouTube has no karaoke video for this."}
+          </p>
+          <ul className="flex w-full flex-col gap-2">
+            {current.songs.map((song) => (
+              <li key={song.id}>{children(song)}</li>
+            ))}
+          </ul>
+        </>
+      ) : null}
+      {canSearch && !current?.problem ? null : (
+        <a
+          href={`https://www.youtube.com/results?search_query=${encodeURIComponent(`${words} karaoke`.trim())}`}
+          target="_blank"
+          rel="noopener"
+          className="inline-flex min-h-12 items-center font-semibold text-mangga underline underline-offset-4"
+        >
+          Look on YouTube
+        </a>
+      )}
       <YouTubeTerms />
-    </div>
+    </section>
   );
 }
 

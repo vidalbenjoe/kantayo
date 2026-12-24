@@ -135,6 +135,10 @@ Since Phase 6 it also holds what the host wants (`desired_status`, `seek_to_ms`,
 
 **lyrics_tracks**: `id`, `media_source_id`, `version`, `granularity` (`line`, `word`, `syllable`), `document jsonb`, `source_format`, `source_text` (the file as it came), `offset_ms`, `is_active`, `created_at`. One active track per source. A native source can be played only with an instrumental and an active track.
 
+**youtube_searches**: `key` (the words, tidied), `video_ids text[]`, `searched_at`. Results that all rooms share.
+
+Songs that came from YouTube have the status `linked` and numbers from 100000001. They get a short number if the owner puts them in the songbook.
+
 **rights_records**: `id`, `licensor`, `basis` (`owned`, `commissioned`, `licensed`, `public_domain`, `platform_embed`), `reference`, `territories text[]`, `covers text[]`, `valid_from`, `valid_until`, `notes`.
 
 **favorites**: primary key (`user_id`, `song_id`), `created_at`.

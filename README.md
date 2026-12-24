@@ -76,6 +76,8 @@ Kantayo uses ports 3200 and 55320 to 55329, so it can run beside other projects.
 
 ## Content policy
 
+To let guests search YouTube, put a key for the YouTube Data API v3 in `.env.local` as `YOUTUBE_API_KEY` and restart the app. Restrict the key to that API, and never commit it.
+
 To put a YouTube karaoke video in the local songbook, run `pnpm youtube:add "<link>" "<title>" "<artist>"`.
 
 Kantayo uses only media and lyrics it is authorised to use. Do not add commercial songs, lyrics or ripped video to this repository, including as test data.

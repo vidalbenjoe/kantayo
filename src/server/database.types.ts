@@ -688,6 +688,25 @@ export type Database = {
         };
         Relationships: [];
       };
+      youtube_searches: {
+        Row: {
+          key: string;
+          searched_at: string;
+          video_ids: string[];
+        };
+        ComputedFields: never;
+        Insert: {
+          key: string;
+          searched_at?: string;
+          video_ids: string[];
+        };
+        Update: {
+          key?: string;
+          searched_at?: string;
+          video_ids?: string[];
+        };
+        Relationships: [];
+      };
     };
     Views: {
       [_ in never]: never;
@@ -695,6 +714,10 @@ export type Database = {
     Functions: {
       add_youtube_song: {
         Args: { p_channel: string; p_title: string; p_video: string };
+        Returns: Json;
+      };
+      begin_youtube_search: {
+        Args: { p_query: string; p_session: string; p_user: string };
         Returns: Json;
       };
       cmd_advance: {
@@ -833,6 +856,10 @@ export type Database = {
         };
         Returns: Json;
       };
+      end_youtube_search_day: {
+        Args: Record<PropertyKey, never>;
+        Returns: undefined;
+      };
       find_youtube_song: {
         Args: { p_session: string; p_user: string; p_video: string };
         Returns: Json;
@@ -864,6 +891,10 @@ export type Database = {
           p_status: string;
           p_user: string;
         };
+        Returns: Json;
+      };
+      save_youtube_search: {
+        Args: { p_query: string; p_videos: Json };
         Returns: Json;
       };
       search_songs: {

@@ -61,6 +61,12 @@ const rows: Record<
 > = {
   "GET /songs": { expect: everyone },
   "GET /catalog/filters": { expect: everyone },
+  "POST /sessions/[sessionId]/youtube-search": {
+    expect: { ...outsiders, ...members },
+    // Saved in the sample data, so Google is not asked.
+    body: () => ({ q: "YouTube Player Demo" }),
+    noCommandId: true,
+  },
   "POST /sessions/[sessionId]/youtube-songs": {
     expect: { ...outsiders, ...members },
     // In the sample songbook, so YouTube itself is not asked.
