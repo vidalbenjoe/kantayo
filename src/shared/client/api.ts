@@ -66,6 +66,9 @@ export const get = <T>(path: string) => request<T>("GET", path);
 export const post = <T>(path: string, body?: object) =>
   request<T>("POST", path, body);
 
+export const patch = <T>(path: string, body: object) =>
+  request<T>("PATCH", path, body);
+
 /**
  * Sends a command. If the answer is lost, it tries again with the same id, and
  * the server makes sure that the command still happens only once.

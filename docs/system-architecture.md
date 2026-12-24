@@ -140,7 +140,7 @@ Features import each other only through these two files. Lint rules enforce it, 
 | `media` | Provider adapters, playable descriptors, signed URLs | Lyric timing |
 | `lyrics` | Parsers, canonical document, timing engine, renderer | Audio |
 | `billing` (Phase 14) | Plans, checkout, webhooks, entitlements | Room behaviour |
-| `admin` | Library screens, imports, rights, analytics | Rules enforced elsewhere |
+| `admin` | Library screens, imports, rights; analytics in Phase 11 | Rules enforced elsewhere |
 
 ## 6. Technology evaluation
 

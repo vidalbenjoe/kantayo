@@ -45,8 +45,8 @@ update public.system_settings set value = 'true' where key = 'youtube_enabled';
 do $$ begin for n in 1..25 loop perform pg_temp.find('ccccccccccc'); end loop; end $$;
 select is(pg_temp.find('ccccccccccc') ->> 'code', 'RATE_LIMITED', 'nobody can look up videos without end');
 
-select throws_ok($$ insert into public.media_sources (song_id, mode, rights_record_id)
-  select s.id, 'native', r.id from public.songs s, public.rights_records r limit 1 $$, '23514', null, 'our own files must have a length');
+select throws_ok($$ insert into public.media_sources (song_id, mode, rights_record_id, status)
+  select s.id, 'native', r.id, 'ready' from public.songs s, public.rights_records r limit 1 $$, '23514', null, 'our own files must have a length');
 select ok(not has_function_privilege('authenticated', 'public.add_youtube_song(text, text, text)', 'execute')
   and not has_function_privilege('anon', 'public.find_youtube_song(uuid, uuid, text)', 'execute'), 'browsers cannot call these directly');
 

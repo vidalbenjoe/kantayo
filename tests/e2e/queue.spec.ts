@@ -146,11 +146,14 @@ test("when songs keep failing, the host decides", async ({
     "Bitoon Ko",
     "Dalan sa Balay",
   ]) {
+    // One by one, because the queue keeps the order in which requests arrive.
+    // The songs fail too fast to wait for a change on the screen.
+    const answered = host.waitForResponse(
+      (answer) =>
+        answer.url().endsWith("/queue") && answer.request().method() === "POST",
+    );
     await reserve(host, title);
-    // The queue keeps the order in which requests arrive, so send one by one.
-    await expect(
-      host.getByRole("button", { name: `Reserve ${title}` }),
-    ).toBeHidden();
+    await answered;
   }
   for (const phone of [host, guest]) await openTab(phone, "Queue");
   await expect(guest.getByText("The host can then try again.")).toBeVisible();

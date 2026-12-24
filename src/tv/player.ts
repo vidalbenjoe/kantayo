@@ -26,6 +26,16 @@ function getLeaseId() {
   return made;
 }
 
+/** Picks the engine that plays a kind of media. */
+export function engineFor(stage: HTMLElement): CreateEngine {
+  const engines: Record<PlayableDescriptor["kind"], CreateEngine> = {
+    "file-video": createFileVideoEngine(stage),
+    "native-audio": createNativeAudioEngine(stage),
+    youtube: createYouTubeEngine(stage),
+  };
+  return (media, onEvent) => engines[media.kind](media, onEvent);
+}
+
 /** Connects the playback controller to the server and to this screen. */
 export function createPlayer(
   sessionId: string,
@@ -35,11 +45,7 @@ export function createPlayer(
 ) {
   const leaseId = getLeaseId();
   const path = `/sessions/${sessionId}`;
-  const engines: Record<PlayableDescriptor["kind"], CreateEngine> = {
-    "file-video": createFileVideoEngine(stage),
-    "native-audio": createNativeAudioEngine(stage),
-    youtube: createYouTubeEngine(stage),
-  };
+  const createEngine = engineFor(stage);
 
   const controller = createPlayerController(
     {
@@ -76,7 +82,7 @@ export function createPlayer(
         );
         return data;
       },
-      createEngine: (media, onEvent) => engines[media.kind](media, onEvent),
+      createEngine,
       classify(error) {
         const code = error instanceof ApiProblem ? error.code : "";
         if (code === "LEASE_LOST") return "lease-lost";

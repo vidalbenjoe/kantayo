@@ -146,19 +146,26 @@ Digits-only `q` matches song number first. Pages hold 30 songs and use cursors.
 
 ## 6. Administration
 
-All require `app_admins` membership, checked on the server for each request, and write to `audit_log`.
+See [admin.md](admin.md). All require both steps of signing in and a row in `app_admins`, checked for each request. Changes are written to `audit_log`.
 
 | Method and path | Purpose |
 | --- | --- |
+| `GET /admin/me` | Role, and all genres |
 | `GET`, `POST /admin/songs`; `GET`, `PATCH /admin/songs/{id}` | Library |
 | `POST /admin/songs/{id}/publish`, `/archive` | Publishing gate |
-| `POST /admin/songs/{id}/sources`; `PATCH /admin/sources/{id}` | Media sources |
-| `POST /admin/uploads` | Signed upload URL for one file |
-| `POST /admin/uploads/{assetId}/complete` | Verify type, size and hash |
-| `POST /admin/sources/{id}/lyrics` | Upload and parse lyrics, returns warnings |
-| `POST /admin/lyrics/{id}/activate` | Choose the active version |
-| `GET`, `POST /admin/rights`; `PATCH /admin/rights/{id}` | Rights records |
-| `POST /admin/imports`; `POST /admin/imports/{id}/commit` | Dry run, then commit |
+| `POST /admin/songs/{id}/sources`; `PATCH /admin/sources/{id}` | Videos and music |
+| `GET /admin/sources/{id}/preview` | What a TV would receive |
+| `POST /admin/uploads` | Address for sending one file |
+| `POST /admin/uploads/{id}/complete` | Check the file and use it |
+| `POST /admin/sources/{id}/lyrics` | Read lyrics, answer with problems, save a version |
+| `PATCH /admin/lyrics/{id}` | Choose a version, or shift its times |
+| `GET`, `POST /admin/rights`; `PATCH /admin/rights/{id}` | Permissions |
+| `POST /admin/imports`; `POST /admin/imports/{id}/commit` | Check a file, then add its songs |
+
+Phase 11:
+
+| Method and path | Purpose |
+| --- | --- |
 | `GET /admin/analytics/songs`, `/admin/analytics/playbacks` | Reports |
 | `GET /admin/sessions`; `POST /admin/sessions/{id}/end` | Monitoring |
 | `GET`, `PATCH /admin/settings`; `GET`, `PATCH /admin/providers` | Configuration |

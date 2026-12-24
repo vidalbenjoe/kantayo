@@ -552,6 +552,24 @@ button:disabled {
   font-size: 1.4vw;
 }
 
+/* The admin's preview, in a small frame */
+.preview-bar {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: 1vw 2vw;
+  background: rgba(5, 9, 18, 0.88);
+}
+.preview-bar button {
+  margin: 0 1vw 0 0;
+}
+.youtube.previewing #stage {
+  width: 100vw;
+  height: 88vh;
+  visibility: visible;
+}
+
 /* YouTube allows nothing in front of its player, so everything moves beside and
    below it. The player keeps its 16:9 shape in the top left corner. */
 .youtube #stage {

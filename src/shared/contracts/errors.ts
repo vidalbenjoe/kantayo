@@ -8,6 +8,8 @@ export const apiErrors = {
   HOST_ONLY: [403, "Only the host can do that."],
   DISPLAY_ONLY: [403, "Only the TV can do that."],
   LEASE_LOST: [403, "This session is playing on another screen."],
+  MFA_REQUIRED: [403, "Please confirm with your authenticator app first."],
+  ADMIN_ONLY: [403, "This account may not manage songs."],
   NOT_FOUND: [404, "That is no longer here."],
   INVALID_CODE: [404, "That code does not work. Check the TV and try again."],
   RESERVATIONS_LOCKED: [409, "The host has paused reservations."],
@@ -26,6 +28,12 @@ export const apiErrors = {
     "YouTube searches are used up for today. You can still paste a YouTube link.",
   ],
   YOUTUBE_OFF: [409, "YouTube songs are switched off for now."],
+  SONG_NOT_READY: [
+    409,
+    "This song needs a complete source with current rights before it can be published.",
+  ],
+  VIDEO_EXISTS: [409, "Another song already uses this YouTube video."],
+  WRONG_FILE: [409, "The file is not what its name says. Nothing was changed."],
   FAVORITES_FULL: [
     409,
     "You have saved as many songs as you can. Remove one first.",

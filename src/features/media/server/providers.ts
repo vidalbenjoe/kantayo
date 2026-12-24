@@ -91,7 +91,7 @@ export async function resolveMedia(source: MediaSource) {
  * In local development the TV cannot reach Supabase itself, so the app passes
  * the media on. Elsewhere the TV loads it straight from storage.
  */
-function toPublicUrl(signedUrl: string) {
+export function toPublicUrl(signedUrl: string) {
   const env = readServerEnv();
   return env.NEXT_PUBLIC_SUPABASE_URL.startsWith("/")
     ? signedUrl.replace(env.SUPABASE_URL, env.NEXT_PUBLIC_SUPABASE_URL)
