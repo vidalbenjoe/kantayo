@@ -1,7 +1,13 @@
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-for (const path of ["/", "/dev/components"]) {
+for (const path of [
+  "/",
+  "/terms",
+  "/privacy",
+  "/content-policy",
+  "/dev/components",
+]) {
   test(`${path} loads cleanly and is accessible`, async ({ page }) => {
     const errors: string[] = [];
     page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
@@ -56,4 +62,42 @@ test("a browser without cascade layers is sent to that page", async ({
   });
   await page.goto("/");
   await expect(page).toHaveURL(/unsupported\.html$/);
+});
+
+test("the front page leads to the TV, to joining and to the policies", async ({
+  page,
+}) => {
+  for (const width of [320, 768, 1920]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/");
+    for (const name of ["Start karaoke", "Join a room"]) {
+      const link = page.getByRole("link", { name });
+      await expect(link).toBeInViewport({ ratio: 1 });
+      expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(48);
+    }
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth,
+    );
+    expect(overflow, `${width} px`).toBeLessThanOrEqual(0);
+  }
+  await page.getByRole("link", { name: "Join a room" }).click();
+  await expect(page).toHaveURL(/\/join$/);
+  await page.goto("/");
+  await page.getByRole("link", { name: "Songs and content" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Songs and content",
+  );
+  await page.goto("/");
+  await page.getByRole("link", { name: "Start karaoke" }).click();
+  await expect(
+    page.getByRole("button", { name: "Start karaoke" }),
+  ).toBeVisible();
+});
+
+test("a wrong address leads back to joining", async ({ page }) => {
+  const answer = await page.goto("/no-such-page");
+  expect(answer!.status()).toBe(404);
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await page.getByRole("link", { name: "Join a room" }).click();
+  await expect(page).toHaveURL(/\/join$/);
 });

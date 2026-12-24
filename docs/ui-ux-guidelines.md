@@ -82,11 +82,12 @@ TV sizes scale with viewport width so they hold at 720p and 4K.
 │ │ Artist   [Reserve] │ │
 │ └────────────────────┘ │
 ├────────────────────────┤
-│ Songs   Queue   Mine   │
+│ Songs Queue Mine Room  │
 └────────────────────────┘
 ```
 
-- Tabs at the bottom. Phase 4 has Songs and Room (people and host controls). Queue and Mine join in Phases 5 and 8.
+- Tabs at the bottom: Songs, Queue, Mine and Room (people and host controls).
+- A notice above the tabs calls the next singer, whichever tab is open. It is said once per song and can be put away.
 - Touch targets at least 48 px. Main actions in the lower half.
 - Reserve confirms in place: "Reserved, 4th in line". No dialog.
 - Every list row shows the song number; many videoke singers know theirs by heart.

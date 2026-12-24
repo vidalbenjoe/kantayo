@@ -15,6 +15,9 @@ Status: Phase 0. These are accepted or expected limits of the design. Add discov
 | Internet required | Cloud design | Offline edition |
 | Phones are not microphones | Browser audio delay is too high for singing | Not planned |
 | Favourites are lost when browser data is cleared or after 60 inactive days | Guests have no account | Optional accounts |
+| The turn notice needs the page to be open | Nothing reaches a locked phone. The TV also names the next singer | Push notifications, if home tests show the need |
+| Titles of saved YouTube songs may be older than 30 days | YouTube wants them refreshed. This happens only when the video is found again | A daily job, Phase 12 |
+| Terms, privacy and content pages are drafts | No lawyer has seen them, and there is no contact address | Before the public beta, Phase 12 |
 | Anyone at the TV can become host | Suits a home | Staff accounts for venues |
 | No payments during the beta | Learn first, sell after | Phase 14 |
 | Hosts must buy again each year themselves | No automatic renewal, by the owner's choice | Reminder before the pass ends |

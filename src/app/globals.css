@@ -60,3 +60,37 @@
     animation-duration: 0.01ms !important;
   }
 }
+
+/* The picture on the landing page, in the colours of the TV's own scene */
+.stage-scene {
+  background:
+    radial-gradient(circle, var(--color-mangga) 3px, transparent 4px) 0 14% /
+      48px 24px repeat-x,
+    radial-gradient(circle, var(--color-gumamela) 3px, transparent 4px) 24px
+      18% / 48px 24px repeat-x,
+    linear-gradient(#0b1220 0%, #1d2350 55%, #6a2f5c 85%, #a8553c 100%);
+}
+.stage-scene p {
+  text-shadow:
+    0 0 2px #000,
+    0 1px 3px #000,
+    0 0 8px #000;
+}
+.stage-sung {
+  clip-path: inset(-10% 45% -10% -2%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .stage-sung {
+    animation: stage-sung 6s linear infinite;
+  }
+}
+@keyframes stage-sung {
+  0%,
+  8% {
+    clip-path: inset(-10% 100% -10% -2%);
+  }
+  70%,
+  100% {
+    clip-path: inset(-10% -2% -10% -2%);
+  }
+}

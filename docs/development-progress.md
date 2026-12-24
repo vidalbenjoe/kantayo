@@ -6,9 +6,9 @@ Update this file at the end of every working session.
 
 | | |
 | --- | --- |
-| Current phase | Phase 7, native lyrics engine |
-| State | Built and tested on this computer. Milestone M2, true videoke lyrics |
-| Remaining | Lyrics and moving backgrounds on the owner's TV; correcting a real Bluetooth speaker; owner approval |
+| Current phase | Phase 8, host and guest polish |
+| State | Built and tested on this computer |
+| Remaining | Five home tests with the [test script](usability-test.md); a check with a screen reader and a real iPhone; owner approval |
 
 ## Phases
 
@@ -21,9 +21,10 @@ Update this file at the end of every working session.
 | 4 Catalogue | Complete, merged 2026-12-23 |
 | 5 Queue | Complete, merged 2026-12-23 |
 | 6 TV player | Complete, merged 2026-12-23. No result from the real TV was reported |
-| 7 Lyrics | In review |
-| 8, 9, 11 to 15 | Not started |
-| 10 YouTube songs | In review, for the free beta |
+| 7 Lyrics | Complete, merged 2026-12-24. Word timing on the real TV was not reported |
+| 8 Polish | In review |
+| 9, 11 to 15 | Not started |
+| 10 YouTube songs | Complete for the free beta, merged 2026-12-24. The owner confirmed that songs play on the real TV |
 
 ## Decisions made
 
@@ -136,6 +137,16 @@ None block Phase 1. Each has a recommendation, which the documents already assum
 - The owner found that many songs did not play on the TV. YouTube refuses them at a bare number address, so the TV now offers a named one for tests at home.
 - Tried with the real YouTube in current Chrome. Automated tests use a stand-in, so they do not depend on YouTube.
 
+### 2026-12-24: Phase 8
+
+- Landing page, with drafts of the terms, privacy and content pages it links to.
+- A **Mine** tab with a person's waiting songs, favourites and recently sung songs.
+- A notice on the phone when somebody is next, and when it is their turn.
+- Hosts can invite people from their own phone, with a QR code or a link.
+- Empty, slow, offline, missing-page and broken-page states that say what to do.
+- Found and fixed while testing: screen readers could have missed the turn notice; removing a favourite closed its sheet at once, so a slip could not be undone.
+- Not done: moving all texts into one place. It belongs with a Filipino translation (D10).
+
 ## Device test results
 
 | Date | Device | Engine | Result |
@@ -146,3 +157,4 @@ None block Phase 1. Each has a recommendation, which the documents already assum
 | 2026-12-23 | **Owner's Samsung TV**, Tizen 5.0 (2019 generation) | **63** | MP3, MP4, WebM, seeking, WebSocket and lyric fill (61 fps) all work. Position updates only about 10 times a second. Remote acts as a mouse pointer; no arrow keys were seen. Too old for the current app. Storage after refresh not finished |
 | 2026-12-23 | Owner's Samsung TV, player proof | 63 | Song and lyrics work: 4,321 frames, 6 slow. Phone control worked by polling. Live connection blocked by Windows Firewall in the test setup; fixed, needs a retest |
 | 2026-12-23 | Retest after the fix | 159 | The owner reports it works. The saved result and the server log show a live connection only from Edge on the development computer, so live updates on the TV remain unconfirmed |
+| 2026-12-24 | Owner's Samsung TV, YouTube songs | 63 | The owner reports that songs which had failed now play at the named address |

@@ -16,6 +16,8 @@ export type Song = {
   isYouTube: boolean;
 };
 export type SongPage = { songs: Song[]; nextCursor: string | null };
+/** Favourites, or what this person sang before. */
+export type MySongs = { songs: Song[] };
 export type CatalogFilters = {
   genres: { slug: string; name: string }[];
   languages: string[];

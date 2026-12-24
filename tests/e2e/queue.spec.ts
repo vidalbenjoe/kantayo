@@ -147,6 +147,10 @@ test("when songs keep failing, the host decides", async ({
     "Dalan sa Balay",
   ]) {
     await reserve(host, title);
+    // The queue keeps the order in which requests arrive, so send one by one.
+    await expect(
+      host.getByRole("button", { name: `Reserve ${title}` }),
+    ).toBeHidden();
   }
   for (const phone of [host, guest]) await openTab(phone, "Queue");
   await expect(guest.getByText("The host can then try again.")).toBeVisible();
