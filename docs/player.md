@@ -116,6 +116,7 @@ Its length is unknown until it plays, so phones show no progress bar and the TV 
 | Some TVs play only one file at a time | A film behind the lyrics then disappears and our own scene shows. Pictures always work |
 | YouTube shows advertisements, and owners can remove or block videos | Blocked videos are passed over |
 | YouTube on old TVs is uncertain | On Chromium 64 real video played, with one harmless error in YouTube's own code. YouTube may stop supporting old browsers |
+| YouTube refuses many videos when the page's address is a bare number | Use a name. Measured on 2026-12-24: 6 of 8 karaoke videos failed at `192.168.x.x`, and all 8 played at names and `localhost` |
 
 ## 6. Tested
 
