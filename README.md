@@ -234,13 +234,11 @@ docs/         Design documents and decisions
 
 ## Contributing
 
-Found a bug or have an idea? [Open an issue](https://github.com/vidalbenjoe/kantayo/issues) first, so we can agree on the approach. Work follows the [roadmap](docs/development-roadmap.md) one phase at a time.
+Bug reports and ideas are welcome. Please [open an issue](https://github.com/vidalbenjoe/kantayo/issues). For a bug, include the steps to repeat it, and the browser or TV model.
 
-1. Read [CLAUDE.md](CLAUDE.md). Its architecture, security and content rules apply to people and coding agents alike.
-2. Fork the repository and create a branch from `main`.
-3. Make your change, with tests.
-4. Run `pnpm check` and the [tests](#tests) for the area you changed.
-5. Open a pull request that says what changed and how you checked it.
+**Code contributions are not open yet.** They will open once there is a contributor agreement, so please do not send pull requests for now. You are free to fork Kantayo and change it under its [licence](#licence).
+
+If you work on the code, read [CLAUDE.md](CLAUDE.md) first. It holds the architecture, security and content rules, for people and coding agents alike. Run `pnpm check` and the [tests](#tests) for the area you changed.
 
 ### Content policy
 
