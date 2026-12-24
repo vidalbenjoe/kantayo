@@ -13,7 +13,7 @@ import {
 } from "../domain/describe";
 import { looksLikeYouTube } from "../domain/youtube-link";
 import { useFilters, useSongs, type SongSearch } from "./use-songs";
-import { YouTubeHint, YouTubeResult } from "./youtube-result";
+import { BeyondTheSongbook, YouTubeResult } from "./youtube-result";
 
 const everything: SongSearch = { q: "", genre: "", language: "" };
 
@@ -189,7 +189,18 @@ export function SongBrowser({
               Show more songs
             </Button>
           ) : null}
-          {sessionId && !busy ? <YouTubeHint query={search.q} /> : null}
+          {/* Stays while the songbook loads, or its results would be lost. */}
+          {sessionId ? (
+            <BeyondTheSongbook
+              sessionId={sessionId}
+              query={search.q.slice(0, maxQueryLength)}
+              canSearch={filters.canSearchYouTube}
+            >
+              {(song) => (
+                <SongRow song={song} action={action?.(song)} isFromLink />
+              )}
+            </BeyondTheSongbook>
+          ) : null}
         </>
       )}
     </section>

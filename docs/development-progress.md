@@ -40,6 +40,7 @@ Update this file at the end of every working session.
 | D11 | "One-time payment" means a 48-hour Party Pass, sold beside monthly and yearly plans. No lifetime plan or downloadable copy. Replaced by D19 | 2026-12-23 |
 | D19 | One paid offer: a one-year pass, paid once with no automatic renewal. The Party Pass and subscriptions are dropped ([ADR-0015](decisions/0015-one-year-pass.md)) | 2026-12-24 |
 | D20 | YouTube songs are on during the free beta, from the songbook and pasted links ([ADR-0016](decisions/0016-youtube-in-free-beta.md)). Replaces D16. Its future is decided before the pass goes on sale | 2026-12-24 |
+| D21 | Guests can search YouTube inside Kantayo, within Google's daily limit ([ADR-0016](decisions/0016-youtube-in-free-beta.md)) | 2026-12-24 |
 | D17 | Access lasts 12 months from payment. Replaces an earlier choice, the same day, of no end date | 2026-12-24 |
 
 ## Decisions awaiting approval
@@ -130,6 +131,8 @@ None block Phase 1. Each has a recommendation, which the documents already assum
 
 - YouTube is on for the free beta. Videos the owner chooses are in the songbook, and guests can paste a link to reserve any other.
 - `pnpm youtube:add` puts a video in the local songbook until the admin screens exist.
+- A **Search YouTube** button on phones, with shared results and a daily limit. Needs `YOUTUBE_API_KEY`.
+- Found and fixed while testing: results vanished when the button was pressed while the songbook was still loading.
 - Tried with the real YouTube in current Chrome. Automated tests use a stand-in, so they do not depend on YouTube.
 
 ## Device test results

@@ -100,6 +100,7 @@ Checks run inside the same transaction as the change, after the lock.
 | `SUPABASE_URL` | Server only |
 | `SUPABASE_SECRET_KEY` | Server only |
 | `PAIRING_TOKEN_SECRET` | Server only |
+| `YOUTUBE_API_KEY` | Server only, optional. Restrict it to the YouTube Data API v3. Sent in a header, so that logs never hold it |
 
 The Turnstile secret is configured in Supabase Auth. Its use on joins adds `TURNSTILE_SECRET_KEY`, server only.
 

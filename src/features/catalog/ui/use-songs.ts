@@ -29,7 +29,7 @@ function address({ q, genre, language }: SongSearch) {
   return `/songs?${query}`;
 }
 
-const explain = (error: unknown) =>
+export const explain = (error: unknown) =>
   error instanceof ApiProblem
     ? error.message
     : "Something went wrong. Please try again.";
@@ -102,6 +102,7 @@ export function useFilters() {
   const [filters, setFilters] = useState<CatalogFilters>({
     genres: [],
     languages: [],
+    canSearchYouTube: false,
   });
   useEffect(() => {
     let current = true;

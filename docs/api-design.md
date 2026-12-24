@@ -128,6 +128,8 @@ Auth user IDs, the lease and pairing codes are never in the snapshot.
 
 `POST /sessions/{id}/youtube-songs` takes a `videoId` from any member and answers with a `Song` that can be reserved like others. It needs no `commandId`, because repeating it changes nothing. Errors: `VIDEO_UNAVAILABLE`, `YOUTUBE_OFF`, `YOUTUBE_UNREACHABLE`.
 
+`POST /sessions/{id}/youtube-search` takes `q` from any member and answers with `{ songs }`, up to 15. The word "karaoke" is added when it is missing. Also answers `YOUTUBE_SEARCH_LIMIT`. `GET /catalog/filters` says in `canSearchYouTube` whether searching is set up.
+
 `leaseId` and `playbackId` in the query string are identifiers and useless without the signed-in display's cookie.
 
 ## 5. Catalogue
