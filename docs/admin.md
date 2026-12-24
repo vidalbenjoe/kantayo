@@ -1,6 +1,6 @@
 # Admin Song Library
 
-Status: Built 2026-12-24 (Phase 9). Reports and settings follow in Phase 11.
+Status: Built 2026-12-24. The song library is Phase 9; reports, open rooms, settings and clean-up are Phase 11.
 
 The admin pages are at `/admin`. Staff use them to add songs, upload files, record permissions and publish, without a developer.
 
@@ -15,7 +15,7 @@ An admin needs three things, checked on the server for **every** request:
 | 3 | A row in `app_admins` | Every `admin_*` database function |
 
 - Admins sign in with a cookie of their own, `kantayo-admin`. It never touches the identity that the same browser has in a room.
-- `admin` and `editor` may do the same for now. Settings in Phase 11 will be for `admin` only.
+- Editors look after songs and may read reports. Ending rooms and changing settings is for `admin` only.
 - Anyone can make an account with the sign-in service. Without a row in `app_admins` it opens nothing.
 
 ### The first admin
@@ -99,13 +99,48 @@ An admin can also paste the link of a public or unlisted playlist. Kantayo lists
 
 ## 5. The audit log
 
-Every change writes a row to `audit_log`: who, what, when, and the values. For permissions also the old values. Rows cannot be changed or deleted. The song page shows the last ten changes; a page for the whole log comes with Phase 11.
+Every change writes a row to `audit_log`: who, what, when, and the values. For permissions also the old values. Rows cannot be changed or deleted. The song page shows the last ten changes. There is no page for the whole log yet; it can be read in the database.
 
-## 6. Limits
+## 6. Reports
+
+One database function, `private.report_rows`, decides what counts, so all numbers agree. A database test compares the totals, the days, the songs, the history and the export with the same rows.
+
+| Term | Meaning |
+| --- | --- |
+| Started | Every song that began and is over, also failed ones |
+| Sung to the end | The TV reported the end |
+| Most sung | Ordered by songs that started and did not fail |
+| A day | From midnight to midnight in the Philippines, by the time the song started |
+| Minutes | What the TV reported. Zero when it was switched off in the middle |
+
+Reports never contain names of singers. The file for licensors has one row per song and permission. **Its columns are our own proposal: no licensor has seen it.** Cells that a spreadsheet would run as a formula are made harmless, because titles come from strangers.
+
+## 7. Open rooms
+
+The page shows how many people and songs are in each room, what plays, and whether its TV is connected. It shows no PIN, no names of people, and not the room's name, which may be a family's. An admin can end a room. All its devices are told at once.
+
+## 8. Settings
+
+| Setting | Effect |
+| --- | --- |
+| Allow new rooms | Off refuses new rooms with a friendly message. Open rooms go on |
+| Songs per guest, same song twice | Rules that new rooms start with. Hosts may change their own |
+| Songs from YouTube | Off hides them everywhere at once ([ADR-0016](decisions/0016-youtube-in-free-beta.md)) |
+
+Changes apply at once and are written to the audit log with the old value.
+
+## 9. Clean-up
+
+Two jobs run inside the database. The rules are in [database-design.md](database-design.md#7-retention).
+
+- Every 10 minutes: ends rooms that were left, and empties short-lived logs.
+- Every night at 4:15 in the Philippines: the 30 and 60 day rules. The settings page shows what the last run removed. If the database is off at that time, the next night catches up.
+
+## 10. Limits
 
 | Limit | Effect |
 | --- | --- |
-| Uploads that were begun and never finished stay in storage | Phase 11 cleans them up |
+| Uploads that were never finished stay in storage for a day | The next upload after that removes them |
 | No undo for a replaced file | Keep the originals |
 | Two people editing one song: the last one to save wins | The audit log shows both |
 | Lyrics times cannot be edited here | Correct the file and upload it again, or shift the whole song |

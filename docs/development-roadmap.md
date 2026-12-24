@@ -199,7 +199,7 @@ YouTube songs for the free beta. The owner removed them on 2026-12-23, had the p
 - **Deliverables:** FR-ADM-5 to FR-ADM-7.
 - **Acceptance criteria:** totals match source rows; force end reaches devices; cleanup removes only what retention rules allow; the monitor exposes no PINs or guest names.
 - **Testing:** report correctness, retention at time boundaries, permissions.
-- **Completion checklist:** [ ] Export reviewed against a licensor's needs, if known
+- **Completion checklist:** [ ] Export reviewed against a licensor's needs, if known. Not done: no licensor is known yet
 
 ## Phase 12: Hardening
 

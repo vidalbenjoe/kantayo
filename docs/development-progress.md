@@ -6,9 +6,9 @@ Update this file at the end of every working session.
 
 | | |
 | --- | --- |
-| Current phase | Phase 9, admin song library |
-| State | Built and tested on this computer |
-| Remaining | A staff member adds a song without help; the five home tests of Phase 8; owner approval |
+| Current phase | Phase 11, reports, rooms and settings |
+| State | Built and tested on this computer. Milestone M3, staff can run it |
+| Remaining | The five home tests of Phase 8; the list for licensors reviewed by one; where to host (D18); owner approval |
 
 ## Phases
 
@@ -23,8 +23,9 @@ Update this file at the end of every working session.
 | 6 TV player | Complete, merged 2026-12-23. No result from the real TV was reported |
 | 7 Lyrics | Complete, merged 2026-12-24. Word timing on the real TV was not reported |
 | 8 Polish | Merged 2026-12-24. The five home tests are still to be held |
-| 9 Admin library | In review |
-| 11 to 15 | Not started |
+| 9 Admin library | Complete, merged 2026-12-24. The owner used it to import about 580 songs |
+| 11 Insight | In review |
+| 12 to 15 | Not started |
 | 10 YouTube songs | Complete for the free beta, merged 2026-12-24. The owner confirmed that songs play on the real TV |
 
 ## Decisions made
@@ -156,6 +157,13 @@ None block Phase 1. Each has a recommendation, which the documents already assum
 - Songs can be imported from a YouTube playlist too, on the owner's request.
 - Admin tests remove the songs and accounts they make.
 - The local sign-in service now asks for passwords of 12 characters, and allows authenticator apps.
+
+### 2026-12-24: Phase 11
+
+- Reports of songs and rooms, a list for licensors, open rooms that can be ended, and settings. See [admin.md](admin.md#6-reports).
+- Every retention rule now runs by itself, and is tested on both sides of its limit.
+- Found and fixed while building: the old clean-up of YouTube songs would have failed on songs that had been sung.
+- Reports on the development computer also count what automated tests sang.
 
 ## Device test results
 

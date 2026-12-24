@@ -10,6 +10,9 @@ const pages = [
   ["/admin", "Songs"],
   ["/admin/rights", "Rights"],
   ["/admin/import", "Import"],
+  ["/admin/reports", "Reports"],
+  ["/admin/rooms", "Rooms"],
+  ["/admin/settings", "Settings"],
 ] as const;
 
 export function Shell({
@@ -28,7 +31,7 @@ export function Shell({
     <div className="mx-auto max-w-5xl px-6 pb-16">
       <header className="flex flex-wrap items-center gap-x-6 border-b border-gabi-raised py-3">
         <p className="font-display text-2xl font-extrabold">Kantayo admin</p>
-        <nav aria-label="Admin" className="flex flex-1 gap-1">
+        <nav aria-label="Admin" className="flex flex-1 flex-wrap gap-1">
           {pages.map(([href, name]) => (
             <Link
               key={href}

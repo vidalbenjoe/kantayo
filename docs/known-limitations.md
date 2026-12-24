@@ -6,11 +6,9 @@ Status: Phase 0. These are accepted or expected limits of the design. Add discov
 
 | Limitation | Reason | Possible later answer |
 | --- | --- | --- |
-| Rejected or unfinished uploads can leave files in storage | Nothing cleans them up yet | Phase 11 |
 | Lyrics timing cannot be edited in Kantayo | Files must come with their times | A lyrics editor, after the MVP |
 | The next song is not loaded in advance | The announcement hides 4 seconds of loading | Preloading, if slow connections need it |
 | 40 sample songs share three generated videos, and three have our own lyrics with beeps for music | No licensed content yet | See D5 |
-| The playback history cannot be viewed yet | It is recorded only | Phases 8 and 11 |
 | No popular catalogue at first | Licensing takes time | Licensor or producer agreements |
 | Internet required | Cloud design | Offline edition |
 | Phones are not microphones | Browser audio delay is too high for singing | Not planned |

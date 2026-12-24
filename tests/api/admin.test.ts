@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { globSync, readFileSync } from "node:fs";
-import { afterAll, beforeAll, describe, expect, test } from "vitest";
+import { beforeAll, describe, expect, test } from "vitest";
 import type {
   AdminMe,
   AdminSongDetail,
@@ -13,7 +13,6 @@ import type {
 } from "@/shared/contracts/admin";
 import type { SongPage } from "@/shared/contracts/catalog";
 import type { PlayableDescriptor } from "@/shared/contracts/player";
-import { removeTestData } from "../accounts";
 import { Person } from "./client";
 import { baseUrl } from "./server";
 
@@ -25,7 +24,6 @@ beforeAll(async () => {
     await admin.call<Rights>("POST", "/admin/rights", permission("Test"))
   ).body.data;
 }, 30_000);
-afterAll(removeTestData);
 
 const permission = (licensor: string, validUntil: string | null = null) => ({
   licensor,
@@ -105,6 +103,13 @@ describe("who may enter", () => {
     "POST /admin/rights": permission("x"),
     "PATCH /admin/rights/[rightsId]": permission("x"),
     "POST /admin/playlists": { playlistId: "PLabcdefghij" },
+    "GET /admin/reports/songs": undefined,
+    "GET /admin/reports/usage": undefined,
+    "GET /admin/reports/history": undefined,
+    "GET /admin/rooms": undefined,
+    "POST /admin/rooms/[roomId]/end": {},
+    "GET /admin/settings": undefined,
+    "PATCH /admin/settings": { songsPerGuest: 3 },
     "POST /admin/imports": { csv: "title,artist,language\nx,x,fil" },
     "POST /admin/imports/[importId]/commit": { publish: true },
   };
@@ -142,9 +147,12 @@ describe("who may enter", () => {
     const person = await make();
     for (const [endpoint, body] of Object.entries(endpoints)) {
       const [method, path] = endpoint.split(" ") as [string, string];
+      const days = path.includes("/reports/")
+        ? "?from=2026-01-01&to=2026-01-02"
+        : "";
       const answer = await person.call(
         method,
-        path.replace(/\[\w+\]/, id),
+        path.replace(/\[\w+\]/, id) + days,
         body,
       );
       expect(answer.code, endpoint).toBe(code);

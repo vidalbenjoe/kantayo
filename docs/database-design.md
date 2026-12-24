@@ -242,8 +242,10 @@ Scheduled with `pg_cron`, which also works when self-hosted.
 | Sessions without activity for 6 hours | Ended automatically |
 | Pairings | Deleted when a session ends |
 | Command log, rate limits | 24 hours |
-| Members and queue of ended sessions | 30 days |
-| Playbacks | Kept; singer name cleared after 30 days |
+| Members and queue of ended sessions | 30 days. The session stays for reports, without its name |
+| Playbacks | Kept; singer name cleared after 30 days. "Recently sung" therefore also ends after 30 days |
+| Songs that guests found on YouTube | 30 days after they were last found, unless reserved, sung or saved |
+| Uploads that were never finished | 1 day |
 | Paying accounts and purchase records | Never deleted by cleanup. Retention period set with an accountant |
 | Anonymous users | Deleted after 60 days without activity. Supabase does [not do this automatically](https://supabase.com/docs/guides/auth/auth-anonymous) |
 

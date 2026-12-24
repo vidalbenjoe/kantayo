@@ -24,7 +24,7 @@ alter table public.songs disable trigger keep_song_number;
 update public.songs set updated_at = now() - interval '40 days';
 alter table public.songs enable trigger keep_song_number;
 select public.set_favorite(ana, two, false) from ids;
-select public.save_youtube_search('anything', '[]');
+select private.forget_linked_songs();
 select is((select string_agg(title, ', ') from public.songs), 'One', 'saved songs are not forgotten, others are');
 update public.songs set status = 'archived';
 select is((select pg_temp.titles(public.list_favorites(ana)) from ids), '-', 'a song that was taken away is not offered');

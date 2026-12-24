@@ -182,7 +182,8 @@ test("after a refresh the song goes on where it was", async ({
   await tv.reload();
   await isPlaying(tv);
   const after = (await video(tv))!.at;
-  expect(after).toBeGreaterThan(at - 1);
+  // The database in Docker has its own clock, which can be a second off.
+  expect(after).toBeGreaterThan(at - 2);
   expect(after).toBeLessThan(at + 8);
   await expect(card(tv)).toBeHidden();
 });
