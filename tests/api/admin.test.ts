@@ -104,6 +104,7 @@ describe("who may enter", () => {
     "GET /admin/rights": undefined,
     "POST /admin/rights": permission("x"),
     "PATCH /admin/rights/[rightsId]": permission("x"),
+    "POST /admin/playlists": { playlistId: "PLabcdefghij" },
     "POST /admin/imports": { csv: "title,artist,language\nx,x,fil" },
     "POST /admin/imports/[importId]/commit": { publish: true },
   };

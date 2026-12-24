@@ -1,14 +1,12 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import { post } from "@/shared/client/api";
-import type { ImportCheck, ImportResult } from "@/shared/contracts/admin";
-import { Button } from "@/shared/ui/button";
-import { Card } from "@/shared/ui/card";
-import { SwitchField } from "@/shared/ui/switch-field";
+import type { ImportCheck } from "@/shared/contracts/admin";
+import { ConfirmImport } from "./confirm-import";
 import { Problem } from "./fields";
 import { useMe } from "./gate";
+import { PlaylistImport } from "./playlist-import";
 import { useTask } from "./use-task";
 
 const example = [
@@ -21,15 +19,11 @@ export function ImportPage() {
   const { busy, problem, run } = useTask();
   const [name, setName] = useState("");
   const [check, setCheck] = useState<ImportCheck | null>(null);
-  const [publish, setPublish] = useState(true);
-  const [result, setResult] = useState<ImportResult | null>(null);
-  const added = check ? check.total - check.existing.length : 0;
 
   const read = (file: File) =>
     run(async () => {
       setName(file.name);
       setCheck(null);
-      setResult(null);
       const { data } = await post<ImportCheck>("/admin/imports", {
         csv: await file.text(),
       });
@@ -38,9 +32,8 @@ export function ImportPage() {
 
   return (
     <>
-      <h1 className="font-display text-4xl font-extrabold">
-        Import from a spreadsheet
-      </h1>
+      <h1 className="font-display text-4xl font-extrabold">Import songs</h1>
+      <h2 className="font-display text-2xl font-bold">From a spreadsheet</h2>
       <div className="flex max-w-prose flex-col gap-3 text-ulap">
         <p>
           Save the spreadsheet as CSV (UTF-8), with these names in the first
@@ -99,54 +92,16 @@ export function ImportPage() {
         </section>
       ) : null}
 
-      {check?.importId && !result ? (
-        <Card className="flex flex-col gap-4">
-          <p className="text-lg font-semibold">
-            {added === 1 ? "1 new song" : `${added} new songs`} in {name}
-          </p>
-          {check.existing.length ? (
-            <p className="text-ulap">
-              {check.existing.length} already in the songbook will be skipped:
-              rows {check.existing.slice(0, 20).join(", ")}
-              {check.existing.length > 20 ? " and more" : ""}.
-            </p>
-          ) : null}
-          <SwitchField
-            label="Publish songs with a YouTube link"
-            hint="Others stay drafts until you add their files."
-            checked={publish}
-            onChange={setPublish}
-          />
-          <Button
-            className="self-start"
-            disabled={busy || added === 0}
-            onClick={() =>
-              run(async () => {
-                const { data } = await post<ImportResult>(
-                  `/admin/imports/${check.importId}/commit`,
-                  { publish },
-                );
-                setResult(data);
-              })
-            }
-          >
-            Add the songs
-          </Button>
-        </Card>
+      {check?.importId ? (
+        <ConfirmImport
+          key={check.importId}
+          check={check}
+          source={name}
+          describeRow={(row) => `row ${row}`}
+        />
       ) : null}
-      {result ? (
-        <Card>
-          <p role="status" className="text-lg font-semibold">
-            {result.created} added, {result.published} of them published.
-          </p>
-          <Link
-            href="/admin"
-            className="flex min-h-12 items-center underline underline-offset-4"
-          >
-            See the songs
-          </Link>
-        </Card>
-      ) : null}
+
+      <PlaylistImport />
     </>
   );
 }

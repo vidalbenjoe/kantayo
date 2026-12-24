@@ -10,3 +10,4 @@ supabase/config.jsonc
 public/tv
 # Kept as a file somebody would upload
 supabase/sample-media/lyrics
+backups

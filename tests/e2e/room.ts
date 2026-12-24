@@ -100,8 +100,14 @@ export async function joinAs(
   await openTab(page, "Room");
 }
 
-export const reserve = (phone: Page, title: string) =>
-  phone.getByRole("button", { name: `Reserve ${title}` }).click();
+/** Searches first, as the songbook may hold many more songs than the samples. */
+export const find = (phone: Page, title: string) =>
+  phone.getByRole("textbox", { name: "Search songs" }).fill(title);
+
+export async function reserve(phone: Page, title: string) {
+  await find(phone, title);
+  await phone.getByRole("button", { name: `Reserve ${title}` }).click();
+}
 
 /** Jumps close to the end of a sample video, so that tests need not hear it all. */
 export const nearTheEnd = (host: Page) => seek(host, 23_000);

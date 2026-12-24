@@ -136,6 +136,73 @@ test("a spreadsheet with mistakes is explained, then imported", async ({
   await expect(page.getByText(`${mark} Dalawa, at iba`)).toBeVisible();
 });
 
+test("a YouTube playlist is checked, corrected and added", async ({ page }) => {
+  const mark = `Zi${Date.now().toString(36)}`;
+  const videoId = (n: number) => `${mark}${n}`.slice(-11).padStart(11, "x");
+  // Google is not asked. Its answers are tested in youtube-playlist.test.ts.
+  await page.route("**/admin/playlists", (route) =>
+    route.fulfill({
+      json: {
+        data: {
+          videos: [
+            `${mark} Ulan - Koro (HD Karaoke)`,
+            `Koro - ${mark} Araw [Karaoke]`,
+            `${mark} Gabi Karaoke`,
+            "Not karaoke at all",
+          ].map((title, n) => ({
+            videoId: videoId(n),
+            title,
+            channel: "Channel",
+          })),
+          unplayable: 2,
+          isCut: false,
+        },
+        serverTime: new Date().toISOString(),
+      },
+    }),
+  );
+  await signIn(page, await createAccount("editor"));
+  await connectApp(page);
+  await page.getByRole("link", { name: "Import" }).click();
+  const section = page.getByRole("region", { name: "From a YouTube playlist" });
+  const show = section.getByRole("button", { name: "Show the videos" });
+  await section
+    .getByLabel("Playlist link")
+    .fill("https://youtu.be/M7lc1UVf-VE");
+  await expect(section.getByText("does not lead to a playlist")).toBeVisible();
+  await expect(show).toBeDisabled();
+  await section
+    .getByLabel("Playlist link")
+    .fill("https://www.youtube.com/playlist?list=PLabcdefghij");
+  await show.click();
+  await expect(
+    section.getByText("4 videos can play in Kantayo."),
+  ).toBeVisible();
+  await expect(section.getByText("2 cannot, and were left out.")).toBeVisible();
+  await accessible(page);
+
+  await section.getByRole("checkbox", { name: /Not karaoke at all/ }).uncheck();
+  await section
+    .getByRole("button", { name: `Swap title and artist of Koro - ${mark}` })
+    .click();
+  await section.getByRole("button", { name: "Check 3 songs" }).click();
+  await expect(section.getByText("The artist is missing")).toBeVisible();
+  await accessible(page);
+  await section.getByLabel("Artist", { exact: true }).nth(2).fill("Koro");
+  await section.getByRole("button", { name: "Check 3 songs" }).click();
+  await expect(section.getByText("3 new songs in the playlist")).toBeVisible();
+  await section.getByRole("button", { name: "Add the songs" }).click();
+  await expect(
+    section.getByText("3 added, 3 of them published."),
+  ).toBeVisible();
+  await section.getByRole("link", { name: "See the songs" }).click();
+  await page.getByLabel("Search").fill(mark);
+  for (const title of ["Araw", "Gabi", "Ulan"])
+    await expect(
+      page.getByRole("row", { name: `${mark} ${title} Koro Published` }),
+    ).toBeVisible();
+});
+
 test("being an admin does not disturb a room in the same browser", async ({
   page,
 }) => {

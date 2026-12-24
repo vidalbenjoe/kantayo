@@ -173,6 +173,16 @@ export const updateLyricsInput = z.strictObject({
 
 // --------------------------------------------------------------------- imports
 
+export const playlistInput = z.strictObject({
+  playlistId: z.string().regex(/^[A-Za-z0-9_-]{10,64}$/),
+});
+export type Playlist = {
+  videos: { videoId: string; title: string; channel: string }[];
+  /** Deleted, private, or not allowed to play in other apps. */
+  unplayable: number;
+  /** The playlist is longer than what was read. */
+  isCut: boolean;
+};
 export const importInput = z.strictObject({ csv: z.string().max(1_000_000) });
 export type ImportRow = AdminSongInput & {
   row: number;

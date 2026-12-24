@@ -14,11 +14,13 @@ const psql = (statement: string) =>
   ]);
 
 /**
- * Takes away what the admin tests made, and nothing else: their titles hold a
- * random word that starts with Zq, Zw or Zi, and their accounts are test-…
+ * Takes away what the admin tests made, and nothing else, as real songs may be in
+ * the same database. Their titles hold a random word that starts with Zq, Zw or
+ * Zi, their artist is an invented one, and their accounts are test-…
  */
 export function removeTestData() {
   psql(`delete from public.songs where title ~ '^(Awit )?Z[qwi][0-9a-z]{8}'
+    and artist ~ '^(Koro|Iba)( Pansubok| [0-9]+)?$'
     and not exists (select 1 from public.queue_items q where q.song_id = songs.id)`);
   psql(`delete from public.rights_records r where (licensor in ('Test', 'Ends') or licensor ~ '^Studio Zw[0-9a-z]{8}')
     and not exists (select 1 from public.media_sources m where m.rights_record_id = r.id)`);

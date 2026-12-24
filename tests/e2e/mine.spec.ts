@@ -1,6 +1,6 @@
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect, type Page } from "@playwright/test";
-import { joinAs, openTab, reserve, scan, startRoom, test } from "./room";
+import { find, joinAs, openTab, reserve, scan, startRoom, test } from "./room";
 
 const accessible = async (page: Page) =>
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
@@ -34,6 +34,7 @@ test("songs can be saved, and what was sung is remembered", async ({
   await accessible(host);
   await host.getByRole("button", { name: "Find a song" }).click();
 
+  await find(host, "Bitoon Ko");
   await host.getByRole("button", { name: /^\d+ ?Bitoon Ko/ }).click();
   const save = host.getByRole("button", { name: "Save to favourites" });
   await save.click();

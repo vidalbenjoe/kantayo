@@ -33,6 +33,14 @@ export const apiErrors = {
     "This song needs a complete source with current rights before it can be published.",
   ],
   VIDEO_EXISTS: [409, "Another song already uses this YouTube video."],
+  PLAYLIST_NOT_FOUND: [
+    404,
+    "YouTube does not show this playlist. Make it public or unlisted, then try again.",
+  ],
+  YOUTUBE_KEY_MISSING: [
+    409,
+    "This needs a key from Google first. See YOUTUBE_API_KEY in the README.",
+  ],
   WRONG_FILE: [409, "The file is not what its name says. Nothing was changed."],
   FAVORITES_FULL: [
     409,

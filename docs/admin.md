@@ -88,6 +88,15 @@ A CSV file with the columns `title`, `artist` and `language`, and optionally `ge
 
 Songs count as the same when title and artist match, ignoring accents, capitals and punctuation, or when they use the same YouTube video. So importing a file twice adds nothing. Kantayo does not check whether YouTube still allows each video to play.
 
+### From a YouTube playlist
+
+An admin can also paste the link of a public or unlisted playlist. Kantayo lists up to 200 of its videos that may play in other apps, and guesses each title and artist from the video's name. The admin corrects them, leaves some out, and picks one language and genre for all. The rest is the import above, with the same checks.
+
+- Reading a playlist needs `YOUTUBE_API_KEY`. It uses Google's general allowance of 10,000 units a day, about 8 units for 200 videos, and none of the 100 searches.
+- YouTube's own mixes and private playlists cannot be read.
+- Nobody but the admin can tell whether a video is really karaoke.
+- These songs come from YouTube, so [ADR-0016](decisions/0016-youtube-in-free-beta.md) applies: free beta only.
+
 ## 5. The audit log
 
 Every change writes a row to `audit_log`: who, what, when, and the values. For permissions also the old values. Rows cannot be changed or deleted. The song page shows the last ten changes; a page for the whole log comes with Phase 11.

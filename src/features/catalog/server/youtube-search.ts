@@ -66,21 +66,45 @@ export async function searchYouTube({
 }
 
 export async function askGoogle(query: string, key: string) {
-  const parameters = new URLSearchParams({
-    part: "snippet",
-    type: "video",
-    // Only videos that may play in other apps
-    videoEmbeddable: "true",
-    videoSyndicated: "true",
-    safeSearch: "moderate",
-    regionCode: "PH",
-    maxResults: String(results),
-    q: query,
-  });
+  const { items } = await callGoogle(
+    "search",
+    {
+      part: "snippet",
+      type: "video",
+      // Only videos that may play in other apps
+      videoEmbeddable: "true",
+      videoSyndicated: "true",
+      safeSearch: "moderate",
+      regionCode: "PH",
+      maxResults: String(results),
+      q: query,
+    },
+    key,
+    googleAnswer,
+  );
+  return items.map(({ id, snippet }) => ({
+    videoId: id.videoId,
+    title: plain(snippet.title) || "YouTube video",
+    channel: plain(snippet.channelTitle) || "YouTube",
+  }));
+}
+
+/** An id that cannot exist, and a private playlist. Google sends 400 and 403. */
+const notThere = ["invalid", "playlistItemsNotAccessible"];
+
+/** Google's plain "no" to one request, as opposed to trouble with all of them. */
+export class NotOnYouTube extends Error {}
+
+export async function callGoogle<T extends z.ZodType>(
+  resource: string,
+  parameters: Record<string, string>,
+  key: string,
+  schema: T,
+): Promise<z.output<T>> {
   let answer: Response;
   try {
     answer = await fetch(
-      `https://www.googleapis.com/youtube/v3/search?${parameters}`,
+      `https://www.googleapis.com/youtube/v3/${resource}?${new URLSearchParams(parameters)}`,
       {
         // Not in the address, where logs would keep it
         headers: { "X-Goog-Api-Key": key },
@@ -98,17 +122,16 @@ export async function askGoogle(query: string, key: string) {
     if (["quotaExceeded", "dailyLimitExceeded"].includes(reason)) {
       throw new ApiError("YOUTUBE_SEARCH_LIMIT");
     }
+    if (answer.status === 404 || notThere.includes(reason)) {
+      throw new NotOnYouTube();
+    }
     // Most likely the key: wrong, restricted, or without the YouTube API.
-    console.error(`YouTube search failed: ${answer.status} ${reason}`);
+    console.error(`YouTube ${resource} failed: ${answer.status} ${reason}`);
     throw new ApiError("YOUTUBE_UNREACHABLE");
   }
-  const { data } = googleAnswer.safeParse(body);
+  const { data } = schema.safeParse(body);
   if (!data) throw new ApiError("YOUTUBE_UNREACHABLE");
-  return data.items.map(({ id, snippet }) => ({
-    videoId: id.videoId,
-    title: plain(snippet.title) || "YouTube video",
-    channel: plain(snippet.channelTitle) || "YouTube",
-  }));
+  return data;
 }
 
 const signs: Record<string, string> = {
@@ -119,5 +142,5 @@ const signs: Record<string, string> = {
   "&gt;": ">",
 };
 /** Google sends titles written for HTML. We always show them as text. */
-const plain = (text: string) =>
+export const plain = (text: string) =>
   text.replace(/&(?:amp|quot|#39|lt|gt);/g, (sign) => signs[sign]!).trim();

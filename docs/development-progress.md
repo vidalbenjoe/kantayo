@@ -153,6 +153,7 @@ None block Phase 1. Each has a recommendation, which the documents already assum
 - An admin area with a password and an authenticator app, apart from the identity used in rooms. See [admin.md](admin.md).
 - Songs, permissions, YouTube videos, uploads, lyrics versions, a preview with the real TV page, and import from a spreadsheet.
 - The publishing gate is a database trigger, and every change is written to a log that cannot be edited.
+- Songs can be imported from a YouTube playlist too, on the owner's request.
 - Admin tests remove the songs and accounts they make.
 - The local sign-in service now asks for passwords of 12 characters, and allows authenticator apps.
 

@@ -161,6 +161,7 @@ See [admin.md](admin.md). All require both steps of signing in and a row in `app
 | `PATCH /admin/lyrics/{id}` | Choose a version, or shift its times |
 | `GET`, `POST /admin/rights`; `PATCH /admin/rights/{id}` | Permissions |
 | `POST /admin/imports`; `POST /admin/imports/{id}/commit` | Check a file, then add its songs |
+| `POST /admin/playlists` | List the videos of a YouTube playlist |
 
 Phase 11:
 

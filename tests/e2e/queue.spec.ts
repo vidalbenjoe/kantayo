@@ -1,6 +1,7 @@
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect, type Page } from "@playwright/test";
 import {
+  find,
   joinAs,
   nearTheEnd,
   openTab,
@@ -44,6 +45,7 @@ test("reserving, ordering and singing", async ({ newTv, newPhone }) => {
   const { host, guest } = await openQueueRoom(newTv, newPhone);
   await holdTheStage(host);
 
+  await find(host, "Alon at Buhangin");
   await reserve(guest, "Alon at Buhangin");
   await expect(guest.getByText("Next", { exact: true })).toBeVisible();
   // Others see at once that it is taken.
@@ -118,6 +120,7 @@ test("rules and refusals are clear", async ({ newTv, newPhone }) => {
   await expect(guest.getByText("Paused").first()).toBeVisible();
   await expect(guest.getByRole("button", { name: /^Reserve/ })).toHaveCount(0);
   await openTab(host, "Songs");
+  await find(host, "Dalan sa Balay");
   await expect(
     host.getByRole("button", { name: "Reserve Dalan sa Balay" }),
   ).toBeVisible();
@@ -126,6 +129,7 @@ test("rules and refusals are clear", async ({ newTv, newPhone }) => {
 test("a double tap reserves once", async ({ newTv, newPhone }) => {
   const { host, guest } = await openQueueRoom(newTv, newPhone);
   await holdTheStage(host);
+  await find(guest, "Alon at Buhangin");
   await guest
     .getByRole("button", { name: "Reserve Alon at Buhangin" })
     .dblclick({ force: true });

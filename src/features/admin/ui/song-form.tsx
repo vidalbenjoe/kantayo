@@ -9,7 +9,7 @@ import { Choice, Problem } from "./fields";
 import { useMe } from "./gate";
 import { useTask } from "./use-task";
 
-const languages = [
+export const languages = [
   ["fil", "Filipino"],
   ["en", "English"],
   ["ceb", "Cebuano"],
