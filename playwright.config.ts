@@ -4,6 +4,7 @@ const port = 3201;
 
 export default defineConfig({
   testDir: "tests/e2e",
+  globalTeardown: "./tests/e2e/clean-up.ts",
   forbidOnly: Boolean(process.env.CI),
   // No retries on purpose. See docs/testing-strategy.md section 6.
   retries: 0,
@@ -18,12 +19,12 @@ export default defineConfig({
     {
       name: "android",
       use: { ...devices["Pixel 7"] },
-      testIgnore: /(tv|player)/,
+      testIgnore: /(tv|player|admin)/,
     },
     {
       name: "iphone",
       use: { ...devices["iPhone 15"] },
-      testIgnore: /(tv|player)/,
+      testIgnore: /(tv|player|admin)/,
     },
     {
       name: "tv",
@@ -31,7 +32,7 @@ export default defineConfig({
         ...devices["Desktop Chrome"],
         viewport: { width: 1920, height: 1080 },
       },
-      testMatch: /(tv|player)/,
+      testMatch: /(tv|player|admin)/,
     },
   ],
   webServer: {

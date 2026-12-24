@@ -9,6 +9,7 @@ import type {
   JoinedSession,
   SessionSnapshot,
 } from "@/shared/contracts/sessions";
+import { createAccount, oneTimeCode } from "../accounts";
 import { baseUrl } from "./server";
 
 process.loadEnvFile(".env.local");
@@ -34,19 +35,41 @@ export class Person {
 
   static async create(ip?: string) {
     const person = new Person(ip);
-    const client = createServerClient(supabaseUrl, publishableKey, {
-      cookieOptions: { name: "kantayo-auth" },
-      cookies: {
-        getAll: () =>
-          [...person.cookies].map(([name, value]) => ({ name, value })),
-        setAll: (changed) =>
-          changed.forEach(({ name, value }) => person.cookies.set(name, value)),
-      },
-    });
+    const client = person.openAuth("kantayo-auth");
     const { error } = await client.auth.signInAnonymously();
     if (error) throw error;
     person.supabase = client;
     return person;
+  }
+
+  /** Signs in to the admin pages, with both steps unless told otherwise. */
+  static async admin(role: "admin" | "editor" | null, bothSteps = true) {
+    const person = new Person();
+    const { auth } = person.openAuth("kantayo-admin");
+    const account = await createAccount(role);
+    const signedIn = await auth.signInWithPassword(account);
+    if (signedIn.error) throw signedIn.error;
+    if (!bothSteps) return person;
+    const added = await auth.mfa.enroll({ factorType: "totp" });
+    if (added.error) throw added.error;
+    const { error } = await auth.mfa.challengeAndVerify({
+      factorId: added.data.id,
+      code: oneTimeCode(added.data.totp.secret),
+    });
+    if (error) throw error;
+    return person;
+  }
+
+  private openAuth(cookieName: string): SupabaseClient {
+    return createServerClient(supabaseUrl, publishableKey, {
+      cookieOptions: { name: cookieName },
+      cookies: {
+        getAll: () =>
+          [...this.cookies].map(([name, value]) => ({ name, value })),
+        setAll: (changed) =>
+          changed.forEach(({ name, value }) => this.cookies.set(name, value)),
+      },
+    });
   }
 
   async call<T = unknown>(

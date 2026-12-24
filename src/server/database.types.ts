@@ -9,6 +9,56 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
+      app_admins: {
+        Row: {
+          created_at: string;
+          role: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          role?: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          role?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
+      audit_log: {
+        Row: {
+          action: string;
+          actor_id: string;
+          created_at: string;
+          detail: NonNullable<Json>;
+          entity: string;
+          entity_id: string | null;
+          id: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          action: string;
+          actor_id: string;
+          created_at?: string;
+          detail?: NonNullable<Json>;
+          entity: string;
+          entity_id?: string | null;
+          id?: never;
+        };
+        Update: {
+          action?: string;
+          actor_id?: string;
+          created_at?: string;
+          detail?: NonNullable<Json>;
+          entity?: string;
+          entity_id?: string | null;
+          id?: never;
+        };
+        Relationships: [];
+      };
       command_log: {
         Row: {
           command_id: string;
@@ -91,6 +141,34 @@ export type Database = {
           name?: string;
           slug?: string;
           sort_order?: number;
+        };
+        Relationships: [];
+      };
+      import_jobs: {
+        Row: {
+          committed_at: string | null;
+          created_at: string;
+          created_by: string;
+          created_songs: number | null;
+          id: string;
+          rows: NonNullable<Json>;
+        };
+        ComputedFields: never;
+        Insert: {
+          committed_at?: string | null;
+          created_at?: string;
+          created_by: string;
+          created_songs?: number | null;
+          id?: string;
+          rows: NonNullable<Json>;
+        };
+        Update: {
+          committed_at?: string | null;
+          created_at?: string;
+          created_by?: string;
+          created_songs?: number | null;
+          id?: string;
+          rows?: NonNullable<Json>;
         };
         Relationships: [];
       };
@@ -287,6 +365,48 @@ export type Database = {
             columns: ["song_id"];
             isOneToOne: false;
             referencedRelation: "songs";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      media_uploads: {
+        Row: {
+          completed_at: string | null;
+          created_at: string;
+          created_by: string;
+          id: string;
+          kind: string;
+          media_source_id: string;
+          mime_type: string;
+          path: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          completed_at?: string | null;
+          created_at?: string;
+          created_by: string;
+          id?: string;
+          kind: string;
+          media_source_id: string;
+          mime_type: string;
+          path: string;
+        };
+        Update: {
+          completed_at?: string | null;
+          created_at?: string;
+          created_by?: string;
+          id?: string;
+          kind?: string;
+          media_source_id?: string;
+          mime_type?: string;
+          path?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "media_uploads_media_source_id_fkey";
+            columns: ["media_source_id"];
+            isOneToOne: false;
+            referencedRelation: "media_sources";
             referencedColumns: ["id"];
           },
         ];
@@ -741,6 +861,96 @@ export type Database = {
     Functions: {
       add_youtube_song: {
         Args: { p_channel: string; p_title: string; p_video: string };
+        Returns: Json;
+      };
+      admin_add_lyrics: {
+        Args: {
+          p_actor: string;
+          p_document: Json;
+          p_format: string;
+          p_source: string;
+          p_text: string;
+        };
+        Returns: Json;
+      };
+      admin_add_source: {
+        Args: { p_actor: string; p_data: Json; p_song: string };
+        Returns: Json;
+      };
+      admin_begin_upload: {
+        Args: {
+          p_actor: string;
+          p_extension: string;
+          p_kind: string;
+          p_mime: string;
+          p_source: string;
+        };
+        Returns: Json;
+      };
+      admin_commit_import: {
+        Args: { p_actor: string; p_import: string; p_publish: boolean };
+        Returns: Json;
+      };
+      admin_finish_upload: {
+        Args: {
+          p_actor: string;
+          p_bytes: number;
+          p_duration_ms: number;
+          p_upload: string;
+        };
+        Returns: Json;
+      };
+      admin_get_song: {
+        Args: { p_actor: string; p_song: string };
+        Returns: Json;
+      };
+      admin_get_source: {
+        Args: { p_actor: string; p_source: string };
+        Returns: Json;
+      };
+      admin_get_upload: {
+        Args: { p_actor: string; p_upload: string };
+        Returns: Json;
+      };
+      admin_list_rights: { Args: { p_actor: string }; Returns: Json };
+      admin_list_songs: {
+        Args: {
+          p_actor: string;
+          p_after: Json;
+          p_limit: number;
+          p_query: string;
+          p_status: string;
+        };
+        Returns: Json;
+      };
+      admin_me: { Args: { p_actor: string }; Returns: Json };
+      admin_save_rights: {
+        Args: { p_actor: string; p_data: Json; p_rights: string };
+        Returns: Json;
+      };
+      admin_save_song: {
+        Args: { p_actor: string; p_data: Json; p_song: string };
+        Returns: Json;
+      };
+      admin_set_song_status: {
+        Args: { p_actor: string; p_song: string; p_status: string };
+        Returns: Json;
+      };
+      admin_start_import: {
+        Args: { p_actor: string; p_rows: Json };
+        Returns: Json;
+      };
+      admin_update_lyrics: {
+        Args: {
+          p_activate: boolean;
+          p_actor: string;
+          p_offset_ms: number;
+          p_track: string;
+        };
+        Returns: Json;
+      };
+      admin_update_source: {
+        Args: { p_actor: string; p_data: Json; p_source: string };
         Returns: Json;
       };
       begin_youtube_search: {

@@ -6,9 +6,9 @@ Update this file at the end of every working session.
 
 | | |
 | --- | --- |
-| Current phase | Phase 8, host and guest polish |
+| Current phase | Phase 9, admin song library |
 | State | Built and tested on this computer |
-| Remaining | Five home tests with the [test script](usability-test.md); a check with a screen reader and a real iPhone; owner approval |
+| Remaining | A staff member adds a song without help; the five home tests of Phase 8; owner approval |
 
 ## Phases
 
@@ -22,8 +22,9 @@ Update this file at the end of every working session.
 | 5 Queue | Complete, merged 2026-12-23 |
 | 6 TV player | Complete, merged 2026-12-23. No result from the real TV was reported |
 | 7 Lyrics | Complete, merged 2026-12-24. Word timing on the real TV was not reported |
-| 8 Polish | In review |
-| 9, 11 to 15 | Not started |
+| 8 Polish | Merged 2026-12-24. The five home tests are still to be held |
+| 9 Admin library | In review |
+| 11 to 15 | Not started |
 | 10 YouTube songs | Complete for the free beta, merged 2026-12-24. The owner confirmed that songs play on the real TV |
 
 ## Decisions made
@@ -146,6 +147,14 @@ None block Phase 1. Each has a recommendation, which the documents already assum
 - Empty, slow, offline, missing-page and broken-page states that say what to do.
 - Found and fixed while testing: screen readers could have missed the turn notice; removing a favourite closed its sheet at once, so a slip could not be undone.
 - Not done: moving all texts into one place. It belongs with a Filipino translation (D10).
+
+### 2026-12-24: Phase 9
+
+- An admin area with a password and an authenticator app, apart from the identity used in rooms. See [admin.md](admin.md).
+- Songs, permissions, YouTube videos, uploads, lyrics versions, a preview with the real TV page, and import from a spreadsheet.
+- The publishing gate is a database trigger, and every change is written to a log that cannot be edited.
+- Admin tests remove the songs and accounts they make.
+- The local sign-in service now asks for passwords of 12 characters, and allows authenticator apps.
 
 ## Device test results
 

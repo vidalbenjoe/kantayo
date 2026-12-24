@@ -70,7 +70,7 @@ CDG or MIDI later means a new descriptor kind and a new engine. Nothing in the q
 
 1. Browser requests an upload slot with file name, size and type.
 2. Server checks permission, size limit and allowed type, then returns a signed upload URL.
-3. On completion the server reads the file's first bytes to confirm its real type, and records size and hash.
+3. On completion the server reads the file's first bytes to confirm its real type, and records its size. A hash was planned, but would mean sending the whole file through our server.
 4. The admin's browser reads the duration; the admin previews before publishing.
 
 Accepted: MP3; MP4 with H.264 and AAC; WebM with VP9 or VP8 and Opus or Vorbis; JPEG, PNG, WebP. H.264 MP4 is preferred because it has the widest TV hardware support. No server transcoding in the MVP.

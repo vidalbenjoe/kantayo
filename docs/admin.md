@@ -1,0 +1,102 @@
+# Admin Song Library
+
+Status: Built 2026-12-24 (Phase 9). Reports and settings follow in Phase 11.
+
+The admin pages are at `/admin`. Staff use them to add songs, upload files, record permissions and publish, without a developer.
+
+## 1. Getting in
+
+An admin needs three things, checked on the server for **every** request:
+
+| Step | What | Checked by |
+| --- | --- | --- |
+| 1 | An account with email and password | Supabase Auth |
+| 2 | A code from an authenticator app | `aal2` in the verified token |
+| 3 | A row in `app_admins` | Every `admin_*` database function |
+
+- Admins sign in with a cookie of their own, `kantayo-admin`. It never touches the identity that the same browser has in a room.
+- `admin` and `editor` may do the same for now. Settings in Phase 11 will be for `admin` only.
+- Anyone can make an account with the sign-in service. Without a row in `app_admins` it opens nothing.
+
+### The first admin
+
+```bash
+pnpm admin:add you@example.com
+```
+
+It asks for a password of at least 12 characters, for the **local** database. The first sign-in shows a QR code for the authenticator app. When a phone is lost:
+
+```bash
+pnpm admin:add you@example.com --reset-second-step
+```
+
+Hosted projects: create the user in the Supabase dashboard, then insert the row into `app_admins` there. Phase 12 adds this to the runbook, and must also switch on the second step for authenticator apps and the password length in the hosted project's settings.
+
+## 2. From draft to songbook
+
+```mermaid
+stateDiagram-v2
+    [*] --> draft: add or import
+    [*] --> linked: a guest finds a YouTube video
+    draft --> published: publish
+    linked --> published: publish
+    published --> archived: take out
+    draft --> archived: archive
+    archived --> published: publish
+```
+
+A song can be published only with a **playable source** whose **rights are valid today**. A database trigger checks this, so no code can go around it.
+
+| Source | Needs |
+| --- | --- |
+| YouTube video | A link, and a permission of the kind "YouTube embedding" |
+| Video with lyrics in the picture | One MP4 or WebM file |
+| Music with our own lyrics | MP3 or WebM music, and a chosen lyrics version. A background is optional |
+
+When a permission ends, its songs disappear from the songbook by themselves. The list then says "Published, but hidden".
+
+## 3. Uploads
+
+```mermaid
+sequenceDiagram
+    participant B as Admin's browser
+    participant K as Kantayo
+    participant S as Storage
+    B->>K: kind, type and size
+    K-->>B: address for this one file
+    B->>S: the file
+    B->>K: done, and the length of the song
+    K->>S: read the first 4 KB
+    Note over K: Is it really what it claims?
+    K-->>B: saved, or refused and deleted
+```
+
+- At most 50 MB per file. The file itself never passes through our server.
+- The type is judged by the content, not by the name.
+- A new file replaces the old one, which is then deleted.
+- The browser reads the length of the song. It is not checked again.
+
+**Lyrics** are read by the real reader, which lists problems by line. Every upload is a new version, and nothing changes on TVs until someone presses "Use these lyrics". The preview is the TV page itself in a frame.
+
+## 4. Import
+
+A CSV file with the columns `title`, `artist` and `language`, and optionally `genre`, `year`, `explicit` and `youtube`. At most 1,000 songs.
+
+1. Every row is checked. If anything is wrong, all mistakes are listed and nothing can be imported.
+2. Otherwise the page says how many songs are new, and which are here already.
+3. After confirming, all new songs are added in one step, or none.
+
+Songs count as the same when title and artist match, ignoring accents, capitals and punctuation, or when they use the same YouTube video. So importing a file twice adds nothing. Kantayo does not check whether YouTube still allows each video to play.
+
+## 5. The audit log
+
+Every change writes a row to `audit_log`: who, what, when, and the values. For permissions also the old values. Rows cannot be changed or deleted. The song page shows the last ten changes; a page for the whole log comes with Phase 11.
+
+## 6. Limits
+
+| Limit | Effect |
+| --- | --- |
+| Uploads that were begun and never finished stay in storage | Phase 11 cleans them up |
+| No undo for a replaced file | Keep the originals |
+| Two people editing one song: the last one to save wins | The audit log shows both |
+| Lyrics times cannot be edited here | Correct the file and upload it again, or shift the whole song |

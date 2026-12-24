@@ -8,7 +8,7 @@ import {
   type ApiErrorCode,
 } from "@/shared/contracts/errors";
 import { readServerEnv } from "./env";
-import { getUserId } from "./supabase";
+import { getAdminClaims, getUserId } from "./supabase";
 
 export class ApiError extends Error {
   constructor(
@@ -83,6 +83,20 @@ export function apiRoute<P = Record<string, never>>(
         { userId, ipHash: hashIp(request) },
         await context.params,
       );
+    });
+}
+
+/** Wraps a route for admins, who must have signed in with both steps. */
+export function adminRoute<P = Record<string, never>>(
+  handler: (request: Request, actorId: string, params: P) => Promise<Result>,
+) {
+  return (request: Request, context: { params: Promise<P> }) =>
+    respond(request, "no-store", async () => {
+      if (request.method !== "GET") checkOrigin(request);
+      const claims = await getAdminClaims();
+      if (!claims) throw new ApiError("NOT_AUTHENTICATED");
+      if (!claims.hasSecondStep) throw new ApiError("MFA_REQUIRED");
+      return handler(request, claims.userId, await context.params);
     });
 }
 
@@ -181,12 +195,13 @@ function hashIp(request: Request) {
 export async function readBody<T extends z.ZodType>(
   request: Request,
   schema: T,
+  longest = 10_000,
 ): Promise<z.output<T>> {
   // Reading fails when a phone drops off halfway, which is not our error.
   const text = await request.text().catch(() => {
     throw new ApiError("INVALID_INPUT");
   });
-  if (text.length > 10_000) throw new ApiError("INVALID_INPUT");
+  if (text.length > longest) throw new ApiError("INVALID_INPUT");
   let body: unknown;
   try {
     body = JSON.parse(text);

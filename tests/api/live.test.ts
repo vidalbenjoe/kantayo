@@ -132,17 +132,23 @@ test("a removed guest hears that the room moved, and then nothing", async () => 
 test("codes are never sent, and ending is announced", async () => {
   const room = await openRoom();
   const host = await addHost(room);
-  const { heard, names } = await listen(host, await topicOf(room));
-  await host.command("POST", `${room.path}/pairing/rotate`);
+  const { heard } = await listen(host, await topicOf(room));
+  const rotated = await host.command("POST", `${room.path}/pairing/rotate`);
+  // On a busy computer, the news that the host has joined may still be coming.
+  const later = () =>
+    heard.filter(({ event }) => event.revision >= rotated.body.revision!);
   const code = await host.call<{ pin: string; roomToken: string }>(
     "GET",
     `${room.path}/pairing`,
   );
   await host.command("POST", `${room.path}/end`);
   await arrives(() =>
-    expect(names()).toEqual(["state.changed", "session.ended"]),
+    expect(later().map(({ event }) => event.name)).toEqual([
+      "state.changed",
+      "session.ended",
+    ]),
   );
-  expect(heard[0]!.event.data.session?.codeVersion).toBe(2);
+  expect(later()[0]!.event.data.session?.codeVersion).toBe(2);
   const everything = JSON.stringify(heard);
   expect(everything).not.toContain(code.body.data.pin);
   expect(everything).not.toContain(code.body.data.roomToken);

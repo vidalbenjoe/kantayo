@@ -146,7 +146,8 @@ Songs that came from YouTube have the status `linked` and numbers from 100000001
 ### Operations
 
 - **app_admins**: `user_id` PK, `role` (`admin`, `editor`).
-- **import_jobs**: `id`, `created_by`, `status`, `total`, `succeeded`, `failed`, `report jsonb`, timestamps.
+- **import_jobs**: `id`, `created_by`, `rows jsonb` (checked), `created_songs`, `created_at`, `committed_at`.
+- **media_uploads**: `id`, `media_source_id`, `kind`, `mime_type`, `path`, `created_by`, `created_at`, `completed_at`.
 - **audit_log**: `id`, `actor_id`, `action`, `entity`, `entity_id`, `detail jsonb`, `created_at`.
 - **system_settings**: `key` PK, `value jsonb`, `updated_by`, `updated_at`.
 - **rate_limits**: `bucket` PK, `window_start`, `count`. A window starts at its first hit, so a limit cannot be doubled by waiting for the clock.

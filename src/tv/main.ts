@@ -19,6 +19,7 @@ import { button, h, qrCode } from "./dom";
 import { createLyricsSettingsScreen } from "./lyrics-settings-screen";
 import { namedAddress } from "./named-address";
 import { createPlayer, type Player } from "./player";
+import { startPreview } from "./preview";
 import { createPlayerScreen } from "./player-screen";
 import { focusFirst, listenToRemote } from "./remote";
 import {
@@ -638,7 +639,9 @@ listenToRemote({
 });
 
 const saved = localStorage.getItem(savedRoom);
-if (saved) {
+if (location.hash === "#preview" && parent !== window) {
+  startPreview(stage, app);
+} else if (saved) {
   // A refresh or a power cut: go back to the same room.
   enter(saved, null);
   goHome();

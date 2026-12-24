@@ -169,7 +169,11 @@ const rows: Record<
 };
 
 test("every endpoint has a row", () => {
-  const found = globSync("src/app/api/v1/**/route.ts").flatMap((file) => {
+  // Endpoints for admins have their own table, in admin.test.ts.
+  const files = globSync("src/app/api/v1/**/route.ts").filter(
+    (file) => !/[\\/]admin[\\/]/.test(file),
+  );
+  const found = files.flatMap((file) => {
     const path = file
       .replaceAll("\\", "/")
       .replace("src/app/api/v1", "")
