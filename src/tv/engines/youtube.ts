@@ -2,7 +2,7 @@ import type { CreateEngine } from "@/features/playback/domain/engine";
 
 /*
   Plays YouTube videos in YouTube's own player. Reached only while the server's
-  "youtube_enabled" setting is on, which it is not (ADR-0006).
+  "youtube_enabled" setting is on, as it is during the free beta (ADR-0016).
 
   YouTube's rules shape this file and the screen around it: nothing may cover the
   player, it must be visible before it starts, its controls stay, and it may not

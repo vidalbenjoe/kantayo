@@ -212,7 +212,7 @@ export type Database = {
       media_sources: {
         Row: {
           created_at: string;
-          duration_ms: number;
+          duration_ms: number | null;
           external_ref: string | null;
           id: string;
           mode: string;
@@ -225,7 +225,7 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           created_at?: string;
-          duration_ms: number;
+          duration_ms?: number | null;
           external_ref?: string | null;
           id?: string;
           mode: string;
@@ -237,7 +237,7 @@ export type Database = {
         };
         Update: {
           created_at?: string;
-          duration_ms?: number;
+          duration_ms?: number | null;
           external_ref?: string | null;
           id?: string;
           mode?: string;
@@ -693,6 +693,10 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      add_youtube_song: {
+        Args: { p_channel: string; p_title: string; p_video: string };
+        Returns: Json;
+      };
       cmd_advance: {
         Args: {
           p_command: string;
@@ -827,6 +831,10 @@ export type Database = {
           p_session: string;
           p_user: string;
         };
+        Returns: Json;
+      };
+      find_youtube_song: {
+        Args: { p_session: string; p_user: string; p_video: string };
         Returns: Json;
       };
       get_catalog_filters: { Args: Record<PropertyKey, never>; Returns: Json };

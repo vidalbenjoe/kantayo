@@ -6,5 +6,8 @@ export function formatDuration(ms: number) {
 
 const names = new Intl.DisplayNames(["en"], { type: "language" });
 
+/** The code for "nobody has said", as with most YouTube videos. */
+export const unknownLanguage = "und";
+
 /** "fil" becomes "Filipino". An unknown code is shown as it is. */
 export const languageName = (code: string) => names.of(code) ?? code;

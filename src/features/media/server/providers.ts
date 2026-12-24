@@ -11,7 +11,7 @@ export const mediaSource = z.object({
   provider: z.string(),
   mode: z.enum(["embedded_lyrics_video", "native"]),
   externalRef: z.string().nullable(),
-  durationMs: z.int(),
+  durationMs: z.int().nullable(),
   assets: z.array(
     z.object({
       kind: z.string(),
@@ -39,7 +39,7 @@ const providers: Record<string, Provider> = {
         .storage.from(asset.bucket)
         .createSignedUrl(
           asset.path,
-          Math.ceil(source.durationMs / 1000) + extraSeconds,
+          Math.ceil((source.durationMs ?? 0) / 1000) + extraSeconds,
         );
       if (error) throw new Error(`Storage: ${error.message}`);
       return { url: toPublicUrl(data.signedUrl), mimeType: asset.mimeType };
@@ -74,7 +74,7 @@ const providers: Record<string, Provider> = {
     };
   },
 
-  // Reached only while the "youtube_enabled" setting is on. See ADR-0006.
+  // Reached only while the "youtube_enabled" setting is on. See ADR-0016.
   async youtube({ externalRef }) {
     if (!externalRef) throw new Error("YouTube source without a video");
     return { kind: "youtube", videoId: externalRef };

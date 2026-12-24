@@ -11,7 +11,9 @@ export type Song = {
   genre: string | null;
   year: number | null;
   explicit: boolean;
-  durationMs: number;
+  /** Unknown for YouTube videos until they play. */
+  durationMs: number | null;
+  isYouTube: boolean;
 };
 export type SongPage = { songs: Song[]; nextCursor: string | null };
 export type CatalogFilters = {
@@ -20,6 +22,11 @@ export type CatalogFilters = {
 };
 
 export const maxQueryLength = 100;
+
+/** A song from a YouTube link that a guest has pasted. */
+export const youtubeSongInput = z.strictObject({
+  videoId: z.string().regex(/^[A-Za-z0-9_-]{11}$/),
+});
 
 /** The address of a song search. Unknown names are refused. */
 export const songSearchInput = z.strictObject({

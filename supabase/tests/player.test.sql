@@ -11,7 +11,8 @@ create temp table made as with r as (
 create function pg_temp.available() returns text language sql as $$
   select m.provider from private.available_songs a join public.media_sources m on m.id = a.source_id $$;
 
-select is((select value from public.system_settings where key = 'youtube_enabled'), 'false', 'YouTube is off');
+update public.system_settings set value = 'false' where key = 'youtube_enabled';
+select is((select value from public.system_settings where key = 'youtube_enabled'), 'false', 'while YouTube is off');
 insert into public.media_sources (song_id, provider, mode, external_ref, duration_ms, rights_record_id, status)
 select song, 'youtube', 'embedded_lyrics_video', 'abcdefghijk', 200000, rights, 'ready' from made;
 select is(pg_temp.available(), null, 'so a song that has only a YouTube video does not exist for users');

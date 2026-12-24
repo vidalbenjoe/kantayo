@@ -20,6 +20,7 @@ describe("songs", () => {
         year: 2011,
         explicit: false,
         durationMs: expect.any(Number),
+        isYouTube: false,
       },
     ]);
   });
@@ -41,8 +42,8 @@ describe("songs", () => {
       seen.push(...body.data.songs.map((song) => song.title));
       cursor = body.data.nextCursor;
     } while (cursor);
-    expect(seen.length).toBe(43);
-    expect(new Set(seen).size).toBe(43);
+    expect(seen.length).toBe(44);
+    expect(new Set(seen).size).toBe(44);
   });
 
   test("combines words with filters", async () => {

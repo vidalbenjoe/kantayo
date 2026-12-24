@@ -77,7 +77,7 @@ Accepted: MP3; MP4 with H.264 and AAC; WebM with VP9 or VP8 and Opus or Vorbis; 
 
 ## 4. YouTube
 
-Built in Phase 6 and switched off. See [player.md](player.md#youtube) for the rules it follows and why it must stay off while Kantayo sells access.
+On during the free beta. See [player.md](player.md#youtube) for the rules it follows and [ADR-0016](decisions/0016-youtube-in-free-beta.md) for what must happen before Kantayo sells access.
 
 ## 5. Content licensing
 
@@ -107,7 +107,7 @@ One licence rarely covers all five.
 | Original songs from independent Filipino artists | Written permission covering all five rights | **Start here** |
 | Licensed karaoke API such as [Stingray](https://karaoke-api-doc.stingray.com/docs/introduction/getting-started), or Singa's partners | Large catalogues; needs a commercial agreement. Price and OPM coverage unknown. Stingray's terms forbid offline storage | **Enquire during the build** |
 | OPM karaoke producers and labels | Best audience fit, slow negotiation | **Pursue for launch** |
-| YouTube embeds | Cannot be part of a paid session | **Switched off** |
+| YouTube embeds | Cannot be part of a paid session | **Free beta only** |
 | Purchased tracks such as [Karaoke Version](https://www.karaoke-version.com/licensing-terms.html) | Its licence excludes mobile applications | **Do not use** |
 | User uploads | Users rarely hold the rights; needs takedown handling | Not in MVP |
 | Scraped lyrics, ripped video | Prohibited | **Never** |

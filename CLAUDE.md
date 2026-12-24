@@ -36,7 +36,7 @@ Web karaoke platform by StrataLabs Technologies. A TV plays; phones reserve song
 3. Every session command has a `commandId`. Advance also has `expectedPlaybackId`.
 4. Never depend on a real-time message arriving. Revisions and snapshots must recover.
 5. Lyrics follow the media element's position. Never a separate timer.
-6. YouTube stays switched off (`youtube_enabled`). Never turn it on for users, put it behind payment, or draw anything over its player (ADR-0006, `docs/player.md`).
+6. YouTube is on only while Kantayo is free (`youtube_enabled`). Never put it behind payment or limits, and never draw anything over its player (ADR-0016, `docs/player.md`).
 7. Never draw lyrics over media that already contains them.
 8. No session state in server memory. No Vercel-only services in application code.
 9. Features import each other only through `index.ts` (safe for browsers) or `index.server.ts` (server only). Lint enforces the boundaries. `domain/` has no React or I/O.

@@ -123,10 +123,10 @@ Since Phase 6 it also holds what the host wants (`desired_status`, `seek_to_ms`,
 | Column | Type | Notes |
 | --- | --- | --- |
 | id, song_id | uuid | |
-| provider | text | `storage`, or `youtube`, which is switched off |
+| provider | text | `storage`, or `youtube` during the free beta |
 | mode | text | `embedded_lyrics_video`, `native` |
 | external_ref | text | Provider's own ID, for future providers |
-| duration_ms | int | |
+| duration_ms | int | Null only for YouTube, which does not say |
 | rights_record_id | uuid FK | Required to publish |
 | priority | smallint | Lowest usable source wins |
 | status | text | `draft`, `ready`, `disabled`, `broken` |

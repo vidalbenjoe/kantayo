@@ -62,7 +62,7 @@ test("finding a song by name, typo, number and filter", async ({
   await phone.getByRole("button", { name: "Show all songs" }).click();
   await expect.poll(async () => (await titles(phone)).length).toBe(30);
   await phone.getByRole("button", { name: "Show more songs" }).click();
-  await expect.poll(async () => (await titles(phone)).length).toBe(43);
+  await expect.poll(async () => (await titles(phone)).length).toBe(44);
   await expect(
     phone.getByRole("button", { name: "Show more songs" }),
   ).toBeHidden();
@@ -70,7 +70,7 @@ test("finding a song by name, typo, number and filter", async ({
   // A filter chosen from the end of a long list starts at its first song.
   // (Browsers do this by themselves while typing, but not for filters.)
   await phone.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-  await expect(phone.getByText("Weekend sa Bagwis")).toBeInViewport();
+  await expect(phone.getByText("Yugyog sa Sala")).toBeInViewport();
   await phone
     .getByRole("combobox", { name: "Language" })
     .selectOption("English");

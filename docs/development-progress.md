@@ -23,7 +23,7 @@ Update this file at the end of every working session.
 | 6 TV player | Complete, merged 2026-12-23. No result from the real TV was reported |
 | 7 Lyrics | In review |
 | 8, 9, 11 to 15 | Not started |
-| 10 | Folded into Phase 6, switched off |
+| 10 YouTube songs | In review, for the free beta |
 
 ## Decisions made
 
@@ -39,6 +39,7 @@ Update this file at the end of every working session.
 | D16 | YouTube is built but stays switched off while Kantayo sells access. Replaces D6 | 2026-12-23 |
 | D11 | "One-time payment" means a 48-hour Party Pass, sold beside monthly and yearly plans. No lifetime plan or downloadable copy. Replaced by D19 | 2026-12-23 |
 | D19 | One paid offer: a one-year pass, paid once with no automatic renewal. The Party Pass and subscriptions are dropped ([ADR-0015](decisions/0015-one-year-pass.md)) | 2026-12-24 |
+| D20 | YouTube songs are on during the free beta, from the songbook and pasted links ([ADR-0016](decisions/0016-youtube-in-free-beta.md)). Replaces D16. Its future is decided before the pass goes on sale | 2026-12-24 |
 | D17 | Access lasts 12 months from payment. Replaces an earlier choice, the same day, of no end date | 2026-12-24 |
 
 ## Decisions awaiting approval
@@ -124,6 +125,12 @@ None block Phase 1. Each has a recommendation, which the documents already assum
 - The menu now has two columns, because another button no longer fitted on wide screens.
 - Database tests no longer depend on which rooms exist locally.
 - Not built: preloading the next song.
+
+### 2026-12-24: Phase 10, YouTube songs
+
+- YouTube is on for the free beta. Videos the owner chooses are in the songbook, and guests can paste a link to reserve any other.
+- `pnpm youtube:add` puts a video in the local songbook until the admin screens exist.
+- Tried with the real YouTube in current Chrome. Automated tests use a stand-in, so they do not depend on YouTube.
 
 ## Device test results
 

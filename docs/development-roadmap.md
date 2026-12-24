@@ -183,7 +183,11 @@ Alongside Phases 1 to 9, StrataLabs pursues content licensing. It has the longes
 
 ## Phase 10: Removed
 
-This was the YouTube provider. The owner removed it on 2026-12-23, then had it built in Phase 6 and left switched off. The number is not reused.
+YouTube songs for the free beta. The owner removed them on 2026-12-23, had the player built in Phase 6 and left off, and on 2026-12-24 asked for songs that can be searched and reserved ([ADR-0016](decisions/0016-youtube-in-free-beta.md)).
+
+- **In scope:** chosen videos in the songbook, pasted links, the owner's `pnpm youtube:add`.
+- **Out of scope:** searching YouTube inside Kantayo, downloading or changing videos, drawing over them.
+- **Before Phase 14:** switch YouTube off or make it free for everyone.
 
 ## Phase 11: Admin insight and configuration
 

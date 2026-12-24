@@ -1,6 +1,6 @@
 # ADR-0006: Media providers and playback engines
 
-Status: Accepted · 2026-12-23
+Status: Accepted · 2026-12-23. YouTube was switched on for the free beta by [ADR-0016](0016-youtube-in-free-beta.md) on 2026-12-24
 
 ## Context
 Sources differ in delivery, rules and capability. Future formats must not affect the queue or remote.

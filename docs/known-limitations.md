@@ -39,7 +39,10 @@ The player's own limits for browsers and media are in [player.md](player.md#5-li
 | --- | --- |
 | No transcoding; files must already be compatible | Keeps the MVP simple |
 | Media links can be copied until they expire | Signed URLs are not DRM |
-| YouTube is switched off | Its policy forbids charging users to watch embedded videos |
+| YouTube songs are for the free beta only | Its policy forbids charging users to watch embedded videos, see [ADR-0016](decisions/0016-youtube-in-free-beta.md) |
+| Kantayo cannot search all of YouTube | It allows an app 100 searches a day by default. Guests paste links instead |
+| Pasted videos need not be karaoke | Nobody checks them. Hosts can remove them from the queue |
+| YouTube on the owner's 2019 TV is not confirmed | It played on Chromium 64, which is close, but YouTube may stop supporting old browsers at any time |
 | No pitch or tempo change | MVP scope |
 
 ## Technical

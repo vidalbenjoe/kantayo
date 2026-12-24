@@ -76,6 +76,8 @@ Kantayo uses ports 3200 and 55320 to 55329, so it can run beside other projects.
 
 ## Content policy
 
+To put a YouTube karaoke video in the local songbook, run `pnpm youtube:add "<link>" "<title>" "<artist>"`.
+
 Kantayo uses only media and lyrics it is authorised to use. Do not add commercial songs, lyrics or ripped video to this repository, including as test data.
 
 ## Licence
