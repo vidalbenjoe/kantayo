@@ -17,6 +17,7 @@ import type {
 } from "@/shared/contracts/sessions";
 import { button, h, qrCode } from "./dom";
 import { createLyricsSettingsScreen } from "./lyrics-settings-screen";
+import { namedAddress } from "./named-address";
 import { createPlayer, type Player } from "./player";
 import { createPlayerScreen } from "./player-screen";
 import { focusFirst, listenToRemote } from "./remote";
@@ -366,6 +367,7 @@ function startScreen(message = "Kanta tayo, kahit saan."): Screen {
     },
     "primary big",
   );
+  const better = namedAddress(location);
   return {
     name: "start",
     element: h(
@@ -378,6 +380,16 @@ function startScreen(message = "Kanta tayo, kahit saan."): Screen {
         h("p", "accent", message),
         h("p", "quiet", "Your phone is the songbook. No app needed."),
         start,
+        ...(better
+          ? [
+              h(
+                "p",
+                "quiet",
+                "YouTube blocks many songs at this address. The other address is for testing at home, and plays them.",
+              ),
+              button("Use the other address", () => location.assign(better)),
+            ]
+          : []),
       ),
       panes,
     ),

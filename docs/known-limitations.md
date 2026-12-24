@@ -42,6 +42,7 @@ The player's own limits for browsers and media are in [player.md](player.md#5-li
 | YouTube songs are for the free beta only | Its policy forbids charging users to watch embedded videos, see [ADR-0016](decisions/0016-youtube-in-free-beta.md) |
 | About 95 new YouTube searches a day for all rooms together | Google's default limit. Saved results and pasted links still work after that |
 | Pasted videos need not be karaoke | Nobody checks them. Hosts can remove them from the queue |
+| At an address like `192.168.1.5`, YouTube refuses many karaoke videos (error 150) | YouTube wants the page to have a name. This affects only tests at home: the TV's start screen offers the same address through sslip.io, a public naming service. Some routers block such names |
 | YouTube on the owner's 2019 TV is not confirmed | It played on Chromium 64, which is close, but YouTube may stop supporting old browsers at any time |
 | No pitch or tempo change | MVP scope |
 

@@ -133,6 +133,7 @@ None block Phase 1. Each has a recommendation, which the documents already assum
 - `pnpm youtube:add` puts a video in the local songbook until the admin screens exist.
 - A **Search YouTube** button on phones, with shared results and a daily limit. Needs `YOUTUBE_API_KEY`.
 - Found and fixed while testing: results vanished when the button was pressed while the songbook was still loading.
+- The owner found that many songs did not play on the TV. YouTube refuses them at a bare number address, so the TV now offers a named one for tests at home.
 - Tried with the real YouTube in current Chrome. Automated tests use a stand-in, so they do not depend on YouTube.
 
 ## Device test results
