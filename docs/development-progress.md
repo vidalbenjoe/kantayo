@@ -170,6 +170,7 @@ None block Phase 1. Each has a recommendation, which the documents already assum
 
 - Rewrote the README as a guide for outside developers, with two screenshots in `docs/images`.
 - The owner chose AGPL-3.0 (D22). Added `LICENSE`.
+- Outside code is not accepted until there is a contributor agreement, so that Kantayo can still be offered under other terms. Issues are welcome.
 
 ## Device test results
 
