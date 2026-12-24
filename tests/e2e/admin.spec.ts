@@ -203,6 +203,77 @@ test("a YouTube playlist is checked, corrected and added", async ({ page }) => {
     ).toBeVisible();
 });
 
+test("reports, open rooms and settings", async ({ page, browser }) => {
+  // A room with a TV that will notice when it ends
+  const tv = await (await browser.newContext()).newPage();
+  await tv.goto("/tv");
+  await tv.getByRole("button", { name: "Start karaoke" }).click();
+  await expect(tv.getByRole("heading")).toHaveText("Who is hosting?");
+  const roomId = await tv.evaluate(() =>
+    localStorage.getItem("kantayo.tv.session")!.slice(0, 8),
+  );
+
+  await signIn(page, await createAccount("admin"));
+  await connectApp(page);
+  await page.getByRole("link", { name: "Rooms" }).click();
+  await page.getByRole("button", { name: `End Room ${roomId}` }).click();
+  await accessible(page);
+  await page.getByRole("button", { name: "End for everyone" }).click();
+  await expect(tv.getByText("The session has ended.")).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: `End Room ${roomId}` }),
+  ).toHaveCount(0);
+  await accessible(page);
+
+  await page.getByRole("link", { name: "Settings" }).click();
+  await expect(
+    page.getByRole("switch", { name: "Songs from YouTube" }),
+  ).toBeChecked();
+  await expect(page.getByText(/New searches today: \d+ of 95/)).toBeVisible();
+  await accessible(page);
+
+  // Made-up numbers, so that the page can be compared with them
+  await page.route("**/admin/reports/songs?*", (route) =>
+    route.fulfill({
+      json: {
+        data: {
+          rooms: 4,
+          totals: { started: 1234, completed: 1000, failed: 30, playedMs: 9e8 },
+          days: [
+            {
+              day: new URL(route.request().url()).searchParams.get("to"),
+              started: 1234,
+            },
+          ],
+          songs: [
+            {
+              id: "1",
+              title: "Awit",
+              artist: "Koro",
+              started: 9,
+              completed: 8,
+              failed: 1,
+            },
+          ],
+        },
+        serverTime: new Date().toISOString(),
+      },
+    }),
+  );
+  await page.getByRole("link", { name: "Reports" }).click();
+  await expect(page.getByText("1,234")).toBeVisible();
+  await expect(page.getByRole("figure")).toContainText("Songs per day");
+  await page.getByText("Show as a table").click();
+  await expect(page.getByRole("cell", { name: "1234" })).toBeVisible();
+  await accessible(page);
+  await page.getByLabel("Period").selectOption("Last 365 days");
+  await expect(page.getByRole("figure")).toContainText("Songs per week");
+  const file = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download the list" }).click();
+  expect((await file).suggestedFilename()).toMatch(/^kantayo-songs-.*[.]csv$/);
+  await tv.context().close();
+});
+
 test("being an admin does not disturb a room in the same browser", async ({
   page,
 }) => {

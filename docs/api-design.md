@@ -163,13 +163,11 @@ See [admin.md](admin.md). All require both steps of signing in and a row in `app
 | `POST /admin/imports`; `POST /admin/imports/{id}/commit` | Check a file, then add its songs |
 | `POST /admin/playlists` | List the videos of a YouTube playlist |
 
-Phase 11:
-
 | Method and path | Purpose |
 | --- | --- |
-| `GET /admin/analytics/songs`, `/admin/analytics/playbacks` | Reports |
-| `GET /admin/sessions`; `POST /admin/sessions/{id}/end` | Monitoring |
-| `GET`, `PATCH /admin/settings`; `GET`, `PATCH /admin/providers` | Configuration |
+| `GET /admin/reports/songs`, `/usage`, `/history` | `from` and `to` as days, at most 366. Totals, the list for licensors, and song by song |
+| `GET /admin/rooms`; `POST /admin/rooms/{id}/end` | Open rooms. Ending is for full admins |
+| `GET`, `PATCH /admin/settings` | Changing is for full admins |
 
 Files upload directly from the browser to storage. They never pass through a serverless function.
 

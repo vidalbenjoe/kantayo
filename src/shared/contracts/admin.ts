@@ -198,3 +198,96 @@ export type ImportCheck = {
 };
 export const commitImportInput = z.strictObject({ publish: z.boolean() });
 export type ImportResult = { created: number; published: number };
+
+// --------------------------------------------------------------------- reports
+
+const longestReportDays = 366;
+const reportDays = {
+  from: day,
+  /** The last day, which counts too. */
+  to: day,
+};
+const isFair = ({ from, to }: { from: string; to: string }) => {
+  const days = (Date.parse(to) - Date.parse(from)) / 86_400_000 + 1;
+  return days >= 1 && days <= longestReportDays;
+};
+export const reportQuery = z.strictObject(reportDays).refine(isFair);
+export const historyQuery = z
+  .strictObject({ ...reportDays, cursor: z.string().max(1000).optional() })
+  .refine(isFair);
+
+export type Report = {
+  rooms: number;
+  totals: {
+    started: number;
+    completed: number;
+    failed: number;
+    playedMs: number;
+  };
+  /** Only days on which somebody sang. */
+  days: { day: string; started: number }[];
+  songs: {
+    id: string;
+    title: string;
+    artist: string;
+    started: number;
+    completed: number;
+    failed: number;
+  }[];
+};
+export type HistoryPage = {
+  songs: {
+    id: string;
+    title: string;
+    artist: string;
+    at: string;
+    status: "completed" | "skipped" | "failed" | "ended";
+    playedMs: number | null;
+  }[];
+  nextCursor: string | null;
+};
+export type UsageRow = {
+  number: number;
+  title: string;
+  artist: string;
+  provider: string | null;
+  videoId: string | null;
+  licensor: string | null;
+  reference: string | null;
+  started: number;
+  completed: number;
+  failed: number;
+  playedMs: number;
+};
+
+// --------------------------------------------------------- open rooms, settings
+
+export type OpenRoom = {
+  id: string;
+  createdAt: string;
+  lastActivityAt: string;
+  people: number;
+  waiting: number;
+  playing: string | null;
+  tvOnline: boolean;
+};
+export type OpenRooms = { total: number; rooms: OpenRoom[] };
+
+export const settingsInput = z
+  .strictObject({
+    youtubeEnabled: z.boolean(),
+    newRoomsAllowed: z.boolean(),
+    songsPerGuest: z.int().min(1).max(20),
+    allowDuplicateSongs: z.boolean(),
+  })
+  .partial();
+export type Settings = Required<z.output<typeof settingsInput>> & {
+  youtubeSearchesToday: number;
+  lastCleanUp: {
+    at: string;
+    members: number;
+    singerNames: number;
+    anonymousUsers: number;
+    youtubeSongs: number;
+  } | null;
+};

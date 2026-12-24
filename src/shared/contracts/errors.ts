@@ -10,6 +10,7 @@ export const apiErrors = {
   LEASE_LOST: [403, "This session is playing on another screen."],
   MFA_REQUIRED: [403, "Please confirm with your authenticator app first."],
   ADMIN_ONLY: [403, "This account may not manage songs."],
+  FULL_ADMIN_ONLY: [403, "Only a full admin can do that. You are an editor."],
   NOT_FOUND: [404, "That is no longer here."],
   INVALID_CODE: [404, "That code does not work. Check the TV and try again."],
   RESERVATIONS_LOCKED: [409, "The host has paused reservations."],
@@ -51,6 +52,10 @@ export const apiErrors = {
   NOTHING_PLAYING: [409, "Nothing is playing."],
   ALREADY_PLAYING: [409, "A song is already playing."],
   PLAYBACK_STALLED: [409, "Several songs failed. The host can try again."],
+  ROOMS_PAUSED: [
+    503,
+    "New rooms are paused for a short while. Please try again later.",
+  ],
   JOINING_LOCKED: [409, "The host has locked the room."],
   ROOM_FULL: [409, "This room is full."],
   SESSION_ENDED: [410, "This session has ended."],

@@ -186,10 +186,20 @@ export async function previewSource(actor: string, sourceId: string) {
   return { data: await resolveMedia(await getSource(actor, sourceId)) };
 }
 
+/** Files of uploads that were never finished. The next upload clears them away. */
+async function removeStaleUploads(actor: string) {
+  const { paths } = unwrapData(
+    await getDatabase().rpc("admin_take_stale_uploads", { p_actor: actor }),
+    z.object({ paths: z.array(z.string()) }),
+  );
+  await Promise.all(paths.map(removeFile));
+}
+
 export async function beginUpload(
   actor: string,
   { sourceId, kind, mimeType }: z.output<typeof beginUploadInput>,
 ): Promise<{ data: BeginUpload }> {
+  await removeStaleUploads(actor);
   const extensions: Record<string, string> = uploadTypes[kind];
   const answer = await getDatabase().rpc("admin_begin_upload", {
     p_actor: actor,

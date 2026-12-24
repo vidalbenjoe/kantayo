@@ -1,5 +1,6 @@
 import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
+import { removeTestData } from "../accounts";
 
 export const baseUrl = "http://localhost:3202";
 
@@ -20,7 +21,13 @@ export default async function setup() {
       (response) => response.ok,
       () => false,
     );
-    if (ready) return () => void server.kill();
+    if (ready) {
+      // After all files, as they run side by side and share the database.
+      return () => {
+        server.kill();
+        removeTestData();
+      };
+    }
     await new Promise((resolve) => setTimeout(resolve, 250));
   }
   server.kill();

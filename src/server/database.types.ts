@@ -891,6 +891,10 @@ export type Database = {
         Args: { p_actor: string; p_import: string; p_publish: boolean };
         Returns: Json;
       };
+      admin_end_room: {
+        Args: { p_actor: string; p_session: string };
+        Returns: Json;
+      };
       admin_finish_upload: {
         Args: {
           p_actor: string;
@@ -900,6 +904,7 @@ export type Database = {
         };
         Returns: Json;
       };
+      admin_get_settings: { Args: { p_actor: string }; Returns: Json };
       admin_get_song: {
         Args: { p_actor: string; p_song: string };
         Returns: Json;
@@ -912,7 +917,18 @@ export type Database = {
         Args: { p_actor: string; p_upload: string };
         Returns: Json;
       };
+      admin_history: {
+        Args: {
+          p_actor: string;
+          p_after: Json;
+          p_from: string;
+          p_limit: number;
+          p_to: string;
+        };
+        Returns: Json;
+      };
       admin_list_rights: { Args: { p_actor: string }; Returns: Json };
+      admin_list_rooms: { Args: { p_actor: string }; Returns: Json };
       admin_list_songs: {
         Args: {
           p_actor: string;
@@ -924,8 +940,16 @@ export type Database = {
         Returns: Json;
       };
       admin_me: { Args: { p_actor: string }; Returns: Json };
+      admin_report: {
+        Args: { p_actor: string; p_from: string; p_to: string };
+        Returns: Json;
+      };
       admin_save_rights: {
         Args: { p_actor: string; p_data: Json; p_rights: string };
+        Returns: Json;
+      };
+      admin_save_settings: {
+        Args: { p_actor: string; p_changes: Json };
         Returns: Json;
       };
       admin_save_song: {
@@ -940,6 +964,7 @@ export type Database = {
         Args: { p_actor: string; p_rows: Json };
         Returns: Json;
       };
+      admin_take_stale_uploads: { Args: { p_actor: string }; Returns: Json };
       admin_update_lyrics: {
         Args: {
           p_activate: boolean;
@@ -951,6 +976,10 @@ export type Database = {
       };
       admin_update_source: {
         Args: { p_actor: string; p_data: Json; p_source: string };
+        Returns: Json;
+      };
+      admin_usage: {
+        Args: { p_actor: string; p_from: string; p_to: string };
         Returns: Json;
       };
       begin_youtube_search: {

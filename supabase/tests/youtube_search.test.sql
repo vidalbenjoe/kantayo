@@ -48,7 +48,7 @@ alter table public.songs disable trigger keep_song_number;
 insert into public.songs (song_number, title, artist, language, status, updated_at)
 values (100900000, 'Old', 'x', 'und', 'linked', now() - interval '31 days');
 alter table public.songs enable trigger keep_song_number;
-select public.save_youtube_search('later', '[]');
+select private.forget_linked_songs();
 select is((select count(*)::int from public.songs where title = 'Old'), 0, 'unused results are forgotten after a month');
 select ok(not has_table_privilege('authenticated', 'public.youtube_searches', 'select')
   and not has_function_privilege('authenticated', 'public.save_youtube_search(text, jsonb)', 'execute'), 'browsers cannot reach any of this');
