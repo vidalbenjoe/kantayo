@@ -62,6 +62,7 @@ export default function HomePage() {
             <h1 className="font-display text-6xl leading-none font-extrabold tracking-tight sm:text-7xl">
               Kantayo
             </h1>
+            <p className="mt-3 text-ulap">Developed by Benjoe Vidal</p>
             <p className="mt-4 text-2xl text-mangga">Kanta tayo, kahit saan.</p>
             <p className="mt-6 max-w-prose text-xl">
               Videoke night on the TV you already have. Every phone in the room
