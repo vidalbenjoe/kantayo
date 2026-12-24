@@ -37,6 +37,10 @@ jobs:
           node-version-file: .node-version
           cache: pnpm
       - run: pnpm install
+      # Linux may give these ports to any outgoing connection, and the database
+      # then cannot start.
+      - name: Keep the local Supabase ports free
+        run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=55320-55329
       - run: pnpm db:start
       - run: pnpm setup:env
       - run: pnpm test:db
