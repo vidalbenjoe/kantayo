@@ -44,7 +44,10 @@ test("changes reach the TV and phones within a second", async ({
   for (const page of [tv, guest]) {
     await expect(page.getByText("Ate Ana")).toBeVisible({ timeout: 1000 });
   }
-  expect(asked.filter((url) => !url.includes("heartbeat"))).toEqual([]);
+  // Both are sent on a timer. If one had found something missed, the page would
+  // also have asked for the room's state, which still fails here.
+  const routine = /\/(heartbeat|player\/report)$/;
+  expect(asked.filter((url) => !routine.test(url))).toEqual([]);
 });
 
 test("where live connections are blocked, everything still works", async ({
